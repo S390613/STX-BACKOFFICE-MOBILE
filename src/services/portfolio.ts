@@ -1,0 +1,175 @@
+import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { store } from 'store';
+import { authSlice } from 'store/auth.slice';
+import { Response } from 'types';
+import {
+  AddTransactionRequest,
+  AddTransactionResponse,
+  DeleteTransactionRequest,
+  DeleteTransactionResponse,
+  PLReport,
+  PLReportGrouped,
+  PLReportRequest,
+  PLReportResponse,
+  PortfolioDetailsResponse,
+  PortfolioHoldDiffResponse,
+  PortfolioRequest,
+  PortfolioSummaryResponse,
+  STCGLTCGReport,
+  STCGLTCGReportGrouped,
+  STCGLTCGReportRequest,
+  STCGLTCGReportResponse,
+  ScripWiseTransactionRequest,
+  ScripWiseTransactionResponse,
+} from 'types/portfolio';
+import { N } from 'utils/number';
+
+export const portfolioService = createApi({
+  reducerPath: 'portfolio',
+  tagTypes: ['Holding'],
+  async baseQuery(args, api, extraOptions) {
+    const baseQuery = fetchBaseQuery({
+      baseUrl:
+        process.env.NEXT_PUBLIC_USE_PROXY_SERVICE === '1'
+          ? '/api/portfolio'
+          : process.env.NEXT_PUBLIC_PORTFOLIO_SERVICE_URL,
+      credentials: 'include',
+    });
+    const result = await baseQuery(args, api, extraOptions);
+    if ((result.data as Response<unknown>)?.IsSessionExpired) {
+      store.dispatch(authSlice.actions.setParty(''));
+    }
+    return result;
+  },
+  endpoints(build) {
+    return {
+      portfolioSummary: build.query<PortfolioSummaryResponse, PortfolioRequest>(
+        {
+          query: (body) => ({ url: '/PortfolioSummary', method: 'POST', body }),
+        }
+      ),
+      portfolioDetails: build.query<PortfolioDetailsResponse, PortfolioRequest>(
+        {
+          query: (body) => ({ url: '/HoldingReport', method: 'POST', body }),
+          providesTags: ['Holding'],
+        }
+      ),
+      holdDiff: build.query<PortfolioHoldDiffResponse, void>({
+        query: () => ({ url: '/HoldDiff', method: 'POST' }),
+        providesTags: ['Holding'],
+      }),
+      addTransaction: build.mutation<
+        AddTransactionResponse,
+        AddTransactionRequest
+      >({
+        query: (body) => ({ url: '/AddTransaction', method: 'POST', body }),
+        invalidatesTags: ['Holding'],
+      }),
+      deleteTransaction: build.mutation<
+        DeleteTransactionResponse,
+        DeleteTransactionRequest
+      >({
+        query: (body) => ({ url: '/AddTransaction', method: 'POST', body }),
+        invalidatesTags: ['Holding'],
+      }),
+      scripWiseTransaction: build.query<
+        ScripWiseTransactionResponse,
+        ScripWiseTransactionRequest
+      >({
+        query: (body) => ({ url: '/ScripWiseTran', method: 'POST', body }),
+        providesTags: ['Holding'],
+      }),
+      stcgLtcgReport: build.query<
+        STCGLTCGReportResponse,
+        STCGLTCGReportRequest
+      >({
+        query: (body) => ({ url: '/STCGLTCGReport', method: 'POST', body }),
+        transformResponse(response: Response<STCGLTCGReport[]>) {
+          const grouped: STCGLTCGReportGrouped[] = [];
+          return {
+            ...response,
+            data:
+              response.data?.reduce((result, report) => {
+                const idx = result.findIndex((res) => res.Secu === report.Secu);
+                if (idx === -1) {
+                  result.push({
+                    ...report,
+                    BuyQTY: report.BuyQTY,
+                    SellQTY: report.SellQTY,
+                    BuyAVGRate: report.BuyAVGRate,
+                    SellAVGRate: report.SellAVGRate,
+                    Val: report.Val,
+                    SellVal: report.SellVal,
+                    SGain: report.SGain,
+                    LGain: report.LGain,
+                    Speculative: report.Speculative,
+                    Transactions: [],
+                  });
+                } else {
+                  result[idx].BuyQTY += report.BuyQTY;
+                  result[idx].SellQTY += report.SellQTY;
+                  result[idx].Val += report.Val;
+                  result[idx].SellVal += report.SellVal;
+                  result[idx].SGain += report.SGain;
+                  result[idx].LGain += report.LGain;
+                  result[idx].Speculative += report.Speculative;
+                  result[idx].Transactions.push(report);
+                  result[idx].BuyAVGRate = +N(result[idx].Val)
+                    .div(result[idx].BuyQTY)
+                    .toFixed(2);
+                  result[idx].SellAVGRate = +N(result[idx].SellVal)
+                    .div(result[idx].SellQTY)
+                    .toFixed(2);
+                }
+                return result;
+              }, grouped) || [],
+          };
+        },
+      }),
+      plReport: build.query<PLReportResponse, PLReportRequest>({
+        query: (body) => ({ url: '/AgeingReport', method: 'POST', body }),
+        transformResponse(response: Response<PLReport[]>) {
+          const grouped: PLReportGrouped[] = [];
+          return {
+            ...response,
+            data:
+              response.data?.reduce((result, report) => {
+                const idx = result.findIndex((res) => res.Secu === report.Secu);
+                if (idx === -1) {
+                  result.push({
+                    ...report,
+                    BuyQTY: report.BuyQTY,
+                    SellQTY: report.SellQTY,
+                    BuyAVGRate: report.BuyAVGRate,
+                    SellAVGRate: report.SellAVGRate,
+                    BuyValue: report.BuyValue,
+                    SellVal: report.SellVal,
+                    SGain: report.SGain,
+                    LGain: report.LGain,
+                    Specilative: report.Specilative,
+                    Transactions: [],
+                  });
+                } else {
+                  result[idx].BuyQTY += report.BuyQTY;
+                  result[idx].SellQTY += report.SellQTY;
+                  result[idx].BuyValue += report.BuyValue;
+                  result[idx].SellVal += report.SellVal;
+                  result[idx].SGain += report.SGain;
+                  result[idx].LGain += report.LGain;
+                  result[idx].Specilative += report.Specilative;
+                  result[idx].Transactions.push(report);
+                  result[idx].BuyAVGRate = +N(result[idx].BuyValue)
+                    .div(result[idx].BuyQTY)
+                    .toFixed(2);
+                  result[idx].SellAVGRate = +N(result[idx].SellVal)
+                    .div(result[idx].SellQTY)
+                    .toFixed(2);
+                }
+                return result;
+              }, grouped) || [],
+          };
+        },
+      }),
+    };
+  },
+});

@@ -1,0 +1,193 @@
+import type { Response } from 'types';
+import { Combined, Exchange, Filter, Segment } from './common';
+
+export interface ClientLedgerRequest {
+  combinedon: Combined;
+  excd: Exchange;
+  filteron: Filter;
+  fromdate: string;
+  party: string;
+  seg: Segment;
+  todate: string;
+  withmrg: string;
+  withmtf: string;
+}
+
+export interface LedgerHolding {
+  Amount: string;
+  BillNo: string;
+  CreditAmount: string;
+  DebitAmount: string;
+  DrCr: 'Dr' | 'Cr';
+  Excd: string;
+  Narr: string;
+  RunDrCr: string;
+  RunningBalance: string;
+  Settlement: string;
+  TRDate: string;
+}
+
+export type ClientLedgerResponse = Response<{
+  mtf: LedgerHolding[] | null;
+  normal: LedgerHolding[] | null;
+}>;
+
+export type SettlementRequest = { common: string };
+
+export type SettlementResponse = Response<any>;
+
+export interface OutstandingPosition {
+  Series: string;
+  Symbol: string;
+  avgrate: string;
+  bqty: string;
+  contractname: string;
+  convqty: string;
+  excd: string;
+  party: string;
+  scrip: string;
+  scripname: string;
+  sqty: string;
+  val: string;
+}
+
+export interface OutstandingRequestExtended {
+  from: string;
+  to: string;
+  segment: string;
+}
+
+export interface OutstandingRequest {
+  common: string;
+}
+
+export type OutstandingResponse = Response<OutstandingPosition[]>;
+
+export interface TradeConfirmationRequest {
+  Party: string;
+  Segment: 'COMMODITY' | 'DERIVATIVE' | 'EQUITY';
+  FromDate: string;
+  ToDate: string;
+}
+
+export type TradeConfirmationResponse = Response<{
+  TradeCommodity: Trade[];
+  TradeDerrivative: Trade[];
+  TradeEquity: TradeEquity[];
+}>;
+
+export interface Trade {
+  Series: string;
+  Symbol: string;
+  bs: string;
+  callput: string;
+  convqty?: number;
+  duedate: string;
+  excd: string;
+  instrument: string;
+  ordno: string;
+  ottime: string;
+  qty: number;
+  rate: number;
+  secu: string;
+  sname: string;
+  strike: string;
+  trade: string;
+  trdate: string;
+  ttime: string;
+}
+
+export interface TradeEquity {
+  SERIES: string;
+  SYMBOL: string;
+  bs: string;
+  excd: string;
+  ordno: string;
+  ottime: string;
+  qty: number;
+  rate: number;
+  secu: string;
+  sname: string;
+  trade: string;
+  trdate: string;
+  ttime: string;
+}
+
+export interface MyHolding {
+  Series: string;
+  Symbol: string;
+  hcvalue: number;
+  isin: string;
+  netvalue: number;
+  qty: number;
+  rate: number;
+  secu: string;
+  sname: string;
+}
+
+export type MyHoldingResponse = Response<MyHolding[]>;
+
+export type MyHoldingRequest = { Party: string };
+
+export interface HoldingDetails {
+  HCValue: number;
+  ISIN: string;
+  MTFCollTrateral: number;
+  MTFMargin: number;
+  Onbehalf: number;
+  Rate: number;
+  SName: string;
+  Secu: string;
+  Series: string;
+  Symbol: string;
+  bsependqty: number;
+  dpQty: number;
+  margin: number;
+  nsependqty: number;
+  shortage: number;
+}
+
+export type HoldingDetailsResponse = Response<HoldingDetails[]>;
+
+export type HoldingDetailsRequest = { Party: string; Secu: string };
+
+export interface EquitySettlement {
+  avgrate: string;
+  contract: string;
+  excd: string;
+  netqty: string;
+  netvalue: string;
+  party: string;
+  pqty: string;
+  pvalue: string;
+  secu: string;
+  sname: string;
+  sqty: string;
+  stt: string;
+  svalue: string;
+  trdate: string;
+}
+
+export type EquitySettlementResponse = Response<EquitySettlement[]>;
+
+export type EquitySettlementRequest = { common: string };
+
+export interface CommoditySettlement {
+  CLOSERATE: string;
+  CONTRACT: string;
+  EXCD: string;
+  MRATE: string;
+  NETVALUE: string;
+  PARTY: string;
+  PQTY: string;
+  QTY: string;
+  SECU: string;
+  SNAME: string;
+  SQTY: string;
+  STT: string;
+  TRDATE: string;
+}
+
+export type CommoditySettlementResponse = Response<CommoditySettlement[]>;
+
+export type CommoditySettlementRequest = { common: string };
