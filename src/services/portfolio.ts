@@ -24,6 +24,7 @@ import {
 } from 'types/portfolio';
 import { N } from 'utils/number';
 
+
 export const portfolioService = createApi({
   reducerPath: 'portfolio',
   tagTypes: ['Holding'],
@@ -34,10 +35,16 @@ export const portfolioService = createApi({
           ? '/api/portfolio'
           : process.env.NEXT_PUBLIC_PORTFOLIO_SERVICE_URL,
       credentials: 'include',
+      prepareHeaders: (headers) => {
+        const AuthToken = store.getState().auth.AuthToken;
+        headers.set('AuthToken', AuthToken);
+        return headers;
+      },
     });
     const result = await baseQuery(args, api, extraOptions);
     if ((result.data as Response<unknown>)?.IsSessionExpired) {
       store.dispatch(authSlice.actions.setParty(''));
+      store.dispatch(authSlice.actions.setAuthToken(''))
     }
     return result;
   },
@@ -54,8 +61,8 @@ export const portfolioService = createApi({
           providesTags: ['Holding'],
         }
       ),
-      holdDiff: build.query<PortfolioHoldDiffResponse, void>({
-        query: () => ({ url: '/HoldDiff', method: 'POST' }),
+      holdDiff: build.query<PortfolioHoldDiffResponse, String>({
+        query: (party) => ({ url: `/HoldingDiff/?Party=${party}`, method: 'POST' }),
         providesTags: ['Holding'],
       }),
       addTransaction: build.mutation<

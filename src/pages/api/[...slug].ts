@@ -28,9 +28,10 @@ export default async function handler(
   response: NextApiResponse
 ) {
   try {
-    const cookie = request.headers?.['cookie'];
-    if (!cookie) throw new Error('Unauthorized User');
-    console.log('Got cookie', cookie);
+    // const cookie = request.headers?.['cookie'];
+    const authToken = request.headers?.['authtoken'] || "";
+    // if (!cookie) throw new Error('Unauthorized User');
+    // console.log('Got cookie', cookie);
 
     const service = request.query.slug?.[0];
     if (!service) throw new Error('Invalid service');
@@ -52,7 +53,7 @@ export default async function handler(
       url,
       data: request.body,
       params: request.query,
-      headers: { cookie },
+      headers: { 'AuthToken': authToken },
       method: request.method,
     });
 

@@ -1,4 +1,5 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { store } from 'store';
 import { getTime, parse } from 'date-fns';
 import {
   ClientLedgerRequest,
@@ -25,6 +26,11 @@ export const backofficeService = createApi({
         ? '/api/backoffice'
         : process.env.NEXT_PUBLIC_MOBILE_SERVICE_URL,
     credentials: 'include',
+    prepareHeaders: (headers) => {
+      const AuthToken = store.getState().auth.AuthToken;
+      // headers.set('AuthToken', AuthToken);
+      return headers;
+    },
   }),
   endpoints(build) {
     return {

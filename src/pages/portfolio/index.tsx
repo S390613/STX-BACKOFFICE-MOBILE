@@ -22,7 +22,7 @@ export default function PortfolioPage() {
   const category = (router.query.category as string) || 'overview';
 
   return (
-    <AuthGuard>
+    // <AuthGuard>
       <Box height='100%'>
         <PortfolioTabs />
         <Container sx={{ my: 2 }}>
@@ -82,6 +82,6 @@ export default function PortfolioPage() {
           action={ActionType.Add}
         />
       </Box>
-    </AuthGuard>
+    // </AuthGuard>
   );
 }

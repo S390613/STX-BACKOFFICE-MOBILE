@@ -4,10 +4,14 @@ export const authSlice = createSlice({
   name: 'auth',
   initialState: {
     party: '',
+    AuthToken: '',
   },
   reducers: {
     setParty(state, action: PayloadAction<string | undefined>) {
-      state.party = action.payload || '';
+      state.party = action.payload?.toUpperCase() || '';
+    },
+    setAuthToken(state, action: PayloadAction<string | undefined>) { // Add this action
+      state.AuthToken = action.payload || '';
     },
   },
 });

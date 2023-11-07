@@ -19,7 +19,7 @@ export const PortfolioVsHolding = ({ type }: Props) => {
     data: holdDiffData,
     isLoading,
     isError,
-  } = portfolioService.useHoldDiffQuery();
+  } = portfolioService.useHoldDiffQuery(party);
 
   const { data: holdingsData } = portfolioService.usePortfolioDetailsQuery(
     {
