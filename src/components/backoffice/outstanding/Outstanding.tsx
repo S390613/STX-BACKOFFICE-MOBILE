@@ -27,16 +27,14 @@ export const Outstanding = () => {
   const { data, isLoading, isError } =
     backofficeService.useOutstandingPositionQuery(
       {
-        common: makeCommon({
-          party,
-          exchange:
-            filters.segment === 'EQUITY'
-              ? Exchange.NSE
-              : filters.segment === 'DERIVATIVE'
-              ? Exchange.NSE_FO
-              : Exchange.NCDEX,
-          ...filters,
-        }),
+        party: party,
+        segment: filters.segment === 'EQUITY'
+          ? Exchange.NSE
+          : filters.segment === 'DERIVATIVE'
+          ? Exchange.NSE_FO
+          : Exchange.NCDEX,
+        fromDate: makeString(sub(new Date(), { months: 3 })),
+        toDate: makeString(new Date()),
       },
       {
         skip: !party,

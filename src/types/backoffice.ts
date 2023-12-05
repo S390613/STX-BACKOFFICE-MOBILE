@@ -58,7 +58,10 @@ export interface OutstandingRequestExtended {
 }
 
 export interface OutstandingRequest {
-  common: string;
+  party: string;
+  segment: string;
+  fromDate: string;
+  toDate: string;
 }
 
 export type OutstandingResponse = Response<OutstandingPosition[]>;
@@ -68,6 +71,7 @@ export interface TradeConfirmationRequest {
   Segment: 'COMMODITY' | 'DERIVATIVE' | 'EQUITY';
   FromDate: string;
   ToDate: string;
+  seg?: string;
 }
 
 export type TradeConfirmationResponse = Response<{
@@ -170,7 +174,12 @@ export interface EquitySettlement {
 
 export type EquitySettlementResponse = Response<EquitySettlement[]>;
 
-export type EquitySettlementRequest = { common: string };
+export type EquitySettlementRequest = { 
+  party: string;
+  seg: string;
+  billNo: string;
+  setCode: string;
+ };
 
 export interface CommoditySettlement {
   CLOSERATE: string;
@@ -190,4 +199,9 @@ export interface CommoditySettlement {
 
 export type CommoditySettlementResponse = Response<CommoditySettlement[]>;
 
-export type CommoditySettlementRequest = { common: string };
+export type CommoditySettlementRequest = { 
+  party: string;
+  seg: string;
+  billNo: string;
+  setCode: string;
+ };

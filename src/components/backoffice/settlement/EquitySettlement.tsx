@@ -34,7 +34,12 @@ export const EquitySettlement = ({
   const { party } = useSelector((state) => state.auth);
   const { data, isLoading, isError } =
     backofficeService.useSettlementEquityQuery(
-      { common: makeCommon({ party, bill, settlement, exchange }) },
+      { 
+        party, 
+        seg: exchange, 
+        billNo: bill || "",
+        setCode: "",
+      },
       { skip: !settlement || !open || !party }
     );
 

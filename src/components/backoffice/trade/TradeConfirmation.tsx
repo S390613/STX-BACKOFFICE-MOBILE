@@ -36,7 +36,10 @@ export const TradeConfirmation = () => {
     Segment: 'EQUITY',
   });
   const { data, isLoading, isError } =
-    backofficeService.useTradeConfirmationQuery(filters, { skip: !party });
+    backofficeService.useTradeConfirmationQuery({
+      ...filters,
+      seg: filters.Segment,
+    }, { skip: !party });
   const [selectedView, setSelectedView] = React.useState<'grid' | 'list'>(
     'grid'
   );

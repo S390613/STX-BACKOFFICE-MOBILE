@@ -28,7 +28,7 @@ export const backofficeService = createApi({
     credentials: 'include',
     prepareHeaders: (headers) => {
       const AuthToken = store.getState().auth.AuthToken;
-      // headers.set('AuthToken', AuthToken);
+      headers.set('AuthToken', AuthToken);
       return headers;
     },
   }),
@@ -60,7 +60,7 @@ export const backofficeService = createApi({
         },
       }),
       myHoldings: build.query<MyHoldingResponse, MyHoldingRequest>({
-        query: (body) => ({ url: '/StockList', method: 'POST', body }),
+        query: (body) => ({ url: '/StkList', method: 'POST', body }),
       }),
       holdingDetails: build.query<
         HoldingDetailsResponse,
@@ -70,7 +70,7 @@ export const backofficeService = createApi({
       }),
       outstandingPosition: build.query<OutstandingResponse, OutstandingRequest>(
         {
-          query: (body) => ({ url: '/OutStanding', method: 'POST', body }),
+          query: (body) => ({ url: '/GetOutstanding', method: 'POST', body }),
         }
       ),
       tradeConfirmation: build.query<
