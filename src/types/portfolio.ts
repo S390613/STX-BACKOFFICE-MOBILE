@@ -140,6 +140,7 @@ export interface STCGLTCGReportGrouped {
   Speculative: number;
   StrDate: string;
   TRDate: string;
+  SLGain: number,
   Val: number;
   Transactions: STCGLTCGReport[];
 }
@@ -197,6 +198,7 @@ export interface PLReportGrouped {
   SellAVGRate: number;
   SellQTY: number;
   SellVal: number;
+  SLGain: number,
   Specilative: number;
   StrDate: string;
   Unrealise: number;

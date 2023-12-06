@@ -11,7 +11,7 @@ type Props = { report: STCGLTCGReportGrouped; fullWidth: boolean };
 
 export const STCGLTCGCard = ({ report, fullWidth }: Props) => {
   const [open, setOpen] = React.useState<boolean>(false);
-
+ 
   return (
     <>
       <Card
@@ -94,14 +94,14 @@ export const STCGLTCGCard = ({ report, fullWidth }: Props) => {
             <Typography
               variant='subtitle1'
               color={
-                report.SGain > 0
+                report.SLGain > 0
                   ? 'success.main'
-                  : report.SGain < 0
+                  : report.SLGain < 0
                   ? 'error.main'
                   : 'text.primary'
               }
             >
-              {N(report.SGain).format()}
+              {N(report.SLGain).format()}
             </Typography>
           </Box>
         </Stack>

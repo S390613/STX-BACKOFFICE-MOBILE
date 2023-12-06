@@ -26,6 +26,7 @@ export const PLSheet = ({ report, onClose, ...rest }: DrawerProps & Props) => {
     'grid'
   );
 
+
   return (
     <Drawer
       {...rest}
@@ -137,17 +138,19 @@ export const PLSheet = ({ report, onClose, ...rest }: DrawerProps & Props) => {
                 <Typography
                   variant='h2'
                   color={
-                    report.SGain > 0
+                    report.SLGain > 0
                       ? 'success.main'
-                      : report.SGain < 0
-                      ? 'error.main'
-                      : 'text.primary'
+                      : report.SLGain < 0
+                        ? 'error.main'
+                        : 'text.primary'
                   }
                 >
-                  {N(report.SGain).format()}
+                  {N(report.SLGain).format()}
                 </Typography>
               </Stack>
               <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 8 }}>
+                <TextElement label='STCG' value={report.SGain} isCurrency />
+                <TextElement label='LTCG' value={report.LGain} isCurrency />
                 <TextElement label='STT' value={report.STTPaid} isCurrency />
                 <TextElement
                   label='Unrealised'
@@ -162,6 +165,20 @@ export const PLSheet = ({ report, onClose, ...rest }: DrawerProps & Props) => {
                 />
               </Box>
               <Stack gap={1.5} sx={{ display: { xs: 'flex', md: 'none' } }}>
+              <TextElement
+                  label='STCG'
+                  value={report.SGain}
+                  isCurrency
+                  direction='row'
+                />
+                <Divider />
+                <TextElement
+                  label='LTCG'
+                  value={report.LGain}
+                  isCurrency
+                  direction='row'
+                />
+                <Divider />
                 <TextElement
                   label='STT'
                   value={report.STTPaid}

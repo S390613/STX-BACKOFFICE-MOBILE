@@ -100,7 +100,7 @@ export const TransactionsFilters = ({
               onClick={() =>
                 setCurrentFilters((prev) => ({
                   ...prev,
-                  fromdate: makeString(sub(new Date(), { months: 3 })),
+                  fromdate: makeString(sub(new Date(), { months: 1 })),
                   todate: makeString(new Date()),
                 }))
               }
@@ -120,7 +120,7 @@ export const TransactionsFilters = ({
               onClick={() =>
                 setCurrentFilters((prev) => ({
                   ...prev,
-                  fromdate: makeString(sub(new Date(), { months: 6 })),
+                  fromdate: makeString(sub(new Date(), { months: 1 })),
                   todate: makeString(new Date()),
                 }))
               }

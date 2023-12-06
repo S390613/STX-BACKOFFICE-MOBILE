@@ -24,7 +24,7 @@ import { STCGLTCGCard } from './STCGLTCGCard';
 export const STCGLTCGReport = () => {
   const { party } = useSelector((state) => state.auth);
   const [filters, setFilters] = React.useState<STCGLTCGReportRequest>({
-    FromDate: makeString(sub(new Date(), { years: 3 })),
+    FromDate: makeString(sub(new Date(), { months: 1 })),
     ToDate: makeString(new Date()),
     Party: party,
   });
@@ -34,12 +34,13 @@ export const STCGLTCGReport = () => {
     { skip: !party }
   );
 
+
   const [selectedView, setSelectedView] = React.useState<'grid' | 'list'>(
     'grid'
   );
 
   const total =
-    data?.data?.reduce((total, curr) => (total += curr.SGain), 0) || 0;
+    data?.data?.reduce((total, curr) => (total += curr.SLGain), 0) || 0;
 
   return (
     <Stack gap={2}>

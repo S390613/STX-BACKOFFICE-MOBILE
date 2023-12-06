@@ -37,7 +37,7 @@ export const BillHistory = () => {
     combinedon: Combined.INDIVIDUAL,
     excd: Exchange.ALL,
     filteron: Filter.ALL,
-    fromdate: makeString(sub(new Date(), { months: 3 })),
+    fromdate: makeString(sub(new Date(), { months: 1 })),
     todate: makeString(add(new Date(), { days: 6 })),
     party: party,
     seg: Segment.EQUITY,

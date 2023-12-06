@@ -141,14 +141,14 @@ export const STCGLTCGSheet = ({
                 <Typography
                   variant='h2'
                   color={
-                    report.SGain > 0
+                    report.SLGain > 0
                       ? 'success.main'
-                      : report.SGain < 0
+                      : report.SLGain < 0
                       ? 'error.main'
                       : 'text.primary'
                   }
                 >
-                  {N(report.SGain).format()}
+                  {N(report.SLGain).format()}
                 </Typography>
               </Stack>
               <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 8 }}>

@@ -24,7 +24,7 @@ import { PLCard } from './PLCard';
 export const PLReport = () => {
   const { party } = useSelector((state) => state.auth);
   const [filters, setFilters] = React.useState<PLReportRequest>({
-    FromDate: makeString(sub(new Date(), { years: 3 })),
+    FromDate: makeString(sub(new Date(), { months: 1 })),
     ToDate: makeString(new Date()),
     Party: party,
   });
@@ -39,7 +39,7 @@ export const PLReport = () => {
   );
 
   const total =
-    data?.data?.reduce((total, curr) => (total += curr.SGain), 0) || 0;
+    data?.data?.reduce((total, curr) => (total += curr.SLGain), 0) || 0;
 
   return (
     <Stack gap={2}>

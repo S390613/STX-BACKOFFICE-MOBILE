@@ -109,8 +109,9 @@ export const portfolioService = createApi({
                     SellVal: report.SellVal,
                     SGain: report.SGain,
                     LGain: report.LGain,
+                    SLGain: report.SGain + report.LGain,
                     Speculative: report.Speculative,
-                    Transactions: [],
+                    Transactions: [report],
                   });
                 } else {
                   result[idx].BuyQTY += report.BuyQTY;
@@ -119,6 +120,7 @@ export const portfolioService = createApi({
                   result[idx].SellVal += report.SellVal;
                   result[idx].SGain += report.SGain;
                   result[idx].LGain += report.LGain;
+                  result[idx].SLGain += report.SGain + report.LGain,
                   result[idx].Speculative += report.Speculative;
                   result[idx].Transactions.push(report);
                   result[idx].BuyAVGRate = +N(result[idx].Val)
@@ -153,8 +155,9 @@ export const portfolioService = createApi({
                     SellVal: report.SellVal,
                     SGain: report.SGain,
                     LGain: report.LGain,
+                    SLGain: report.SGain + report.LGain,
                     Specilative: report.Specilative,
-                    Transactions: [],
+                    Transactions: [report],
                   });
                 } else {
                   result[idx].BuyQTY += report.BuyQTY;
@@ -163,6 +166,7 @@ export const portfolioService = createApi({
                   result[idx].SellVal += report.SellVal;
                   result[idx].SGain += report.SGain;
                   result[idx].LGain += report.LGain;
+                  result[idx].SLGain += report.SGain + report.LGain,
                   result[idx].Specilative += report.Specilative;
                   result[idx].Transactions.push(report);
                   result[idx].BuyAVGRate = +N(result[idx].BuyValue)

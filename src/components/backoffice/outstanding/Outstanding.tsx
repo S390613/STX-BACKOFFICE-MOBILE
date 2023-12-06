@@ -20,7 +20,7 @@ export const Outstanding = () => {
   const { party } = useSelector((state) => state.auth);
   const [open, setOpen] = React.useState<boolean>(false);
   const [filters, setFilters] = React.useState<OutstandingRequestExtended>({
-    from: makeString(sub(new Date(), { months: 3 })),
+    from: makeString(sub(new Date(), { months: 1 })),
     to: makeString(new Date()),
     segment: 'DERIVATIVE',
   });
@@ -33,7 +33,7 @@ export const Outstanding = () => {
           : filters.segment === 'DERIVATIVE'
           ? Exchange.NSE_FO
           : Exchange.NCDEX,
-        fromDate: makeString(sub(new Date(), { months: 3 })),
+        fromDate: makeString(sub(new Date(), { months: 1 })),
         toDate: makeString(new Date()),
       },
       {
