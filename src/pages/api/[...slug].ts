@@ -28,27 +28,16 @@ export default async function handler(
   response: NextApiResponse
 ) {
   try {
-    // const cookie = request.headers?.['cookie'];
     const authToken = request.headers?.['authtoken'] || "";
-    // if (!cookie) throw new Error('Unauthorized User');
-    // console.log('Got cookie', cookie);
 
     const service = request.query.slug?.[0];
     if (!service) throw new Error('Invalid service');
-    console.log('Got service', service);
 
     const endpoint = request.query.slug?.slice(1);
     if (!Array.isArray(endpoint) || endpoint.length === 0)
       throw new Error('Invalid endpoint');
-    console.log('Got endpoint', endpoint.join('/'));
 
     const url = `${getServiceUrl(service)}/${endpoint.join('/')}`;
-    console.log(
-      'Sending request',
-      request.method?.toUpperCase(),
-      url,
-      request.body
-    );
     const apiResponse = await axios.request({
       url,
       data: request.body,
@@ -57,18 +46,10 @@ export default async function handler(
       method: request.method,
     });
 
-    console.log('Got response', endpoint, apiResponse.status);
     return response.status(apiResponse.status).json(apiResponse.data);
   } catch (error: any) {
     if (axios.isAxiosError(error)) {
-      console.log(
-        'Got Axios Error',
-        error.response?.status,
-        error.response?.statusText,
-        error.response?.data,
-        error.config?.method?.toUpperCase(),
-        error.config?.url
-      );
+      console.log('Got Axios Error', error);
     } else {
       console.log('Got Server Error', error);
     }

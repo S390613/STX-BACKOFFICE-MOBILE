@@ -38,24 +38,31 @@ export const BillHistory = () => {
     excd: Exchange.ALL,
     filteron: Filter.ALL,
     fromdate: makeString(sub(new Date(), { months: 1 })),
-    todate: makeString(add(new Date(), { days: 6 })),
+    todate: makeString(new Date()),
     party: party,
-    seg: Segment.EQUITY,
+    seg: Segment.ALL,
     withmrg: 'Y',
     withmtf: 'Y',
   });
   const [selectedView, setSelectedView] = React.useState<'grid' | 'list'>(
-    'grid'
+    'list'
   );
 
   const { data, isLoading, isError } =
     backofficeService.useClientLedgerQuery(filters);
 
   const bills =
-    [...(data?.data?.mtf || []), ...(data?.data?.normal || [])].filter(
-      (trxn) =>
-        Boolean(trxn.Amount) && trxn.Amount !== '0' && Boolean(trxn.Settlement)
-    ) || [];
+    [...(data?.data?.mtf || [])].map(trnx => {
+      let amount = trnx.CreditAmount, DrCr = "Cr";
+      if (parseFloat(trnx.CreditAmount) > 0) {
+        amount = trnx.CreditAmount;
+        DrCr = 'Cr';
+      } else if (parseFloat(trnx.DebitAmount) > 0) {
+        amount = trnx.DebitAmount;
+        DrCr = 'Dr';
+      }
+      return { ...trnx, Amount: amount, DrCr: DrCr }
+    });
 
   return (
     <Stack gap={2}>
@@ -64,29 +71,6 @@ export const BillHistory = () => {
         onClick={() => setOpen(true)}
         sx={{ display: { xs: 'flex', md: 'none' } }}
       />
-      <TableContainer sx={{ display: { xs: 'block', md: 'none' } }}>
-        <Table sx={{ borderCollapse: 'separate', borderSpacing: '0 12px' }}>
-          <TableHead>
-            <TableRow>
-              <TableCell>Date</TableCell>
-              <TableCell align='right'>Amount</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {isError ? (
-              <Error colSpan={2} />
-            ) : isLoading ? (
-              <Loading colSpan={2} />
-            ) : bills.length === 0 ? (
-              <NoData colSpan={2} />
-            ) : (
-              bills.map((row, i) => (
-                <BillRow key={`${row.Narr}.${i}`} transaction={row} />
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </TableContainer>
       <Box
         sx={{
           display: { xs: 'none', md: 'flex' },
@@ -134,7 +118,8 @@ export const BillHistory = () => {
         />
         <Inner open={open}>
           {selectedView === 'grid' ? (
-            <Stack direction='row' gap={2} flexWrap='wrap' mt={1.5}>
+            // Grid view
+            <Stack direction='row' gap={2} flexWrap='wrap' mt={1.5} sx={{ display: { xs: 'flex', md: 'flex' } }}>
               {isError ? (
                 <ErrorState />
               ) : isLoading ? (
@@ -151,8 +136,10 @@ export const BillHistory = () => {
                 ))
               )}
             </Stack>
-          ) : (
-            <TableContainer sx={{ display: { xs: 'none', md: 'block' } }}>
+          ) : null}
+          {selectedView === 'list' ? (
+            // Table view
+            <TableContainer sx={{ display: { xs: 'block', md: 'block' } }}>
               <Table
                 sx={{ borderCollapse: 'separate', borderSpacing: '0 12px' }}
               >
@@ -177,7 +164,7 @@ export const BillHistory = () => {
                 </TableBody>
               </Table>
             </TableContainer>
-          )}
+          ) : null}
         </Inner>
       </Box>
     </Stack>

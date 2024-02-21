@@ -21,7 +21,7 @@ export const ThemeToggle = () => {
         position: 'fixed',
         left: 16,
         bottom: 16,
-        zIndex: 'tooltip',
+        zIndex: 1,
       }}
     >
       {theme === 'light' ? (

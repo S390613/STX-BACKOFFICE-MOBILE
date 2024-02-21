@@ -21,7 +21,7 @@ import { differenceInMonths, sub } from 'date-fns';
 import React from 'react';
 import { backofficeService } from 'services/backoffice';
 import { ClientLedgerRequest } from 'types/backoffice';
-import { Combined, Exchange, Filter, Segment } from 'types/common';
+import { Segment } from 'types/common';
 import { makeDate, makeString } from 'utils/date';
 import { getDrawerProps } from 'utils/responsive';
 
@@ -44,15 +44,16 @@ export const TransactionsFilters = ({
 
   const { isFetching: isMtfFetching } = backofficeService.useClientLedgerQuery({
     ...filters,
-    withmtf: 'Y',
   });
   const { isFetching: isNormalFetching } =
-    backofficeService.useClientLedgerQuery({ ...filters, withmtf: 'N' });
+    backofficeService.useClientLedgerQuery({ ...filters });
 
   const fetching =
     (show === 'mtf' && isMtfFetching) ||
     (show === 'normal' && isNormalFetching) ||
     (show === 'both' && (isMtfFetching || isNormalFetching));
+
+  console.log('filters', filters);
 
   const content = (
     <>
@@ -66,7 +67,7 @@ export const TransactionsFilters = ({
         <Typography variant='h2'>Filters</Typography>
         <IconButton
           onClick={(e) => onClose?.(e, 'backdropClick')}
-          sx={{ display: { xs: 'block', md: 'none' } }}
+          sx={{ display: 'block' }}
         >
           <Close />
         </IconButton>
@@ -100,7 +101,7 @@ export const TransactionsFilters = ({
               onClick={() =>
                 setCurrentFilters((prev) => ({
                   ...prev,
-                  fromdate: makeString(sub(new Date(), { months: 1 })),
+                  fromdate: makeString(sub(new Date(), { months: 3 })),
                   todate: makeString(new Date()),
                 }))
               }
@@ -120,7 +121,7 @@ export const TransactionsFilters = ({
               onClick={() =>
                 setCurrentFilters((prev) => ({
                   ...prev,
-                  fromdate: makeString(sub(new Date(), { months: 1 })),
+                  fromdate: makeString(sub(new Date(), { months: 6 })),
                   todate: makeString(new Date()),
                 }))
               }
@@ -184,7 +185,7 @@ export const TransactionsFilters = ({
               }))}
             />
           </Stack>
-          <Stack gap={1} flex={1}>
+          {/* <Stack gap={1} flex={1}>
             <Typography variant='body2'>Exchange</Typography>
             <SheetSelect
               value={currentFilters.excd}
@@ -200,9 +201,9 @@ export const TransactionsFilters = ({
                 value,
               }))}
             />
-          </Stack>
+          </Stack> */}
         </Box>
-        <Box sx={{ display: 'flex', gap: 1 }}>
+        {/* <Box sx={{ display: 'flex', gap: 1 }}>
           <Stack gap={1} flex={1}>
             <Typography variant='body2'>Combined</Typography>
             <SheetSelect
@@ -237,23 +238,7 @@ export const TransactionsFilters = ({
               }))}
             />
           </Stack>
-        </Box>
-        <Stack gap={1}>
-          <Typography variant='body2'>Margin</Typography>
-          <RadioGroup
-            row
-            value={currentFilters.withmrg}
-            onChange={(_, value) => {
-              setCurrentFilters((prev) => ({
-                ...prev,
-                withmrg: value,
-              }));
-            }}
-          >
-            <FormControlLabel value='Y' control={<Radio />} label='Yes' />
-            <FormControlLabel value='N' control={<Radio />} label='No' />
-          </RadioGroup>
-        </Stack>
+        </Box> */}
         <Button
           fullWidth
           variant='contained'

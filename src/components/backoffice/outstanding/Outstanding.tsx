@@ -28,20 +28,16 @@ export const Outstanding = () => {
     backofficeService.useOutstandingPositionQuery(
       {
         party: party,
-        segment: filters.segment === 'EQUITY'
-          ? Exchange.NSE
-          : filters.segment === 'DERIVATIVE'
-          ? Exchange.NSE_FO
-          : Exchange.NCDEX,
-        fromDate: makeString(sub(new Date(), { months: 1 })),
-        toDate: makeString(new Date()),
+        segment: 'ALL',
+        fromDate: filters.from,
+        toDate: filters.to,
       },
       {
         skip: !party,
       }
     );
   const [selectedView, setSelectedView] = React.useState<'grid' | 'list'>(
-    'grid'
+    'list'
   );
 
   return (

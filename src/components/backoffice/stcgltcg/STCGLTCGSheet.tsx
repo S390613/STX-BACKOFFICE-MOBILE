@@ -27,8 +27,16 @@ export const STCGLTCGSheet = ({
   ...rest
 }: DrawerProps & Props) => {
   const [selectedView, setSelectedView] = React.useState<'grid' | 'list'>(
-    'grid'
+    'list'
   );
+
+  const totalValues = report.Transactions.reduce((acc, curr) => {
+    acc.SGain += curr.SGain;
+    acc.LGain += curr.LGain;
+    acc.STT += curr.STT;
+    acc.Speculative += curr.Speculative;
+    return acc;
+  }, { SGain: 0, LGain: 0, STT: 0, Speculative: 0 });
 
   return (
     <Drawer
@@ -152,9 +160,9 @@ export const STCGLTCGSheet = ({
                 </Typography>
               </Stack>
               <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 8 }}>
-                <TextElement label='STCG' value={report.SGain} isCurrency />
-                <TextElement label='LTCG' value={report.LGain} isCurrency />
-                <TextElement label='STT' value={report.STT} isCurrency />
+                <TextElement label='STCG' value={totalValues.SGain} isCurrency />
+                <TextElement label='LTCG' value={totalValues.LGain} isCurrency />
+                <TextElement label='STT' value={totalValues.STT} isCurrency />
                 <TextElement
                   label='Intraday P/L'
                   isCurrency
@@ -164,21 +172,21 @@ export const STCGLTCGSheet = ({
               <Stack gap={1.5} sx={{ display: { xs: 'flex', md: 'none' } }}>
                 <TextElement
                   label='STCG'
-                  value={report.SGain}
+                  value={totalValues.SGain}
                   isCurrency
                   direction='row'
                 />
                 <Divider />
                 <TextElement
                   label='LTCG'
-                  value={report.LGain}
+                  value={totalValues.LGain}
                   isCurrency
                   direction='row'
                 />
                 <Divider />
                 <TextElement
                   label='STT'
-                  value={report.STT}
+                  value={totalValues.STT}
                   isCurrency
                   direction='row'
                 />
@@ -186,7 +194,7 @@ export const STCGLTCGSheet = ({
                 <TextElement
                   label='Intraday P/L'
                   isCurrency
-                  value={report.Speculative}
+                  value={totalValues.Speculative}
                   direction='row'
                 />
               </Stack>

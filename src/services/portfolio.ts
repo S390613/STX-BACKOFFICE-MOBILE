@@ -37,6 +37,7 @@ export const portfolioService = createApi({
       credentials: 'include',
       prepareHeaders: (headers) => {
         const AuthToken = store.getState().auth.AuthToken;
+        console.log('AuthToken', AuthToken);
         headers.set('AuthToken', AuthToken);
         return headers;
       },
@@ -109,7 +110,7 @@ export const portfolioService = createApi({
                     SellVal: report.SellVal,
                     SGain: report.SGain,
                     LGain: report.LGain,
-                    SLGain: report.SGain + report.LGain,
+                    SLGain: report.Speculative + report.SGain + report.LGain,
                     Speculative: report.Speculative,
                     Transactions: [report],
                   });
@@ -120,8 +121,8 @@ export const portfolioService = createApi({
                   result[idx].SellVal += report.SellVal;
                   result[idx].SGain += report.SGain;
                   result[idx].LGain += report.LGain;
-                  result[idx].SLGain += report.SGain + report.LGain,
-                  result[idx].Speculative += report.Speculative;
+                  result[idx].SLGain += report.Speculative + report.SGain + report.LGain,
+                    result[idx].Speculative += report.Speculative;
                   result[idx].Transactions.push(report);
                   result[idx].BuyAVGRate = +N(result[idx].Val)
                     .div(result[idx].BuyQTY)
@@ -155,7 +156,8 @@ export const portfolioService = createApi({
                     SellVal: report.SellVal,
                     SGain: report.SGain,
                     LGain: report.LGain,
-                    SLGain: report.SGain + report.LGain,
+                    SLGain: report.Specilative + report.SGain + report.LGain + report.Unrealise,
+                    TotalGainLoss: report.Unrealise,
                     Specilative: report.Specilative,
                     Transactions: [report],
                   });
@@ -166,9 +168,10 @@ export const portfolioService = createApi({
                   result[idx].SellVal += report.SellVal;
                   result[idx].SGain += report.SGain;
                   result[idx].LGain += report.LGain;
-                  result[idx].SLGain += report.SGain + report.LGain,
                   result[idx].Specilative += report.Specilative;
                   result[idx].Transactions.push(report);
+                  result[idx].SLGain += report.Specilative + report.SGain + report.LGain + report.Unrealise;
+                  result[idx].TotalGainLoss += report.Unrealise;
                   result[idx].BuyAVGRate = +N(result[idx].BuyValue)
                     .div(result[idx].BuyQTY)
                     .toFixed(2);

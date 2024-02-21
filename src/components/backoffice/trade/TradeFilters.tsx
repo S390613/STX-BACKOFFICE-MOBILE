@@ -35,10 +35,13 @@ export const TradeFilters = ({
     value: TradeConfirmationRequest['Segment'];
     label: string;
   }[] = [
-    { value: 'COMMODITY', label: 'Commodity' },
-    { value: 'DERIVATIVE', label: 'Derivative' },
-    { value: 'EQUITY', label: 'Equity' },
-  ];
+      { value: 'ALL', label: 'ALL' },
+      { value: 'EQUITY', label: 'EQUITY' },
+      { value: 'FUTURE', label: 'FUTURE' },
+      { value: 'CURRENCY', label: 'CURRENCY' },
+      { value: 'MULTICOM', label: 'MULTICOM' },
+      { value: 'NATIONALCOM', label: 'NATIONALCOM' },
+    ];
 
   const content = (
     <>
@@ -52,7 +55,7 @@ export const TradeFilters = ({
         <Typography variant='h2'>Filters</Typography>
         <IconButton
           onClick={(e) => onClose?.(e, 'backdropClick')}
-          sx={{ display: { xs: 'block', md: 'none' } }}
+          sx={{ display: 'block' }}
         >
           <Close />
         </IconButton>

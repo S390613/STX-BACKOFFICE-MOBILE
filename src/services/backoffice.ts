@@ -4,6 +4,7 @@ import { getTime, parse } from 'date-fns';
 import {
   ClientLedgerRequest,
   ClientLedgerResponse,
+  ClientLedgerResponse1,
   CommoditySettlementRequest,
   CommoditySettlementResponse,
   EquitySettlementRequest,
@@ -15,7 +16,7 @@ import {
   OutstandingRequest,
   OutstandingResponse,
   TradeConfirmationRequest,
-  TradeConfirmationResponse,
+  TradeConfirmationResponse
 } from 'types/backoffice';
 
 export const backofficeService = createApi({
@@ -36,18 +37,18 @@ export const backofficeService = createApi({
     return {
       clientLedger: build.query<ClientLedgerResponse, ClientLedgerRequest>({
         query: (body) => ({ url: '/getfinled', method: 'POST', body }),
-        transformResponse(response: ClientLedgerResponse) {
-          const mtf = [...(response?.data?.mtf || [])];
-          const normal = [...(response?.data?.normal || [])];
+        transformResponse(response: ClientLedgerResponse1) {
+          const mtf = [...(response?.data || [])];
+          const normal = [...(response?.data || [])];
           mtf.sort(
             (a, b) =>
-              getTime(parse(a.TRDate, 'dd/MM/yyyy', new Date())) -
-              getTime(parse(b.TRDate, 'dd/MM/yyyy', new Date()))
+              getTime(parse(b.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date())) -
+              getTime(parse(a.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date()))
           );
           normal.sort(
             (a, b) =>
-              getTime(parse(a.TRDate, 'dd/MM/yyyy', new Date())) -
-              getTime(parse(b.TRDate, 'dd/MM/yyyy', new Date()))
+              getTime(parse(b.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date())) -
+              getTime(parse(a.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date()))
           );
           return {
             ...response,
@@ -58,6 +59,9 @@ export const backofficeService = createApi({
             },
           };
         },
+      }),
+      pdfGetfinledCls: build.query<Blob, ClientLedgerRequest>({
+        query: (body) => ({ url: '/PdfGetfinledCls', method: 'POST', body }),
       }),
       myHoldings: build.query<MyHoldingResponse, MyHoldingRequest>({
         query: (body) => ({ url: '/StkList', method: 'POST', body }),
@@ -77,7 +81,14 @@ export const backofficeService = createApi({
         TradeConfirmationResponse,
         TradeConfirmationRequest
       >({
-        query: (body) => ({ url: '/TradeConfirmation', method: 'POST', body }),
+        query: (body) => ({ url: '/TrdConfirmation', method: 'POST', body }),
+        transformResponse(response: any) {
+          const _data = response.data;
+          return {
+            ...response,
+            TradeEquity: _data
+          }
+        },
       }),
       settlementEquity: build.query<
         EquitySettlementResponse,

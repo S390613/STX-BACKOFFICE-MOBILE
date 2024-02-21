@@ -34,16 +34,43 @@ export const Transactions = ({ filters, show, view, filtersOpen }: Props) => {
     backofficeService.useClientLedgerQuery(filters);
 
   const transactions = [
-    ...((show !== 'normal' && data?.data?.mtf) || []),
-    ...((show !== 'mtf' && data?.data?.normal) || []),
-  ].filter((trxn) => Boolean(trxn.Amount) && trxn.Amount !== '0');
+    ...((data?.data?.mtf) || []),
+  ]
+    .map(trnx => {
+      let amount = trnx.CreditAmount, DrCr = "Cr";
+      if (parseFloat(trnx.CreditAmount) !== 0) {
+        amount = trnx.CreditAmount;
+        DrCr = 'Cr';
+      } else if (parseFloat(trnx.DebitAmount) !== 0) {
+        amount = trnx.DebitAmount;
+        DrCr = 'Dr';
+      }
+      return { ...trnx, Amount: amount, DrCr: DrCr }
+    });
 
-  const opening = transactions.find(
-    (tr) => tr.Narr.toLowerCase().trim() === 'op balance'
-  );
-  const closing = transactions.find(
-    (tr) => tr.Narr.toLowerCase().trim() === 'cl balance'
-  );
+  const openingTransactions = transactions.filter((trnx) => {
+    return trnx.Narr.trim() === 'OPENING BALANCE'
+  });
+
+  const totalCreditAmount = openingTransactions.reduce((total, trnx) => {
+    return total + parseFloat(trnx.CreditAmount);
+  }, 0);
+
+  const totalDebitAmount = openingTransactions.reduce((total, trnx) => {
+    return total + parseFloat(trnx.DebitAmount);
+  }, 0);
+
+  const openingAmount = totalCreditAmount - totalDebitAmount;
+
+  const opening = { ...openingTransactions[0], Amount: openingAmount.toString(), DrCr: openingAmount >= 0 ? 'Cr' : 'Dr' };
+
+  const closing = transactions.map(trnx => {
+    return { ...trnx, Amount: trnx.RunningBalance, DrCr: parseFloat(trnx.RunningBalance) >= 0 ? 'Cr' : 'Dr' }
+  }).slice(-1)[0];
+
+  if (closing) {
+    closing.Narr = 'CLOSING BALANCE';
+  }
 
   const fullWidthCell = (label: string, transaction?: LedgerHolding) => (
     <Card
@@ -65,8 +92,8 @@ export const Transactions = ({ filters, show, view, filtersOpen }: Props) => {
             transaction?.DrCr === 'Dr'
               ? 'error.main'
               : transaction?.DrCr === 'Cr'
-              ? 'success.main'
-              : 'text.primary'
+                ? 'success.main'
+                : 'text.primary'
           }
           noWrap
         >
@@ -96,7 +123,7 @@ export const Transactions = ({ filters, show, view, filtersOpen }: Props) => {
           ) : transactions.length === 0 ? (
             <NoData colSpan={2} />
           ) : (
-            transactions.map((row, i) => (
+            [...transactions, closing].map((row, i) => (
               <TransactionRow key={`${row.Narr}.${i}`} transaction={row} />
             ))
           )}
@@ -115,11 +142,7 @@ export const Transactions = ({ filters, show, view, filtersOpen }: Props) => {
         <>
           {fullWidthCell('Opening Balance', opening)}
           {transactions
-            .filter(
-              (tr) =>
-                tr.Narr.toLocaleLowerCase().trim() !== 'cl balance' &&
-                tr.Narr.toLocaleLowerCase().trim() !== 'op balance'
-            )
+            .filter(row => row.Narr.trim() !== 'OPENING BALANCE')
             .map((row, i) => (
               <TransactionCell
                 key={`${row.Narr}.${i}`}

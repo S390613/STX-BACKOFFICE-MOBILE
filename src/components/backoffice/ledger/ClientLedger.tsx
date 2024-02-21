@@ -15,12 +15,20 @@ import {
   TableHead,
   TableRow,
   Typography,
+  useMediaQuery,
+  CircularProgress,
+  Backdrop,
+  Theme,
+  Snackbar,
+  Alert
 } from '@mui/material';
+import { SaveAlt, Close } from '@mui/icons-material';
+import { StyledDatePicker } from 'components/StyledDatePicker';
 import { FilterButton } from 'components/FilterButton';
 import { Inner } from 'components/Inner';
 import { StyledLetter } from 'components/StyledLetter';
 import { StyledRow } from 'components/StyledRow';
-import { add, sub } from 'date-fns';
+import { add, sub, differenceInMonths } from 'date-fns';
 import React from 'react';
 import { backofficeService } from 'services/backoffice';
 import { useSelector } from 'store';
@@ -40,378 +48,370 @@ export const ClientLedger = () => {
     excd: Exchange.ALL,
     filteron: Filter.ALL,
     fromdate: makeString(sub(new Date(), { months: 1 })),
-    todate: makeString(add(new Date(), { days: 6 })),
+    todate: makeString(new Date()),
     party: party,
-    seg: Segment.EQUITY,
+    seg: Segment.ALL,
     withmrg: 'Y',
     withmtf: 'Y',
   });
 
-  const { data: withMarginData } = backofficeService.useClientLedgerQuery({
-    ...filters,
-    withmrg: 'Y',
-  });
+  const mdUp = useMediaQuery<Theme>((theme) => theme.breakpoints.up('md'));
+
   const { data: withoutMarginData } = backofficeService.useClientLedgerQuery({
     ...filters,
-    withmrg: 'N',
   });
 
   const [transactionsOpen, setTransactionsOpen] =
     React.useState<boolean>(false);
+  const [loading, setLoading] = React.useState<boolean>(false);
+  const [downloadOpen, setDownloadOpen] = React.useState<boolean>(false);
+  const [fromDate, setFromDate] = React.useState<Date>(sub(new Date(), { months: 1 }));
+  const [toDate, setToDate] = React.useState<Date>(new Date());
   const [show, setShow] = React.useState<'mtf' | 'normal' | 'both'>('both');
   const [filtersOpen, setFiltersOpen] = React.useState<boolean>(false);
   const [selectedView, setSelectedView] = React.useState<'grid' | 'list'>(
-    'grid'
+    'list'
   );
+  const [snackbarOpen, setSnackbarOpen] = React.useState<boolean>(false);
+  const [snackbarMessage, setSnackbarMessage] = React.useState<string>('');
 
-  const ledgerMargin = withMarginData?.data?.normal?.find(
-    (value) => value.Narr.toLowerCase().trim() === 'cl balance'
-  );
+  const handleClose = (event?: React.SyntheticEvent | Event, reason?: string) => {
+    if (reason === 'clickaway') {
+      return;
+    }
+    setSnackbarOpen(false);
+  };
 
-  const mtfMargin = withMarginData?.data?.mtf?.find(
-    (value) => value.Narr.toLowerCase().trim() === 'cl balance'
-  );
-
-  const ledger = withoutMarginData?.data?.normal?.find(
-    (value) => value.Narr.toLowerCase().trim() === 'cl balance'
-  );
+  const ledger = withoutMarginData?.data?.normal?.slice(-1)[0];
 
   const mtf = withoutMarginData?.data?.mtf?.find(
-    (value) => value.Narr.toLowerCase().trim() === 'cl balance'
+    (value) => value.Narr.toLowerCase().trim() === 'OPENING BALANCE'
   );
 
-  const totalMargin = N(ledgerMargin?.Amount).plus(
-    mtfMargin?.DrCr === 'Dr' ? -mtfMargin?.Amount : mtfMargin?.Amount
+  const total = N(ledger?.DrCr === '' ? -ledger?.Amount : ledger?.Amount).plus(
+    mtf?.DrCr === 'Dr' ? -mtf?.Amount : mtf?.Amount
   );
 
-  const total = N(ledger?.Amount).plus(
-    mtf?.DrCr === 'Dr' ? -mtf?.Amount : mtfMargin?.Amount
-  );
+  const authToken = useSelector((state) => state.auth.AuthToken);
+
+  const alertMessage = (message: string) => {
+    setSnackbarMessage(message);
+    setSnackbarOpen(true);
+  }
+
+  const handleDownload = () => {
+    const url = 'https://backoffice.smcindiaonline.org/cls-bosmc-api/SmcBo/PdfGetfinledCls';
+    const options = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'authtoken': authToken,
+      },
+      body: JSON.stringify({
+        ...filters,
+        fromdate: makeString(fromDate),
+        todate: makeString(toDate),
+      }),
+    };
+
+    fetch(url, options)
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Network response was not ok');
+        }
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.toLowerCase().includes('application/octet-stream')) {
+          return response.blob();
+        } else {
+          throw new Error('The response does not contain a PDF file');
+        }
+      })
+      .then(blob => {
+        const fileName = `${filters.party}-client-ledger-${new Date().getTime()}.pdf`;
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', fileName);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      })
+      .catch(() => console.error('An error occurred while downloading the PDF file'))
+      .finally(() => {
+        setLoading(false);
+      });
+  };
 
   return (
     <Stack>
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          my: 2,
-        }}
-      >
-        <Typography variant='h2'>Ledger Summary</Typography>
-        <Box
-          sx={{
-            height: 50,
-            px: 1,
-            display: 'flex',
-            alignItems: 'end',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            bgcolor: 'error.background',
-            borderRadius: '4px',
-          }}
-        >
-          <Typography align='right'>Unbilled</Typography>
-          <Typography align='right' variant='subtitle1' color='error.main'>
-            {N(0).format()}
-          </Typography>
-        </Box>
-      </Box>
-      <TableContainer>
-        <Table sx={{ borderCollapse: 'separate', borderSpacing: '0 12px' }}>
-          <TableHead>
-            <TableRow>
-              <TableCell></TableCell>
-              <TableCell align='right'>With Margin</TableCell>
-              <TableCell align='right'>W/O Margin</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            <StyledRow
-              onClick={() => {
-                setTransactionsOpen(true);
-                setShow('normal');
-              }}
-            >
-              <TableCell>
-                <Box sx={{ display: 'flex', gap: 1 }}>
-                  <StyledLetter>A</StyledLetter>
-                  <Stack>
-                    <Typography variant='subtitle2'>Ledger</Typography>
-                    <Typography
-                      variant='subtitle2'
-                      color='text.secondary'
-                      noWrap
-                    >
-                      (EQ + F&O + CURR)
-                    </Typography>
-                  </Stack>
-                </Box>
-              </TableCell>
-              <TableCell
-                align='right'
-                sx={{
-                  color:
-                    ledgerMargin?.DrCr === 'Dr'
-                      ? 'error.main'
-                      : ledgerMargin?.DrCr === 'Cr'
-                      ? 'success.main'
-                      : 'text.primary',
-                }}
-              >
-                {N(ledgerMargin?.Amount).format()}
-              </TableCell>
-              <TableCell
-                align='right'
-                sx={{
-                  color:
-                    ledger?.DrCr === 'Dr'
-                      ? 'error.main'
-                      : ledger?.DrCr === 'Cr'
-                      ? 'success.main'
-                      : 'text.primary',
-                }}
-              >
-                {N(ledger?.Amount).format()}
-              </TableCell>
-            </StyledRow>
-            <StyledRow
-              onClick={() => {
-                setTransactionsOpen(true);
-                setShow('mtf');
-              }}
-            >
-              <TableCell>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <StyledLetter>B</StyledLetter>
-                  <Typography variant='subtitle2'>MTF</Typography>
-                </Box>
-              </TableCell>
-              <TableCell
-                align='right'
-                sx={{
-                  color:
-                    mtfMargin?.DrCr === 'Dr'
-                      ? 'error.main'
-                      : mtfMargin?.DrCr === 'Cr'
-                      ? 'success.main'
-                      : 'text.primary',
-                }}
-              >
-                {N(mtfMargin?.Amount).format()}
-              </TableCell>
-              <TableCell
-                align='right'
-                sx={{
-                  color:
-                    mtf?.DrCr === 'Dr'
-                      ? 'error.main'
-                      : mtf?.DrCr === 'Cr'
-                      ? 'success.main'
-                      : 'text.primary',
-                }}
-              >
-                {N(mtf?.Amount).format()}
-              </TableCell>
-            </StyledRow>
-            <StyledRow
-              onClick={() => {
-                setTransactionsOpen(true);
-                setShow('both');
-              }}
-            >
-              <TableCell>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                  <StyledLetter>C</StyledLetter>
-                  <Stack>
-                    <Typography variant='subtitle2'>Total (A + B)</Typography>
-                    <Typography
-                      variant='subtitle2'
-                      color='text.secondary'
-                      noWrap
-                    >
-                      (EQ + MTF)
-                    </Typography>
-                  </Stack>
-                </Box>
-              </TableCell>
-              <TableCell
-                align='right'
-                sx={{
-                  fontWeight: 600,
-                  fontSize: 14,
-                  color:
-                    (ledger?.Amount || 0) > (mtf?.Amount || 0)
-                      ? ledger?.DrCr === 'Dr'
-                        ? 'error.main'
-                        : 'success.main'
-                      : (ledger?.Amount || 0) > (mtf?.Amount || 0)
-                      ? mtf?.DrCr === 'Dr'
-                        ? 'error.main'
-                        : 'success.main'
-                      : 'text.primary',
-                }}
-              >
-                {totalMargin.format()}
-              </TableCell>
-              <TableCell
-                align='right'
-                sx={{
-                  fontWeight: 600,
-                  fontSize: 14,
-                  color:
-                    (ledger?.Amount || 0) > (mtf?.Amount || 0)
-                      ? ledger?.DrCr === 'Dr'
-                        ? 'error.main'
-                        : 'success.main'
-                      : (ledger?.Amount || 0) > (mtf?.Amount || 0)
-                      ? mtf?.DrCr === 'Dr'
-                        ? 'error.main'
-                        : 'success.main'
-                      : 'text.primary',
-                }}
-              >
-                {total.format()}
-              </TableCell>
-            </StyledRow>
-          </TableBody>
-        </Table>
-      </TableContainer>
-      <Box sx={{ display: 'flex', justifyContent: 'center', my: 3 }}>
-        <Button
-          onClick={() => {
-            setTransactionsOpen(true);
-            setShow('both');
-          }}
-        >
-          View all Transactions
-        </Button>
-      </Box>
-      <Drawer
-        anchor='right'
-        open={transactionsOpen}
-        onClose={() => setTransactionsOpen(false)}
-        PaperProps={{
-          sx: { width: '100%', p: 2, bgcolor: 'background.default' },
-        }}
-        {...getDrawerProps()}
-      >
+      <Stack>
         <Box
           sx={{
             display: 'flex',
+            alignItems: 'center',
             justifyContent: 'space-between',
-            alingItems: 'center',
-            gap: 1,
-            pb: 2,
+            my: 2,
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <IconButton onClick={() => setTransactionsOpen(false)}>
-              <ArrowBack />
-            </IconButton>
-            <Typography variant='h2'>
-              {show === 'mtf' ? 'MTF' : show === 'normal' ? 'Ledger' : 'All'}{' '}
-              Transactions
-            </Typography>
-          </Box>
-          <FilterButton onClick={() => setFiltersOpen(true)} />
+          <Typography variant='h2'>Ledger Summary</Typography>
         </Box>
-        <TransactionsFilters
-          show={show}
-          open={filtersOpen}
-          onClose={() => setFiltersOpen(false)}
-          filters={filters}
-          setFilters={setFilters}
-        />
-        <Transactions filters={filters} show={show} view='list' />
-      </Drawer>
-      <Dialog
-        fullScreen
-        open={transactionsOpen}
-        onClose={() => setTransactionsOpen(false)}
-        {...getDialogProps()}
-        PaperProps={{ sx: { bgcolor: 'background.default', pb: 4 } }}
-      >
-        <BackofficeTabs />
-        <Box sx={{ borderBottom: '1px solid', borderColor: 'divider', py: 1 }}>
-          <Container>
-            <Breadcrumbs>
-              <Typography
-                color='text.primary'
-                sx={{ cursor: 'pointer' }}
-                onClick={() => setTransactionsOpen(false)}
+        <TableContainer>
+          <Table sx={{ borderCollapse: 'separate', borderSpacing: '0 12px' }}>
+            <TableBody>
+              <StyledRow
+                onClick={() => {
+                  setTransactionsOpen(true);
+                  setShow('normal');
+                }}
               >
-                Ledger Summary
-              </Typography>
-              <Typography>
+                <TableCell>
+                  <Box sx={{ display: 'flex', gap: 1 }}>
+                    <StyledLetter>A</StyledLetter>
+                    <Stack>
+                      <Typography variant='subtitle2'>Ledger</Typography>
+                      <Typography
+                        variant='subtitle2'
+                        color='text.secondary'
+                        noWrap
+                      >
+                        (EQ + F&O + CURR)
+                      </Typography>
+                    </Stack>
+                  </Box>
+                </TableCell>
+                <TableCell
+                  align='right'
+                  sx={{
+                    color:
+                      parseFloat(ledger?.RunningBalance || '0') < 0
+                        ? 'error.main'
+                        : ledger?.DrCr === ''
+                          ? 'success.main'
+                          : 'text.primary',
+                  }}
+                >
+                  {N(ledger?.RunningBalance).format()}
+                </TableCell>
+              </StyledRow>
+              <TableRow>
+                <TableCell colSpan={3} align="right">
+                  <Button
+                    startIcon={<SaveAlt />}
+                    onClick={() => setDownloadOpen(true)}
+                  >
+                    Download
+                  </Button>
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </TableContainer>
+        <Box sx={{ display: 'flex', justifyContent: 'center', my: 3 }}>
+          <Button
+            onClick={() => {
+              setTransactionsOpen(true);
+              setShow('both');
+            }}
+          >
+            View all Transactions
+          </Button>
+        </Box>
+        <Drawer
+          anchor='right'
+          open={transactionsOpen}
+          onClose={() => setTransactionsOpen(false)}
+          PaperProps={{
+            sx: { width: '100%', p: 2, bgcolor: 'background.default' },
+          }}
+          {...getDrawerProps()}
+        >
+          <Box
+            sx={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alingItems: 'center',
+              gap: 1,
+              pb: 2,
+            }}
+          >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <IconButton onClick={() => setTransactionsOpen(false)}>
+                <ArrowBack />
+              </IconButton>
+              <Typography variant='h2'>
                 {show === 'mtf' ? 'MTF' : show === 'normal' ? 'Ledger' : 'All'}{' '}
                 Transactions
               </Typography>
-            </Breadcrumbs>
-          </Container>
-        </Box>
-        <Container>
+            </Box>
+            <FilterButton onClick={() => setFiltersOpen(true)} />
+          </Box>
+          <TransactionsFilters
+            show={show}
+            open={filtersOpen}
+            onClose={() => setFiltersOpen(false)}
+            filters={filters}
+            setFilters={setFilters}
+          />
+          <Transactions filters={filters} show={show} view='list' />
+        </Drawer>
+        <Drawer
+          anchor={mdUp ? 'right' : 'bottom'}
+          open={downloadOpen}
+          onClose={() => setDownloadOpen(false)}
+          PaperProps={{
+            sx: { width: mdUp ? '40%' : '100%', p: 2, bgcolor: 'background.default', zIndex: (theme) => theme.zIndex.drawer - 1 },
+          }}
+        >
           <Box
             sx={{
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              my: 4,
+              marginBottom: 2,
             }}
           >
-            <Typography variant='h2'>
-              {show === 'mtf' ? 'MTF' : show === 'normal' ? 'Ledger' : 'All'}{' '}
-              Transactions
-            </Typography>
-            <Box sx={{ display: 'flex', gap: 1 }}>
-              <IconButton
-                sx={{
-                  p: 1,
-                  borderRadius: '4px',
-                  ...(selectedView === 'grid' && {
-                    color: 'text.primary',
-                    backgroundColor: 'background.light',
-                  }),
-                }}
-                onClick={() => setSelectedView('grid')}
-              >
-                <GridView />
-              </IconButton>
-              <IconButton
-                sx={{
-                  p: 1,
-                  borderRadius: '4px',
-                  ...(selectedView === 'list' && {
-                    color: 'text.primary',
-                    backgroundColor: 'background.light',
-                  }),
-                }}
-                onClick={() => setSelectedView('list')}
-              >
-                <FormatListBulleted />
-              </IconButton>
-              <FilterButton onClick={() => setFiltersOpen((prev) => !prev)} />
-            </Box>
+            <h2>Select Date</h2>
+            <IconButton onClick={() => setDownloadOpen(false)}>
+              <Close />
+            </IconButton>
           </Box>
-          <Box sx={{ display: 'flex', gap: 2 }}>
-            <TransactionsFilters
-              show={show}
-              filters={filters}
-              setFilters={setFilters}
-              open={filtersOpen}
-              onClose={() => setFiltersOpen(false)}
-            />
-            <Inner open={filtersOpen}>
-              <Transactions
-                filters={filters}
-                show={show}
-                view={selectedView}
-                filtersOpen={filtersOpen}
+          <Stack gap={2}>
+            <Typography style={{ marginTop: '10px' }} variant='body2'>Date Range</Typography>
+            <Box sx={{ display: 'flex', gap: 2 }}>
+              <StyledDatePicker
+                format='yyyy/MM/dd'
+                value={fromDate}
+                onChange={(value: Date | null) => {
+                  if (value && differenceInMonths(toDate, value) <= 2 ) {
+                    setFromDate(value);
+                  } else {
+                    alertMessage("Cannot select date range greater than 2 months.");
+                  }
+                }}
               />
-            </Inner>
+              <StyledDatePicker
+                format='yyyy/MM/dd'
+                value={toDate}
+                onChange={(value: Date | null) => {
+                  if (value && differenceInMonths(value, fromDate) <= 2) {
+                    setToDate(value);
+                  } else {
+                    alertMessage("Cannot select date range greater than 2 months.");
+                  }
+                }}
+              />
+            </Box>
+          </Stack>
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={() => { setLoading(true); setDownloadOpen(false); handleDownload(); }}
+            fullWidth
+            sx={{ marginTop: 2 }}
+          >
+            Download
+          </Button>
+        </Drawer>
+        <Dialog
+          fullScreen
+          open={transactionsOpen}
+          onClose={() => setTransactionsOpen(false)}
+          {...getDialogProps()}
+          PaperProps={{ sx: { bgcolor: 'background.default', pb: 4 } }}
+        >
+          <BackofficeTabs />
+          <Box sx={{ borderBottom: '1px solid', borderColor: 'divider', py: 1 }}>
+            <Container>
+              <Breadcrumbs>
+                <Typography
+                  color='text.primary'
+                  sx={{ cursor: 'pointer' }}
+                  onClick={() => setTransactionsOpen(false)}
+                >
+                  Ledger Summary
+                </Typography>
+                <Typography>
+                  {show === 'mtf' ? 'MTF' : show === 'normal' ? 'Ledger' : 'All'}{' '}
+                  Transactions
+                </Typography>
+              </Breadcrumbs>
+            </Container>
           </Box>
-        </Container>
-      </Dialog>
+          <Container>
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                my: 4,
+              }}
+            >
+              <Typography variant='h2'>
+                {show === 'mtf' ? 'MTF' : show === 'normal' ? 'Ledger' : 'All'}{' '}
+                Transactions
+              </Typography>
+              <Box sx={{ display: 'flex', gap: 1 }}>
+                <IconButton
+                  sx={{
+                    p: 1,
+                    borderRadius: '4px',
+                    ...(selectedView === 'grid' && {
+                      color: 'text.primary',
+                      backgroundColor: 'background.light',
+                    }),
+                  }}
+                  onClick={() => setSelectedView('grid')}
+                >
+                  <GridView />
+                </IconButton>
+                <IconButton
+                  sx={{
+                    p: 1,
+                    borderRadius: '4px',
+                    ...(selectedView === 'list' && {
+                      color: 'text.primary',
+                      backgroundColor: 'background.light',
+                    }),
+                  }}
+                  onClick={() => setSelectedView('list')}
+                >
+                  <FormatListBulleted />
+                </IconButton>
+                <FilterButton onClick={() => setFiltersOpen((prev) => !prev)} />
+              </Box>
+            </Box>
+            <Box sx={{ display: 'flex', gap: 2 }}>
+              <TransactionsFilters
+                show={show}
+                filters={filters}
+                setFilters={setFilters}
+                open={filtersOpen}
+                onClose={() => setFiltersOpen(false)}
+              />
+              <Inner open={filtersOpen}>
+                <Transactions
+                  filters={filters}
+                  show={show}
+                  view={selectedView}
+                  filtersOpen={filtersOpen}
+                />
+              </Inner>
+            </Box>
+          </Container>
+        </Dialog>
+      </Stack>
+      {loading && (
+        <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+          <Backdrop open={loading} sx={{ color: '#fff', zIndex: (theme) => theme.zIndex.drawer + 1 }}>
+            <CircularProgress color="inherit" />
+          </Backdrop>
+        </Box>
+      )}
+      <Snackbar open={snackbarOpen} autoHideDuration={3000} onClose={handleClose}>
+        <Alert onClose={handleClose} severity="error" sx={{ width: '100%' }}>
+          {snackbarMessage}
+        </Alert>
+      </Snackbar>
     </Stack>
   );
 };

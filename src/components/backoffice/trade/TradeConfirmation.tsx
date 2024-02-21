@@ -11,37 +11,27 @@ import { backofficeService } from 'services/backoffice';
 import { useSelector } from 'store';
 import {
   TradeConfirmationRequest,
-  TradeConfirmationResponse,
 } from 'types/backoffice';
 import { makeString } from 'utils/date';
 import { TradeCard } from './TradeCard';
 import { TradeFilters } from './TradeFilters';
-
-type SegmentRes = keyof NonNullable<TradeConfirmationResponse['data']>;
-type SegmentReq = TradeConfirmationRequest['Segment'];
-
-const getSegment = (segment: SegmentReq): SegmentRes => {
-  if (segment === 'COMMODITY') return 'TradeCommodity';
-  if (segment === 'DERIVATIVE') return 'TradeDerrivative';
-  return 'TradeEquity';
-};
 
 export const TradeConfirmation = () => {
   const { party } = useSelector((state) => state.auth);
   const [open, setOpen] = React.useState<boolean>(false);
   const [filters, setFilters] = React.useState<TradeConfirmationRequest>({
     Party: party,
-    FromDate: makeString(sub(new Date(), { days: 15 })),
+    FromDate: makeString(sub(new Date(), { months: 1 })),
     ToDate: makeString(new Date()),
-    Segment: 'EQUITY',
+    Segment: 'ALL',
   });
-  const { data, isLoading, isError } =
+  let { data, isLoading, isError } =
     backofficeService.useTradeConfirmationQuery({
       ...filters,
       seg: filters.Segment,
     }, { skip: !party });
   const [selectedView, setSelectedView] = React.useState<'grid' | 'list'>(
-    'grid'
+    'list'
   );
 
   return (
@@ -101,11 +91,11 @@ export const TradeConfirmation = () => {
             <Loading />
           ) : isError ? (
             <Error />
-          ) : data?.data?.[getSegment(filters.Segment)]?.length === 0 ? (
+          ) : (data?.data as []).length === 0 || data?.data === undefined ? (
             <NoData />
           ) : (
             <Stack direction='row' gap={2} flexWrap='wrap' mt={1.5}>
-              {data?.data?.[getSegment(filters.Segment)]?.map((d) => (
+              {(data?.data as []).map((d: any) => (
                 <TradeCard
                   key={`${[d.ordno, d.trade].join(';')}`}
                   detail={d}

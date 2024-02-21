@@ -34,9 +34,8 @@ export const STCGLTCGReport = () => {
     { skip: !party }
   );
 
-
   const [selectedView, setSelectedView] = React.useState<'grid' | 'list'>(
-    'grid'
+    'list'
   );
 
   const total =

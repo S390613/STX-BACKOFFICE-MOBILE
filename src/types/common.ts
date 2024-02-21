@@ -40,9 +40,14 @@ export enum Filter {
 }
 
 export enum Segment {
-  EQUITY = 'N',
-  COMMODITY = 'Y',
+  ALL = 'ALL',
+  EQUITY = 'EQUITY',
+  FUTURE = 'FUTURE',
+  CURRENCY = 'CURRENCY',
+  MULTICOM = 'MULTICOM',
+  NATIONALCOM = 'NATIONALCOM'
 }
+
 
 export type CommonRequest = {
   party: string;

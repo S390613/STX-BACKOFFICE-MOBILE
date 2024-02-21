@@ -199,6 +199,7 @@ export interface PLReportGrouped {
   SellQTY: number;
   SellVal: number;
   SLGain: number,
+  TotalGainLoss: number,
   Specilative: number;
   StrDate: string;
   Unrealise: number;

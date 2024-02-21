@@ -33,7 +33,7 @@ export const BillFilters = ({
 }: DrawerProps & FilterProps) => {
   const [currentFilters, setCurrentFilters] = React.useState(filters);
 
-  const content = (
+  const Content = () => (
     <>
       <Box
         sx={{
@@ -45,7 +45,7 @@ export const BillFilters = ({
         <Typography variant='h2'>Filters</Typography>
         <IconButton
           onClick={(e) => onClose?.(e, 'backdropClick')}
-          sx={{ display: { xs: 'block', md: 'none' } }}
+          sx={{ display: 'block' }}
         >
           <Close />
         </IconButton>
@@ -79,7 +79,7 @@ export const BillFilters = ({
               onClick={() =>
                 setCurrentFilters((prev) => ({
                   ...prev,
-                  fromdate: makeString(sub(new Date(), { months: 1 })),
+                  fromdate: makeString(sub(new Date(), { months: 3 })),
                   todate: makeString(new Date()),
                 }))
               }
@@ -99,7 +99,7 @@ export const BillFilters = ({
               onClick={() =>
                 setCurrentFilters((prev) => ({
                   ...prev,
-                  fromdate: makeString(sub(new Date(), { months: 1 })),
+                  fromdate: makeString(sub(new Date(), { months: 6 })),
                   todate: makeString(new Date()),
                 }))
               }
@@ -193,7 +193,7 @@ export const BillFilters = ({
         {...rest}
         {...getDrawerProps()}
       >
-        {content}
+        <Content />
       </Drawer>
       <Box>
         <Drawer
@@ -215,7 +215,7 @@ export const BillFilters = ({
             },
           }}
         >
-          <Paper sx={{ p: 2 }}>{content}</Paper>
+          <Paper sx={{ p: 2 }}><Content /></Paper>
         </Drawer>
       </Box>
     </>

@@ -33,7 +33,6 @@ export const TradeCard = ({ detail, fullWidth, filtersOpen }: Props) => {
           }}
         >
           <Typography variant='h6'>{detail.sname}</Typography>
-          <Chip label={detail.excd} />
         </Box>
         <Stack gap={2} mt={2}>
           <Box sx={{ display: 'flex', gap: 2 }}>
@@ -64,14 +63,14 @@ export const TradeCard = ({ detail, fullWidth, filtersOpen }: Props) => {
               }
               isNaN
             />
-            <TextElement
+            {/* <TextElement
               label='Trade Date'
               value={detail.trdate}
               flex={1 / 3}
               isNaN
-            />
+            /> */}
             <TextElement
-              label='Trade Time'
+              label='Trade Date'
               value={detail.ttime}
               flex={1 / 3}
               align='right'

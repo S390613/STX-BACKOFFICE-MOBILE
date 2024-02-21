@@ -23,7 +23,11 @@ export default function MyApp(props: MyAppProps) {
     <CacheProvider value={emotionCache}>
       <Head>
         <meta name='viewport' content='initial-scale=1, width=device-width' />
-        <title>SMC Ace</title>
+        <title>
+          {process.env.NEXT_PUBLIC_ORGANIZATION_NAME == 'SMC'
+            ? 'SMC Ace'
+            : 'Stoxkart'}
+        </title>
       </Head>
       <Provider store={store}>
         <ThemeContext>

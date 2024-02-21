@@ -52,7 +52,7 @@ export const OutstandingFilters = ({
         <Typography variant='h2'>Filters</Typography>
         <IconButton
           onClick={(e) => onClose?.(e, 'backdropClick')}
-          sx={{ display: { xs: 'block', md: 'none' } }}
+          sx={{ display: 'block' }}
         >
           <Close />
         </IconButton>
@@ -86,20 +86,6 @@ export const OutstandingFilters = ({
               }}
             />
           </Box>
-        </Stack>
-        <Stack gap={1}>
-          <Typography variant='body2'>Segment</Typography>
-          <SheetSelect
-            value={currentFilters.segment}
-            onChange={(value) =>
-              setCurrentFilters((prev) => ({
-                ...prev,
-                segment: value,
-              }))
-            }
-            label='Segment'
-            options={options}
-          />
         </Stack>
         <Button
           fullWidth

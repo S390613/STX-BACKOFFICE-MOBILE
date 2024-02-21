@@ -23,9 +23,18 @@ type Props = { report: PLReportGrouped };
 
 export const PLSheet = ({ report, onClose, ...rest }: DrawerProps & Props) => {
   const [selectedView, setSelectedView] = React.useState<'grid' | 'list'>(
-    'grid'
+    'list'
   );
 
+  const totalValues = report.Transactions.reduce((acc, curr) => {
+    acc.SGain += curr.SGain;
+    acc.LGain += curr.LGain;
+    acc.STTPaid += curr.STTPaid;
+    acc.Unrealise += curr.Unrealise;
+    acc.Days += curr.Days;
+    acc.Specilative += curr.Specilative;
+    return acc;
+  }, { SGain: 0, LGain: 0, STTPaid: 0, Unrealise: 0, Days: 0, Specilative: 0 });
 
   return (
     <Drawer
@@ -149,55 +158,52 @@ export const PLSheet = ({ report, onClose, ...rest }: DrawerProps & Props) => {
                 </Typography>
               </Stack>
               <Box sx={{ display: { xs: 'none', md: 'flex' }, gap: 8 }}>
-                <TextElement label='STCG' value={report.SGain} isCurrency />
-                <TextElement label='LTCG' value={report.LGain} isCurrency />
-                <TextElement label='STT' value={report.STTPaid} isCurrency />
+                <TextElement label='STCG' value={totalValues.SGain} isCurrency />
+                <TextElement label='LTCG' value={totalValues.LGain} isCurrency />
+                <TextElement label='STT' value={totalValues.STTPaid} isCurrency />
                 <TextElement
                   label='Unrealised'
-                  value={report.Unrealise}
+                  value={totalValues.Unrealise}
                   isCurrency
                 />
-                <TextElement label='Days' value={report.Days} />
                 <TextElement
                   label='Intraday P/L'
-                  value={report.Specilative}
+                  value={totalValues.Specilative}
                   isCurrency
                 />
               </Box>
               <Stack gap={1.5} sx={{ display: { xs: 'flex', md: 'none' } }}>
               <TextElement
                   label='STCG'
-                  value={report.SGain}
+                  value={totalValues.SGain}
                   isCurrency
                   direction='row'
                 />
                 <Divider />
                 <TextElement
                   label='LTCG'
-                  value={report.LGain}
+                  value={totalValues.LGain}
                   isCurrency
                   direction='row'
                 />
                 <Divider />
                 <TextElement
                   label='STT'
-                  value={report.STTPaid}
+                  value={totalValues.STTPaid}
                   isCurrency
                   direction='row'
                 />
                 <Divider />
                 <TextElement
                   label='Unrealised'
-                  value={report.Unrealise}
+                  value={totalValues.Unrealise}
                   isCurrency
                   direction='row'
                 />
                 <Divider />
-                <TextElement label='Days' value={report.Days} direction='row' />
-                <Divider />
                 <TextElement
                   label='Intraday P/L'
-                  value={report.Specilative}
+                  value={totalValues.Specilative}
                   isCurrency
                   direction='row'
                 />

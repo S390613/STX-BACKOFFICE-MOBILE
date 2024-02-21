@@ -4,7 +4,7 @@ export const AmountCell = ({
   children,
   type,
   ...rest
-}: TableCellProps & { type?: 'Dr' | 'Cr' }) => {
+}: TableCellProps & { type?: string }) => {
   const color =
     type === 'Dr'
       ? 'error.main'

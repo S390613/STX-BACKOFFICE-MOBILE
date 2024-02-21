@@ -35,6 +35,7 @@ declare global {
     interface ProcessEnv {
       NEXT_PUBLIC_PORTFOLIO_SERVICE_URL: string;
       NEXT_PUBLIC_MOBILE_SERVICE_URL: string;
+      NEXT_PUBLIC_ORGANIZATION_NAME: string;
       NEXT_PUBLIC_SOLR_SERVICE_URL: string;
       NEXT_PUBLIC_FEED_SERVICE_URL: string;
       NEXT_PUBLIC_USE_PROXY_SERVICE: '1' | '0';

@@ -18,7 +18,7 @@ export interface LedgerHolding {
   BillNo: string;
   CreditAmount: string;
   DebitAmount: string;
-  DrCr: 'Dr' | 'Cr';
+  DrCr: string;
   Excd: string;
   Narr: string;
   RunDrCr: string;
@@ -31,6 +31,8 @@ export type ClientLedgerResponse = Response<{
   mtf: LedgerHolding[] | null;
   normal: LedgerHolding[] | null;
 }>;
+
+export type ClientLedgerResponse1 = Response<LedgerHolding[] | null>;
 
 export type SettlementRequest = { common: string };
 
@@ -68,16 +70,16 @@ export type OutstandingResponse = Response<OutstandingPosition[]>;
 
 export interface TradeConfirmationRequest {
   Party: string;
-  Segment: 'COMMODITY' | 'DERIVATIVE' | 'EQUITY';
+  Segment: "ALL" | "EQUITY" | "FUTURE" | "CURRENCY" | "MULTICOM" | "NATIONALCOM";
   FromDate: string;
   ToDate: string;
   seg?: string;
 }
 
 export type TradeConfirmationResponse = Response<{
-  TradeCommodity: Trade[];
-  TradeDerrivative: Trade[];
-  TradeEquity: TradeEquity[];
+  TradeCommodity?: Trade[];
+  TradeDerrivative?: Trade[];
+  TradeEquity?: TradeEquity[];
 }>;
 
 export interface Trade {
@@ -174,12 +176,12 @@ export interface EquitySettlement {
 
 export type EquitySettlementResponse = Response<EquitySettlement[]>;
 
-export type EquitySettlementRequest = { 
+export type EquitySettlementRequest = {
   party: string;
   seg: string;
   billNo: string;
   setCode: string;
- };
+};
 
 export interface CommoditySettlement {
   CLOSERATE: string;
@@ -199,9 +201,9 @@ export interface CommoditySettlement {
 
 export type CommoditySettlementResponse = Response<CommoditySettlement[]>;
 
-export type CommoditySettlementRequest = { 
+export type CommoditySettlementRequest = {
   party: string;
   seg: string;
   billNo: string;
   setCode: string;
- };
+};

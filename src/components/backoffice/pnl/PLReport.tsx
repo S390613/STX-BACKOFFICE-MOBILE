@@ -35,11 +35,11 @@ export const PLReport = () => {
   );
 
   const [selectedView, setSelectedView] = React.useState<'grid' | 'list'>(
-    'grid'
+    'list'
   );
 
   const total =
-    data?.data?.reduce((total, curr) => (total += curr.SLGain), 0) || 0;
+    data?.data?.reduce((total, curr) => (total += curr.TotalGainLoss), 0) || 0;
 
   return (
     <Stack gap={2}>
@@ -93,7 +93,7 @@ export const PLReport = () => {
             }}
           >
             <Stack gap={0.5}>
-              <Typography variant='subtitle1'>Total Gain | Loss</Typography>
+              <Typography variant='subtitle1'>Overall Gain | Loss</Typography>
               <Typography
                 variant='h2'
                 sx={{

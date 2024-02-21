@@ -19,7 +19,7 @@ export const MyHoldings = () => {
   );
 
   const [selectedView, setSelectedView] = React.useState<'grid' | 'list'>(
-    'grid'
+    'list'
   );
 
   const totalValue = data?.data?.reduce(
