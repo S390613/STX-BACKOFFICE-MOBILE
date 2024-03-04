@@ -17,7 +17,7 @@ import {
 } from '@mui/material';
 import { SheetSelect } from 'components/SheetSelect';
 import { StyledDatePicker } from 'components/StyledDatePicker';
-import { differenceInMonths, sub } from 'date-fns';
+import { differenceInMonths, sub, differenceInDays } from 'date-fns';
 import React from 'react';
 import { backofficeService } from 'services/backoffice';
 import { ClientLedgerRequest } from 'types/backoffice';
@@ -52,8 +52,6 @@ export const TransactionsFilters = ({
     (show === 'mtf' && isMtfFetching) ||
     (show === 'normal' && isNormalFetching) ||
     (show === 'both' && (isMtfFetching || isNormalFetching));
-
-  console.log('filters', filters);
 
   const content = (
     <>
@@ -143,26 +141,41 @@ export const TransactionsFilters = ({
           <Box sx={{ display: 'flex', gap: 1 }}>
             <StyledDatePicker
               format='yyyy/MM/dd'
+              maxDate={makeDate(currentFilters.todate)}
               value={makeDate(currentFilters.fromdate)}
               onChange={(value: Date | null) => {
-                if (value) {
-                  setCurrentFilters((prev) => ({
-                    ...prev,
-                    fromdate: makeString(value),
-                  }));
-                }
+                const newFromDate = value ? makeString(value) : makeString(new Date());
+                setCurrentFilters((prev) => ({
+                  ...prev,
+                  fromdate: newFromDate,
+                }));
+              }}
+              onError={(e) => {
+                setCurrentFilters((prev) => ({
+                  ...prev,
+                  fromdate: makeString(sub(new Date(), { months: 1 })),
+                }));
               }}
             />
             <StyledDatePicker
               format='yyyy/MM/dd'
               value={makeDate(currentFilters.todate)}
+              minDate={makeDate(currentFilters.fromdate)}
               onChange={(value: Date | null) => {
-                if (value) {
-                  setCurrentFilters((prev) => ({
-                    ...prev,
-                    todate: makeString(value),
-                  }));
+                let newToDate = value ? makeString(value) : makeString(new Date());
+                if(value as any == 'Invalid Date'){
+                  newToDate = makeString(new Date());
                 }
+                setCurrentFilters((prev) => ({
+                  ...prev,
+                  todate: newToDate,
+                }));
+              }}
+              onError={(e) => {
+                setCurrentFilters((prev) => ({
+                  ...prev,
+                  todate: makeString(new Date()),
+                }));
               }}
             />
           </Box>
@@ -246,7 +259,7 @@ export const TransactionsFilters = ({
             setFilters(currentFilters);
             if (!mdUp) onClose?.(e, 'backdropClick');
           }}
-          disabled={fetching}
+          disabled={fetching || differenceInDays(makeDate(currentFilters.todate), makeDate(currentFilters.fromdate)) < 0}
         >
           {fetching ? 'Applying' : 'Apply'}
         </Button>

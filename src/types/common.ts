@@ -40,6 +40,7 @@ export enum Filter {
 }
 
 export enum Segment {
+  N='N',
   ALL = 'ALL',
   EQUITY = 'EQUITY',
   FUTURE = 'FUTURE',

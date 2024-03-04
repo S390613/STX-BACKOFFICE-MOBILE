@@ -51,12 +51,17 @@ export interface OutstandingPosition {
   scripname: string;
   sqty: string;
   val: string;
+  releasedPL: string;
+  unreleasedPL: string;
+  instTyp: string;
+  netQty: string;
 }
 
 export interface OutstandingRequestExtended {
   from: string;
   to: string;
   segment: string;
+  party: string;
 }
 
 export interface OutstandingRequest {
@@ -70,7 +75,7 @@ export type OutstandingResponse = Response<OutstandingPosition[]>;
 
 export interface TradeConfirmationRequest {
   Party: string;
-  Segment: "ALL" | "EQUITY" | "FUTURE" | "CURRENCY" | "MULTICOM" | "NATIONALCOM";
+  Segment: "ALL" | "NSECM" | "BSECM" | "NSEFO" | "NSXFO" | "BSXFO" | "BSEFO" | "BCX" | "BCXCO" | "MCXFO" | "MCX";
   FromDate: string;
   ToDate: string;
   seg?: string;

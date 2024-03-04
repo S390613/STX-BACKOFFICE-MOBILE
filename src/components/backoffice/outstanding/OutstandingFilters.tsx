@@ -11,6 +11,7 @@ import {
   Typography,
 } from '@mui/material';
 import { SheetSelect } from 'components/SheetSelect';
+import { sub } from 'date-fns';
 import { StyledDatePicker } from 'components/StyledDatePicker';
 import React from 'react';
 import { OutstandingRequestExtended } from 'types/backoffice';
@@ -63,26 +64,41 @@ export const OutstandingFilters = ({
           <Box sx={{ display: 'flex', gap: 1 }}>
             <StyledDatePicker
               format='yyyy/MM/dd'
+              maxDate={makeDate(currentFilters.to)}
               value={makeDate(currentFilters.from)}
               onChange={(value: Date | null) => {
-                if (value) {
-                  setCurrentFilters((prev) => ({
-                    ...prev,
-                    from: makeString(value),
-                  }));
-                }
+                const newFromDate = value ? makeString(value) : makeString(new Date());
+                setCurrentFilters((prev) => ({
+                  ...prev,
+                  from: newFromDate,
+                }));
+              }}
+              onError={(e) => {
+                setCurrentFilters((prev) => ({
+                  ...prev,
+                  from: makeString(sub(new Date(), { months: 1 })),
+                }));
               }}
             />
             <StyledDatePicker
               format='yyyy/MM/dd'
               value={makeDate(currentFilters.to)}
+              minDate={makeDate(currentFilters.from)}
               onChange={(value: Date | null) => {
-                if (value) {
-                  setCurrentFilters((prev) => ({
-                    ...prev,
-                    to: makeString(value),
-                  }));
+                let newToDate = value ? makeString(value) : makeString(new Date());
+                if(value as any == 'Invalid Date'){
+                  newToDate = makeString(new Date());
                 }
+                setCurrentFilters((prev) => ({
+                  ...prev,
+                  to: newToDate,
+                }));
+              }}
+              onError={(e) => {
+                setCurrentFilters((prev) => ({
+                  ...prev,
+                  to: makeString(new Date()),
+                }));
               }}
             />
           </Box>

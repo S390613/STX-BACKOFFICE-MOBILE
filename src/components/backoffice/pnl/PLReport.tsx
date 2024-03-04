@@ -11,7 +11,7 @@ import { StyledDatePicker } from 'components/StyledDatePicker';
 import { Error } from 'components/states/Error';
 import { Loading } from 'components/states/Loading';
 import { NoData } from 'components/states/NoData';
-import { sub } from 'date-fns';
+import { sub, differenceInDays } from 'date-fns';
 import React from 'react';
 import { portfolioService } from 'services/portfolio';
 import { useSelector } from 'store';
@@ -101,8 +101,8 @@ export const PLReport = () => {
                     total > 0
                       ? 'success.main'
                       : total < 0
-                      ? 'error.main'
-                      : 'text.primary',
+                        ? 'error.main'
+                        : 'text.primary',
                 }}
               >
                 {N(total).format()}
@@ -115,26 +115,41 @@ export const PLReport = () => {
       <Box sx={{ display: 'flex', gap: 1.5 }}>
         <StyledDatePicker
           format='yyyy/MM/dd'
+          maxDate={makeDate(filters.ToDate)}
           value={makeDate(filters.FromDate)}
           onChange={(value: Date | null) => {
-            if (value) {
-              setFilters((prev) => ({
-                ...prev,
-                FromDate: makeString(value),
-              }));
-            }
+            const newFromDate = value ? makeString(value) : makeString(new Date());
+            setFilters((prev) => ({
+              ...prev,
+              FromDate: newFromDate,
+            }));
+          }}
+          onError={() => {
+            setFilters((prev) => ({
+              ...prev,
+              FromDate: makeString(sub(new Date(), { months: 1 })),
+            }));
           }}
         />
         <StyledDatePicker
           format='yyyy/MM/dd'
           value={makeDate(filters.ToDate)}
+          minDate={makeDate(filters.FromDate)}
           onChange={(value: Date | null) => {
-            if (value) {
-              setFilters((prev) => ({
-                ...prev,
-                ToDate: makeString(value),
-              }));
+            let newToDate = value ? makeString(value) : makeString(new Date());
+            if (value as any == 'Invalid Date') {
+              newToDate = makeString(new Date());
             }
+            setFilters((prev) => ({
+              ...prev,
+              ToDate: newToDate,
+            }));
+          }}
+          onError={() => {
+            setFilters((prev) => ({
+              ...prev,
+              ToDate: makeString(new Date()),
+            }));
           }}
         />
       </Box>

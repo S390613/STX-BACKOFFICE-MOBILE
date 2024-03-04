@@ -1,13 +1,19 @@
 import { Box, CircularProgress } from '@mui/material';
 import axios from 'axios';
+import cookie from 'cookie';
 import { useRouter } from 'next/router';
+import { GetServerSidePropsContext } from 'next';
 import React from 'react';
 import { store, useDispatch } from 'store';
 import { authSlice } from 'store/auth.slice';
 import { LoginRequest } from 'types/auth';
 import { handleError } from 'utils/error';
 
-export default function Home() {
+interface HomeProps {
+  session: string;
+}
+
+export default function Home({ session }: HomeProps) {
   const router = useRouter();
   const dispatch = useDispatch();
 
@@ -18,7 +24,14 @@ export default function Home() {
         return;
       }
       dispatch(authSlice.actions.setParty(request.UserId));
-      dispatch(authSlice.actions.setAuthToken(request.AuthToken));
+      const organizationName = process.env.NEXT_PUBLIC_ORGANIZATION_NAME;
+      if (organizationName === 'SMC') {
+        dispatch(authSlice.actions.setAuthToken(request.AuthToken));
+      } else if (organizationName === 'stoxkart') {
+        if (session) {
+          dispatch(authSlice.actions.setAuthToken(session));
+        }
+      }
       if (typeof router.query.redirect === 'string') {
         const redirect = decodeURIComponent(router.query.redirect);
         if (redirect.startsWith('/')) {
@@ -51,4 +64,10 @@ export default function Home() {
       <CircularProgress />
     </Box>
   );
+}
+
+export async function getServerSideProps(context: GetServerSidePropsContext) {
+  const cookies = cookie.parse(context.req.headers.cookie || '');
+  const session = cookies.session || null;
+  return { props: { session } };
 }

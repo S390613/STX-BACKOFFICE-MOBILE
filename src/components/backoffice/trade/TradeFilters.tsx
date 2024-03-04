@@ -16,6 +16,7 @@ import React from 'react';
 import { TradeConfirmationRequest } from 'types/backoffice';
 import { makeDate, makeString } from 'utils/date';
 import { getDrawerProps } from 'utils/responsive';
+import { sub } from 'date-fns';
 
 type FilterProps = {
   filters: TradeConfirmationRequest;
@@ -30,17 +31,23 @@ export const TradeFilters = ({
   ...rest
 }: DrawerProps & FilterProps) => {
   const [currentFilters, setCurrentFilters] = React.useState(filters);
+  const [error, setError] = React.useState<string | null>(null);
 
   const options: {
     value: TradeConfirmationRequest['Segment'];
     label: string;
   }[] = [
       { value: 'ALL', label: 'ALL' },
-      { value: 'EQUITY', label: 'EQUITY' },
-      { value: 'FUTURE', label: 'FUTURE' },
-      { value: 'CURRENCY', label: 'CURRENCY' },
-      { value: 'MULTICOM', label: 'MULTICOM' },
-      { value: 'NATIONALCOM', label: 'NATIONALCOM' },
+      { value: 'NSECM', label: 'NSECM' },
+      { value: 'BSECM', label: 'BSECM' },
+      { value: 'NSEFO', label: 'NSEFO' },
+      { value: 'NSXFO', label: 'NSXFO' },
+      { value: 'BSXFO', label: 'BSXFO' },
+      { value: 'BSEFO', label: 'BSEFO' },
+      { value: 'BCX', label: 'BCX' },
+      { value: 'BCXCO', label: 'BCXCO' },
+      { value: 'MCXFO', label: 'MCXFO' },
+      { value: 'MCX', label: 'MCX' },
     ];
 
   const content = (
@@ -66,26 +73,42 @@ export const TradeFilters = ({
           <Box sx={{ display: 'flex', gap: 1 }}>
             <StyledDatePicker
               format='yyyy/MM/dd'
+              maxDate={makeDate(currentFilters.ToDate)}
               value={makeDate(currentFilters.FromDate)}
               onChange={(value: Date | null) => {
-                if (value) {
-                  setCurrentFilters((prev) => ({
-                    ...prev,
-                    FromDate: makeString(value),
-                  }));
-                }
+                const newFromDate = value ? makeString(value) : makeString(new Date());
+                setCurrentFilters((prev) => ({
+                  ...prev,
+                  FromDate: newFromDate,
+                }));
+              }}
+              onError={() => {
+                setCurrentFilters((prev) => ({
+                  ...prev,
+                  FromDate: makeString(sub(new Date(), { months: 1 })),
+                }));
               }}
             />
             <StyledDatePicker
               format='yyyy/MM/dd'
               value={makeDate(currentFilters.ToDate)}
+              minDate={makeDate(currentFilters.FromDate)}
               onChange={(value: Date | null) => {
-                if (value) {
-                  setCurrentFilters((prev) => ({
-                    ...prev,
-                    ToDate: makeString(value),
-                  }));
+                let newToDate = value ? makeString(value) : makeString(new Date());
+                if (value as any == 'Invalid Date') {
+                  newToDate = makeString(new Date());
                 }
+                setCurrentFilters((prev) => ({
+                  ...prev,
+                  ToDate: newToDate,
+                }));
+              }}
+              onError={(e) => {
+                setError(e)
+                setCurrentFilters((prev) => ({
+                  ...prev,
+                  ToDate: makeString(new Date()),
+                }));
               }}
             />
           </Box>
@@ -111,6 +134,7 @@ export const TradeFilters = ({
             setFilters(currentFilters);
             onClose?.(e, 'backdropClick');
           }}
+          disabled={error !== null}
         >
           Apply
         </Button>

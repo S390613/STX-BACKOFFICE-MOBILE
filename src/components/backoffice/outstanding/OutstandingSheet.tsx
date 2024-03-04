@@ -79,17 +79,37 @@ export const OutstandingSheet = ({
               isNaN
             />
             <TextElement
-              label='Converted Qty'
-              value={detail.convqty}
+              label=' Net Qty'
+              value={detail.netQty}
               align='right'
               flex={1 / 3}
             />
           </Box>
-          <Box>
+          <Box
+            sx={{
+              display: 'flex',
+              gap: 2,
+              borderBottom: '1px dashed',
+              borderColor: 'divider',
+              pb: 2,
+            }}>
             <TextElement
               label='Contract'
               value={detail.contractname}
               flex={1 / 3}
+              isNaN
+            />
+            <TextElement
+              label='Realised P/L'
+              value={detail.releasedPL}
+              flex={1 / 3}
+              isNaN
+            />
+            <TextElement
+              label='Unrealised P/L'
+              value={detail.unreleasedPL}
+              flex={1 / 3}
+              align='right'
               isNaN
             />
           </Box>

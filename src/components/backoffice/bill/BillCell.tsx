@@ -41,18 +41,7 @@ export const BillCell = ({ transaction, filtersOpen }: Props) => {
               >
                 Sett.
               </Typography>
-              <Typography
-                component='span'
-                onClick={() => setOpen(true)}
-                sx={{
-                  font: 'inherit',
-                  fontWeight: 500,
-                  lineHeight: 1.43,
-                  color: 'primary.main',
-                  textDecoration: 'underline',
-                  cursor: 'pointer',
-                }}
-              >
+              <Typography variant='body2' color='text.secondary' mt={0.5}>
                 {transaction.Settlement}
               </Typography>
             </Box>

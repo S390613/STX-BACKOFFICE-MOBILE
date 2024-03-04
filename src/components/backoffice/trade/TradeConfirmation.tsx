@@ -1,3 +1,5 @@
+import React, { useEffect, useState } from 'react';
+import { FixedSizeList as List, FixedSizeGrid as Grid } from 'react-window';
 import { FormatListBulleted, GridView } from '@mui/icons-material';
 import { Box, IconButton, Stack, Typography } from '@mui/material';
 import { FilterButton } from 'components/FilterButton';
@@ -6,17 +8,33 @@ import { Error } from 'components/states/Error';
 import { Loading } from 'components/states/Loading';
 import { NoData } from 'components/states/NoData';
 import { sub } from 'date-fns';
-import React from 'react';
 import { backofficeService } from 'services/backoffice';
 import { useSelector } from 'store';
-import {
-  TradeConfirmationRequest,
-} from 'types/backoffice';
+import { TradeConfirmationRequest } from 'types/backoffice';
 import { makeString } from 'utils/date';
 import { TradeCard } from './TradeCard';
 import { TradeFilters } from './TradeFilters';
 
 export const TradeConfirmation = () => {
+  useEffect(() => {
+    const style = document.createElement('style');
+    style.innerHTML = `
+      .my-custom-list::-webkit-scrollbar {
+        display: none;
+      }
+      .my-custom-list {
+        -ms-overflow-style: none; /* IE and Edge */
+        scrollbar-width: none; /* Firefox */
+      }
+    `;
+    document.head.appendChild(style);
+
+    return () => {
+      if (style.parentNode) {
+        style.parentNode.removeChild(style);
+      }
+    };
+  }, []);
   const { party } = useSelector((state) => state.auth);
   const [open, setOpen] = React.useState<boolean>(false);
   const [filters, setFilters] = React.useState<TradeConfirmationRequest>({
@@ -25,14 +43,39 @@ export const TradeConfirmation = () => {
     ToDate: makeString(new Date()),
     Segment: 'ALL',
   });
-  let { data, isLoading, isError } =
-    backofficeService.useTradeConfirmationQuery({
-      ...filters,
-      seg: filters.Segment,
-    }, { skip: !party });
-  const [selectedView, setSelectedView] = React.useState<'grid' | 'list'>(
-    'list'
-  );
+  let { data, isLoading, isError } = backofficeService.useTradeConfirmationQuery({
+    ...filters,
+    seg: filters.Segment,
+  }, { skip: !party });
+
+  const [selectedView, setSelectedView] = React.useState<'grid' | 'list'>('list');
+
+  const [visibleData, setVisibleData] = useState([]); // Initial subset of data
+  useEffect(() => {
+    if (data?.data) {
+      setVisibleData(prevData => [...prevData, ...Object.values(data?.data as any).flat().slice(0, 50) as never[]]);
+    }
+  }, [data]);
+
+  const handleScroll = (e : any) => {
+    const target = e.target;
+    // Introduce a threshold to account for minor discrepancies in calculations
+    const threshold = 10; // Pixels from the bottom. Adjust as needed.
+    const isNearBottom = target.scrollHeight - target.scrollTop - target.clientHeight < threshold;
+  
+    if (isNearBottom) {
+      // Load more data when scrolled near the bottom
+      const moreData = (data?.data as []).slice(visibleData.length, visibleData.length + 50);
+      setVisibleData((prevData) => [...prevData, ...moreData]);
+    }
+  };
+
+  useEffect(() => {
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [visibleData, data?.data]);
+  // Assuming a fixed height for TradeCard for simplicity
+  const ITEM_SIZE = 200;
 
   return (
     <Stack sx={{ gap: 2 }}>
@@ -54,7 +97,7 @@ export const TradeConfirmation = () => {
                 backgroundColor: 'background.light',
               }),
             }}
-            onClick={() => setSelectedView('grid')}
+            onClick={() => {setSelectedView('grid'); setVisibleData((data?.data as []).slice(0, 50));}}
           >
             <GridView />
           </IconButton>
@@ -91,20 +134,49 @@ export const TradeConfirmation = () => {
             <Loading />
           ) : isError ? (
             <Error />
-          ) : (data?.data as []).length === 0 || data?.data === undefined ? (
+          ) : !data?.data || (data?.data as []).length === 0 ? ( // Check for null or empty array
             <NoData />
-          ) : (
-            <Stack direction='row' gap={2} flexWrap='wrap' mt={1.5}>
-              {(data?.data as []).map((d: any) => (
-                <TradeCard
-                  key={`${[d.ordno, d.trade].join(';')}`}
-                  detail={d}
-                  filtersOpen={open}
-                  fullWidth={selectedView === 'list'}
-                />
-              ))}
-            </Stack>
-          )}
+          ) :
+            (
+              selectedView === 'list' ? (
+                <List
+                  height={window.innerHeight - 150} // Adjust based on your available height
+                  itemCount={(data?.data as []).length}
+                  itemSize={ITEM_SIZE}
+                  width={'100%'} // Adjust if necessary
+                  className="my-custom-list"
+                  itemData={data?.data}
+                >
+                  {({ index, style }) => {
+                    const d = (data?.data as any)[index];
+                    return (
+                      <div style={style}>
+                        <TradeCard
+                          key={`${[d.ordno, d.trade].join(';')}`}
+                          detail={d}
+                          filtersOpen={open}
+                          fullWidth={selectedView === 'list'}
+                        />
+                      </div>
+                    );
+                  }}
+                </List>
+              ) : (
+                <div className="my-custom-list" style={{ overflowY: 'auto', height: 'calc(100vh - 150px)' }} onScroll={handleScroll}>
+                  <Stack direction='row' gap={2} flexWrap='wrap' mt={1.5}>
+                    {visibleData.map((d : any) => (
+                      <TradeCard
+                        key={`${[d.ordno, d.trade].join(';')}`}
+                        detail={d}
+                        // Assuming `open` is a state or prop that you have in your component
+                        filtersOpen={open}
+                        fullWidth={false}
+                      />
+                    ))}
+                  </Stack>
+                </div>
+              )
+            )}
         </Inner>
       </Box>
     </Stack>

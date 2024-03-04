@@ -5,6 +5,7 @@ import { DatePicker, DatePickerProps } from '@mui/x-date-pickers';
 export const StyledDatePicker: <TDate>(
   props: DatePickerProps<TDate> & React.RefAttributes<HTMLDivElement>
 ) => JSX.Element = (props) => {
+  // console.log('props', props);
   return (
     <DatePicker
       sx={{ width: '100%', '& .MuiInputBase-input': { p: 1 } }}
@@ -19,6 +20,7 @@ export const StyledDatePicker: <TDate>(
           },
         },
       }}
+      disableFuture={true}
       {...props}
     />
   );

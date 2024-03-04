@@ -37,28 +37,28 @@ export const backofficeService = createApi({
     return {
       clientLedger: build.query<ClientLedgerResponse, ClientLedgerRequest>({
         query: (body) => ({ url: '/getfinled', method: 'POST', body }),
-        transformResponse(response: ClientLedgerResponse1) {
-          const mtf = [...(response?.data || [])];
-          const normal = [...(response?.data || [])];
-          mtf.sort(
-            (a, b) =>
-              getTime(parse(b.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date())) -
-              getTime(parse(a.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date()))
-          );
-          normal.sort(
-            (a, b) =>
-              getTime(parse(b.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date())) -
-              getTime(parse(a.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date()))
-          );
-          return {
-            ...response,
-            data: {
-              ...response.data,
-              mtf,
-              normal,
-            },
-          };
-        },
+        // transformResponse(response: ClientLedgerResponse1) {
+        //   const mtf = [...(response?.data || [])];
+        //   const normal = [...(response?.data || [])];
+        //   mtf.sort(
+        //     (a, b) =>
+        //       getTime(parse(b.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date())) -
+        //       getTime(parse(a.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date()))
+        //   );
+        //   normal.sort(
+        //     (a, b) =>
+        //       getTime(parse(b.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date())) -
+        //       getTime(parse(a.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date()))
+        //   );
+        //   return {
+        //     ...response,
+        //     data: {
+        //       ...response.data,
+        //       mtf,
+        //       normal,
+        //     },
+        //   };
+        // },
       }),
       pdfGetfinledCls: build.query<Blob, ClientLedgerRequest>({
         query: (body) => ({ url: '/PdfGetfinledCls', method: 'POST', body }),

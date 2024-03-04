@@ -37,7 +37,6 @@ export const portfolioService = createApi({
       credentials: 'include',
       prepareHeaders: (headers) => {
         const AuthToken = store.getState().auth.AuthToken;
-        console.log('AuthToken', AuthToken);
         headers.set('AuthToken', AuthToken);
         return headers;
       },

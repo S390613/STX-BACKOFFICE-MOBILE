@@ -20,6 +20,7 @@
     "@reduxjs/toolkit": "^1.9.5",
     "axios": "^1.4.0",
     "chart.js": "^4.3.0",
+    "cookie": "^0.6.0",
     "date-fns": "^2.29.3",
     "formik": "^2.2.9",
     "next": "latest",
@@ -29,11 +30,15 @@
     "react-dom": "latest",
     "react-hot-toast": "^2.4.1",
     "react-redux": "^8.0.5",
+    "react-virtualized-auto-sizer": "^1.0.23",
+    "react-window": "^1.8.10",
     "yup": "^1.1.1"
   },
   "devDependencies": {
+    "@types/cookie": "^0.6.0",
     "@types/node": "latest",
     "@types/react": "latest",
+    "@types/react-window": "^1.8.8",
     "eslint": "latest",
     "eslint-config-next": "latest",
     "typescript": "latest"

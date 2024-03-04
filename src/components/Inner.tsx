@@ -6,7 +6,7 @@ export const Inner = styled('div', {
   open?: boolean;
 }>(({ theme, open }) => ({
   flexGrow: 1,
-  zIndex: 1,
+  // zIndex: 1,
   [theme.breakpoints.up('md')]: {
     marginLeft: -400,
   },
