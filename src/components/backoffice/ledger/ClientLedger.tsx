@@ -339,25 +339,36 @@ export const ClientLedger = () => {
               <StyledDatePicker
                 format='yyyy/MM/dd'
                 value={fromDate}
-                maxDate={toDate}
+                maxDate={new Date()}
                 onChange={(value: Date | null) => {
                   if (value && differenceInDays(toDate, value) < 60 && differenceInDays(new Date(), value) >= 0) {
                     setDisableDownload(false);
                     setShowEmail(false);
                     setFromDate(value);
                   } else {
-                    if (differenceInDays(new Date(), value as Date) < 0) {
+                    if (value as any == 'Invalid Date') {
+                      setDisableDownload(true);
+                      setShowEmail(false);
+                      alertMessage("Invalid date", "error");
+                    }
+                    else if (differenceInDays(new Date(), value as Date) < 0) {
                       setDisableDownload(true);
                       setShowEmail(false);
                       alertMessage("Cannot select a future date as from date.", "error");
-                    } else if (differenceInDays(toDate, value as Date) > 60) {
+                    } else if (differenceInDays(toDate, value as Date) > 60 && differenceInDays(toDate, value as Date) < 360) {
+                      setFromDate(value as Date);
                       setShowEmail(true);
                       setDisableDownload(false);
                     }
-                    else {
-                      setShowEmail(false);
+                    else if (differenceInDays(toDate, value as Date) >= 360) {
                       setDisableDownload(true);
-                      alertMessage("Cannot select date range greater than 12 months.", "error");
+                      setShowEmail(false);
+                      alertMessage("Cannot select date range greater than 360 days.", "error");
+                    }
+                    else if (fromDate > toDate) {
+                      setDisableDownload(true);
+                      setShowEmail(false);
+                      alertMessage("From date cannot be after to date.", "error");
                     }
                   }
                 }}
@@ -365,15 +376,15 @@ export const ClientLedger = () => {
               <StyledDatePicker
                 format='yyyy/MM/dd'
                 value={toDate}
-                minDate={fromDate}
                 maxDate={new Date()}
+                minDate={fromDate}
                 onChange={(value: Date | null) => {
-                  if (value && differenceInDays(value, fromDate) < 60 && differenceInDays(value, fromDate) >= 0) {
+                  if (value && differenceInDays(value, fromDate) <= 60 && differenceInDays(value, fromDate) >= 0) {
                     setToDate(value);
                     setDisableDownload(false);
                     setShowEmail(false);
                   } else {
-                    if(value as any == 'Invalid Date'){
+                    if (value as any == 'Invalid Date') {
                       setDisableDownload(true);
                       setShowEmail(false);
                       alertMessage("Invalid date", "error");
@@ -386,11 +397,15 @@ export const ClientLedger = () => {
                       setDisableDownload(false);
                       setShowEmail(true);
                     }
-                    else {
+                    else if (differenceInDays(value as Date, fromDate) >= 360) {
                       setDisableDownload(true);
                       setShowEmail(false);
-                      alertMessage("Cannot select date range greater than 12 months.", "error");
+                      alertMessage("Cannot select date range greater than 360 days.", "error");
                     }
+                  }
+                  // Update fromDate's maxDate to ensure it's not later than the new toDate
+                  if (toDate > new Date()) {
+                    setFromDate(new Date());
                   }
                 }}
               />

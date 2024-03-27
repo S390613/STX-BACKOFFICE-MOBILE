@@ -180,7 +180,7 @@ export const TransactionsFilters = ({
             />
           </Box>
         </Stack>
-        <Box sx={{ display: 'flex', gap: 1 }}>
+        {/* <Box sx={{ display: 'flex', gap: 1 }}>
           <Stack gap={1} flex={1}>
             <Typography variant='body2'>Segment</Typography>
             <SheetSelect
@@ -198,7 +198,7 @@ export const TransactionsFilters = ({
               }))}
             />
           </Stack>
-          {/* <Stack gap={1} flex={1}>
+          <Stack gap={1} flex={1}>
             <Typography variant='body2'>Exchange</Typography>
             <SheetSelect
               value={currentFilters.excd}
@@ -214,8 +214,8 @@ export const TransactionsFilters = ({
                 value,
               }))}
             />
-          </Stack> */}
-        </Box>
+          </Stack>
+        </Box> */}
         {/* <Box sx={{ display: 'flex', gap: 1 }}>
           <Stack gap={1} flex={1}>
             <Typography variant='body2'>Combined</Typography>

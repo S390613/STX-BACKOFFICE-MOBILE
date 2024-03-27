@@ -38,6 +38,23 @@ export const PLCard = ({ report, fullWidth }: Props) => {
           </Box>
           <Stack gap={2} mt={2} p={2} pt={0}>
             <Box sx={{ display: 'flex', gap: 2 }}>
+              <TextElement label='Opening Qty' value={report.OPQTY} flex={1 / 3} />
+              <TextElement
+                label='Opening Avg. Price'
+                value={report.OPAVGRate}
+                flex={1 / 3}
+                isCurrency
+              />
+              <TextElement
+                label='Opening Val'
+                value={report.OPValue}
+                align='right'
+                flex={1 / 3}
+                color='success.main'
+                isCurrency
+              />
+            </Box>
+            <Box sx={{ display: 'flex', gap: 2 }}>
               <TextElement label='Buy Qty' value={report.BuyQTY} flex={1 / 3} />
               <TextElement
                 label='Buy Avg. Price'
@@ -82,8 +99,8 @@ export const PLCard = ({ report, fullWidth }: Props) => {
                 report.SGain > 0
                   ? 'success.background'
                   : report.SGain < 0
-                  ? 'error.background'
-                  : 'background.secondary',
+                    ? 'error.background'
+                    : 'background.secondary',
               p: 2,
               py: 1,
               display: 'flex',
@@ -97,8 +114,8 @@ export const PLCard = ({ report, fullWidth }: Props) => {
                 report.SLGain > 0
                   ? 'success.main'
                   : report.SLGain < 0
-                  ? 'error.main'
-                  : 'text.primary'
+                    ? 'error.main'
+                    : 'text.primary'
               }
             >
               {N(report.SLGain).format()}

@@ -77,10 +77,10 @@ const dark: ThemeOptions = {
   palette: {
     mode: 'dark',
     background: {
-      default: '#1F1F1F',
-      paper: '#262626',
-      secondary: '#2C2C2C',
-      light: '#1F1F1F',
+      default: '#191927',
+      paper: '#161623',
+      secondary: '#14141F',
+      light: '#11111B',
     },
     primary: {
       main: '#3F4599',

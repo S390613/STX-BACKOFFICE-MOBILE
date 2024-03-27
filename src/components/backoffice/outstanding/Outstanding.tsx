@@ -286,6 +286,7 @@ export const Outstanding = () => {
             <StyledDatePicker
               format='yyyy/MM/dd'
               value={fromDate}
+              // minDate={sub(new Date(), { years: 1 })}
               maxDate={toDate}
               onChange={(value: Date | null) => {
                 if (value && differenceInDays(toDate, value) < 60 && differenceInDays(new Date(), value) >= 0) {
@@ -307,10 +308,10 @@ export const Outstanding = () => {
                     setShowEmail(true);
                     setDisableDownload(false);
                   }
-                  else {
-                    setShowEmail(false);
+                  else if (differenceInDays(toDate, value as Date) >= 360) {
                     setDisableDownload(true);
-                    alertMessage("Cannot select date range greater than 12 months.", "error");
+                    setShowEmail(false);
+                    alertMessage("Cannot select date range greater than 360 days.", "error");
                   }
                 }
               }}
@@ -319,6 +320,7 @@ export const Outstanding = () => {
               format='yyyy/MM/dd'
               value={toDate}
               minDate={fromDate}
+              maxDate={new Date()}
               onChange={(value: Date | null) => {
                 if (value as any == 'Invalid Date') {
                   value = new Date();
@@ -337,10 +339,10 @@ export const Outstanding = () => {
                     setDisableDownload(false);
                     setShowEmail(true);
                   }
-                  else {
+                  else if (differenceInDays(value as Date, fromDate) >= 360) {
                     setDisableDownload(true);
                     setShowEmail(false);
-                    alertMessage("Cannot select date range greater than 12 months.", "error");
+                    alertMessage("Cannot select date range greater than 360 days.", "error");
                   }
                 }
               }}

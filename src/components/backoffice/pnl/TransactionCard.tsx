@@ -24,6 +24,36 @@ export const TransactionCard = ({ detail, fullWidth }: Props) => {
       >
         <Box sx={{ display: 'flex' }}>
           <TextElement
+            label='Opening Date'
+            value={detail.OpDate}
+            isNaN
+            flex={1 / 3}
+          />
+          <TextElement
+            label='Opening Qty'
+            color='success.main'
+            value={detail.OPQTY}
+            flex={1 / 3}
+          />
+          <TextElement
+            label='Opening Avg Rate'
+            value={detail.OPAVGRate}
+            color='success.main'
+            isCurrency
+            sx={{ display: { xs: 'none', md: 'flex' } }}
+            flex={1 / 3}
+          />
+          <TextElement
+            label='Opening Value'
+            value={detail.OPValue}
+            color='success.main'
+            isCurrency
+            flex={1 / 3}
+            align='right'
+          />
+        </Box>
+        <Box sx={{ display: 'flex' }}>
+          <TextElement
             label='Buy Date'
             value={detail.BuyDate}
             isNaN
@@ -103,6 +133,14 @@ export const TransactionCard = ({ detail, fullWidth }: Props) => {
             label='STT Paid'
             value={detail.STTPaid}
             isCurrency
+            flex={{ xs: 1 / 3, md: 1 / 4 }}
+            align={{ xs: 'right', md: 'left' }}
+          />
+          <TextElement
+            label='Market rate'
+            value={detail.MKTRate}
+            isCurrency
+            color=""
             flex={{ xs: 1 / 3, md: 1 / 4 }}
             align={{ xs: 'right', md: 'left' }}
           />

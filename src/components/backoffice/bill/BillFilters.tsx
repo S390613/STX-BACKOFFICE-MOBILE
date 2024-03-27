@@ -157,7 +157,7 @@ export const BillFilters = ({
             />
           </Box>
         </Stack>
-        <Stack gap={1} flex={1}>
+        {/* <Stack gap={1} flex={1}>
           <Typography variant='body2'>Segment</Typography>
           <SheetSelect
             value={currentFilters.seg}
@@ -173,7 +173,7 @@ export const BillFilters = ({
               value,
             }))}
           />
-        </Stack>
+        </Stack> */}
         <Button
           fullWidth
           variant='contained'

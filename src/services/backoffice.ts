@@ -29,7 +29,12 @@ export const backofficeService = createApi({
     credentials: 'include',
     prepareHeaders: (headers) => {
       const AuthToken = store.getState().auth.AuthToken;
-      headers.set('AuthToken', AuthToken);
+      const SecureToken = store.getState().auth.SecureToken;
+      if(AuthToken) {
+        headers.set('AuthToken', AuthToken);
+      } else if(SecureToken) {
+        headers.set('SecureToken', SecureToken);
+      }
       return headers;
     },
   }),
@@ -37,28 +42,28 @@ export const backofficeService = createApi({
     return {
       clientLedger: build.query<ClientLedgerResponse, ClientLedgerRequest>({
         query: (body) => ({ url: '/getfinled', method: 'POST', body }),
-        // transformResponse(response: ClientLedgerResponse1) {
-        //   const mtf = [...(response?.data || [])];
-        //   const normal = [...(response?.data || [])];
-        //   mtf.sort(
-        //     (a, b) =>
-        //       getTime(parse(b.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date())) -
-        //       getTime(parse(a.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date()))
-        //   );
-        //   normal.sort(
-        //     (a, b) =>
-        //       getTime(parse(b.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date())) -
-        //       getTime(parse(a.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date()))
-        //   );
-        //   return {
-        //     ...response,
-        //     data: {
-        //       ...response.data,
-        //       mtf,
-        //       normal,
-        //     },
-        //   };
-        // },
+        transformResponse(response: ClientLedgerResponse1) {
+          const mtf = [...(response?.data || [])];
+          const normal = [...(response?.data || [])];
+          mtf.sort(
+            (a, b) =>
+              getTime(parse(b.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date())) -
+              getTime(parse(a.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date()))
+          );
+          normal.sort(
+            (a, b) =>
+              getTime(parse(b.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date())) -
+              getTime(parse(a.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date()))
+          );
+          return {
+            ...response,
+            data: {
+              ...response.data,
+              mtf,
+              normal,
+            },
+          };
+        },
       }),
       pdfGetfinledCls: build.query<Blob, ClientLedgerRequest>({
         query: (body) => ({ url: '/PdfGetfinledCls', method: 'POST', body }),

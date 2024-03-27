@@ -113,7 +113,7 @@ export const TradeFilters = ({
             />
           </Box>
         </Stack>
-        <Stack gap={1}>
+        {/* <Stack gap={1}>
           <Typography variant='body2'>Segment</Typography>
           <SheetSelect
             value={currentFilters.Segment}
@@ -126,7 +126,7 @@ export const TradeFilters = ({
             label='Segment'
             options={options}
           />
-        </Stack>
+        </Stack> */}
         <Button
           fullWidth
           variant='contained'

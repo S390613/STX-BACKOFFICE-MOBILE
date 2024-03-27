@@ -52,7 +52,7 @@ export const BillHistory = () => {
     backofficeService.useClientLedgerQuery(filters);
 
   const bills =
-    [...(data?.data?.mtf || [])].map(trnx => {
+    [...(data?.data?.mtf || [])].filter(trnx => trnx.Narr !== 'OPENING BALANCE').map(trnx => {
       let amount = trnx.CreditAmount, DrCr = "Cr";
       if (parseFloat(trnx.CreditAmount) > 0) {
         amount = trnx.CreditAmount;
