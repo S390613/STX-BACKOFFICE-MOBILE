@@ -72,6 +72,7 @@ export const Outstanding = () => {
   };
 
   const handleDownload = () => {
+    const organizationName = process.env.NEXT_PUBLIC_ORGANIZATION_NAME;
     if (showEmail && email === '') {
       alertMessage("Please enter your email.", "error");
       setLoading(false);
@@ -88,7 +89,9 @@ export const Outstanding = () => {
       alertMessage("Your request is being processed. You will receive an email with the Report.", "success");
       setLoading(false);
       setDownloadOpen(false);
-      const url = 'https://backoffice.smcindiaonline.org/cls-bosmc-api/SmcBo/NotficationCenterOutstanding';
+      const url = organizationName === 'SMC' 
+        ? 'https://backoffice.smcindiaonline.org/cls-bosmc-api/SmcBo/NotficationCenterOutstanding' 
+        : 'https://backoffice.smcindiaonline.org/StxKartBackOffice/BoApi/NotficationCenterOutstanding';
       const options = {
         method: 'POST',
         headers: {
@@ -123,7 +126,9 @@ export const Outstanding = () => {
         });
     } else {
       setDownloadOpen(false);
-      const url = 'https://backoffice.smcindiaonline.org/cls-bosmc-api/SmcBo/PdfOutstandingCls';
+      const url = organizationName === 'SMC' 
+        ? 'https://backoffice.smcindiaonline.org/cls-bosmc-api/SmcBo/PdfOutstandingCls' 
+        : 'https://backoffice.smcindiaonline.org/StxKartBackOffice/BoApi/PdfOutstandingCls';
       const options = {
         method: 'POST',
         headers: {
