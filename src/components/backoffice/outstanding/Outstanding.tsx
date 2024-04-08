@@ -209,14 +209,14 @@ export const Outstanding = () => {
           >
             <FormatListBulleted />
           </IconButton>
-          {/* <FilterButton onClick={() => setOpen((prev) => !prev)} /> */}
+          <FilterButton onClick={() => setOpen((prev) => !prev)} />
         </Box>
       </Box>
-      {/* <FilterButton
+      <FilterButton
         withText
         onClick={() => setOpen(true)}
         sx={{ display: { xs: 'flex', md: 'none' } }}
-      /> */}
+      />
       <Box sx={{ display: 'flex', gap: 2 }}>
         <OutstandingFilters
           open={open}
