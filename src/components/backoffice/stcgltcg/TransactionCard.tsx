@@ -55,7 +55,7 @@ export const TransactionCard = ({ detail, fullWidth }: Props) => {
         <Box sx={{ display: 'flex' }}>
           <TextElement
             label='Sell Date'
-            value={detail.TRDate}
+            value={detail.StrDate}
             isNaN
             flex={1 / 3}
           />
