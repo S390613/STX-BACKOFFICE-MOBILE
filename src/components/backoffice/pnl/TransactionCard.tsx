@@ -137,7 +137,7 @@ export const TransactionCard = ({ detail, fullWidth }: Props) => {
             align={{ xs: 'right', md: 'left' }}
           />
           <TextElement
-            label='Market rate'
+            label='Market Rate'
             value={detail.MKTRate}
             isNaN
             sx={{ display: { xs: 'none', md: 'flex' } }}
@@ -146,7 +146,7 @@ export const TransactionCard = ({ detail, fullWidth }: Props) => {
         </Box>
         <Box sx={{ display: { xs: open ? 'flex' : 'none', md: 'flex' } }}>
           <TextElement
-            label='Market rate'
+            label='Market Rate'
             value={detail.MKTRate}
             isNaN
             sx={{ display: { xs: 'flex', md: 'none' } }}
