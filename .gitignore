@@ -33,10 +33,11 @@ yarn-error.log*
 
 # vercel
 .vercel
-
-.env
 *-lock.json
 *.lock
+
+.vscode
+.idea
 
 # typescript
 *.tsbuildinfo
