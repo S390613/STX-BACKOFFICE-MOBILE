@@ -88,7 +88,7 @@ export const ClientLedger = () => {
     setSnackbarOpen(false);
   };
 
-  const ledger = withoutMarginData?.data?.normal?.slice(-1)[0];
+  const ledger = withoutMarginData?.data?.normal?.slice(0)[0];
 
   const mtf = withoutMarginData?.data?.mtf?.find(
     (value) => value.Narr.toLowerCase().trim() === 'OPENING BALANCE'

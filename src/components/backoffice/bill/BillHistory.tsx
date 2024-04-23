@@ -157,7 +157,7 @@ export const BillHistory = () => {
                   ) : bills.length === 0 ? (
                     <NoData colSpan={2} />
                   ) : (
-                    bills.map((row, i) => (
+                    bills.filter(row => row.Narr.trim() !== 'OPENING BALANCE').map((row, i) => (
                       <BillRow key={`${row.Narr}.${i}`} transaction={row} />
                     ))
                   )}

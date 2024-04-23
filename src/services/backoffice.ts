@@ -45,16 +45,16 @@ export const backofficeService = createApi({
         transformResponse(response: ClientLedgerResponse1) {
           const mtf = [...(response?.data || [])];
           const normal = [...(response?.data || [])];
-          mtf.sort(
-            (a, b) =>
-              getTime(parse(b.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date())) -
-              getTime(parse(a.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date()))
-          );
-          normal.sort(
-            (a, b) =>
-              getTime(parse(b.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date())) -
-              getTime(parse(a.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date()))
-          );
+          // mtf.sort(
+          //   (a, b) =>
+          //     getTime(parse(b.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date())) -
+          //     getTime(parse(a.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date()))
+          // );
+          // normal.sort(
+          //   (a, b) =>
+          //     getTime(parse(b.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date())) -
+          //     getTime(parse(a.TRDate, 'dd-MM-yyyy HH:mm:ss', new Date()))
+          // );
           return {
             ...response,
             data: {

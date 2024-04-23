@@ -107,14 +107,10 @@ export const Transactions = ({ filters, show, view, filtersOpen }: Props) => {
   );
 
   return view === 'list' ? (
+      <>
+      {fullWidthCell('Opening Balance', opening)}
     <TableContainer>
       <Table sx={{ borderCollapse: 'separate', borderSpacing: '0 12px' }}>
-        <TableHead>
-          <TableRow>
-            <TableCell>Date</TableCell>
-            <TableCell align='right'>Amount</TableCell>
-          </TableRow>
-        </TableHead>
         <TableBody>
           {isError ? (
             <Error colSpan={2} />
@@ -123,13 +119,17 @@ export const Transactions = ({ filters, show, view, filtersOpen }: Props) => {
           ) : transactions.length === 0 ? (
             <NoData colSpan={2} />
           ) : (
-            [...transactions, closing].map((row, i) => (
-              <TransactionRow key={`${row.Narr}.${i}`} transaction={row} />
-            ))
+              <>
+                {[...transactions].filter(row => row.Narr.trim() !== 'OPENING BALANCE').map((row, i) => (
+                    <TransactionRow key={`${row.Narr}.${i}`} transaction={row} />
+                ))}
+              </>
           )}
         </TableBody>
       </Table>
     </TableContainer>
+        {fullWidthCell('Closing Balance', closing)}
+        </>
   ) : (
     <Stack direction='row' gap={2} flexWrap='wrap' width='100%' pt={1.5}>
       {isError ? (
