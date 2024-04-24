@@ -54,6 +54,7 @@ export const Outstanding = () => {
   const [email, setUserEmail] = React.useState<string>('');
   const [alertSeverity, setAlertSeverity] = React.useState<'success' | 'error'>('success');
   const authToken = useSelector((state) => state.auth.AuthToken);
+  const secureToken = useSelector((state) => state.auth.SecureToken);
   const [fromDate, setFromDate] = React.useState<Date>(sub(new Date(), { months: 1 }));
   const [toDate, setToDate] = React.useState<Date>(new Date());
 
@@ -96,7 +97,7 @@ export const Outstanding = () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'authtoken': authToken,
+          ...(authToken ? { 'authtoken': authToken } : {"securetoken": secureToken}),
         },
         body: JSON.stringify({
           UserId: party,
@@ -111,12 +112,7 @@ export const Outstanding = () => {
       fetch(url, options)
         .then(response => {
           if (!response.ok) {
-            alertMessage('An error occurred', 'error');
-          }
-          const contentType = response.headers.get('content-type');
-          if (contentType && contentType.toLowerCase().includes('application/octet-stream')) {
-            return response.blob();
-          } else {
+              console.error('response is not ok');
             alertMessage('An error occurred', 'error');
           }
         })
@@ -133,7 +129,7 @@ export const Outstanding = () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'authtoken': authToken,
+          ...(authToken ? { 'authtoken': authToken } : {"securetoken": secureToken}),
         },
         body: JSON.stringify({
           party: party,

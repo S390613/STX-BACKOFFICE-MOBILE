@@ -99,6 +99,7 @@ export const ClientLedger = () => {
   );
 
   const authToken = useSelector((state) => state.auth.AuthToken);
+  const secureToken = useSelector((state) => state.auth.SecureToken);
 
   const alertMessage = (message: string, severity: 'success' | 'error') => {
     setAlertSeverity(severity);
@@ -131,7 +132,7 @@ export const ClientLedger = () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'authtoken': authToken,
+          ...(authToken ? { 'authtoken': authToken } : {"securetoken": secureToken}),
         },
         body: JSON.stringify({
           ...filters,
@@ -147,12 +148,6 @@ export const ClientLedger = () => {
           if (!response.ok) {
             throw new Error('Network response was not ok');
           }
-          const contentType = response.headers.get('content-type');
-          if (contentType && contentType.toLowerCase().includes('application/octet-stream')) {
-            return response.blob();
-          } else {
-            throw new Error('The response does not contain a PDF file');
-          }
         })
         .catch(() => console.error('An error occurred while downloading the PDF file'))
         .finally(() => {
@@ -167,7 +162,7 @@ export const ClientLedger = () => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'authtoken': authToken,
+          ...(authToken ? { 'authtoken': authToken } : {"securetoken": secureToken}),
         },
         body: JSON.stringify({
           ...filters,
