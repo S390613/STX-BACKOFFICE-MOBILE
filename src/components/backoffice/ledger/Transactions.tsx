@@ -50,23 +50,17 @@ export const Transactions = ({ filters, show, view, filtersOpen }: Props) => {
 
   const openingTransactions = transactions.filter((trnx) => {
     return trnx.Narr.trim() === 'OPENING BALANCE'
-  });
+  }).map(trnx => ({ ...trnx, Amount: trnx.RunningBalance }));
 
-  const totalCreditAmount = openingTransactions.reduce((total, trnx) => {
-    return total + parseFloat(trnx.CreditAmount);
+  const openingAmount = openingTransactions.reduce((total, trnx) => {
+    return total + parseFloat(trnx.Amount);
   }, 0);
-
-  const totalDebitAmount = openingTransactions.reduce((total, trnx) => {
-    return total + parseFloat(trnx.DebitAmount);
-  }, 0);
-
-  const openingAmount = totalCreditAmount - totalDebitAmount;
 
   const opening = { ...openingTransactions[0], Amount: openingAmount.toString(), DrCr: openingAmount >= 0 ? 'Cr' : 'Dr' };
 
-  const closing = transactions.map(trnx => {
+  const closing = transactions.slice(-1).map(trnx => {
     return { ...trnx, Amount: trnx.RunningBalance, DrCr: parseFloat(trnx.RunningBalance) >= 0 ? 'Cr' : 'Dr' }
-  }).slice(-1)[0];
+  })[0];
 
   if (closing) {
     closing.Narr = 'CLOSING BALANCE';
