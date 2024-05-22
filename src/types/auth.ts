@@ -5,4 +5,5 @@ export type LoginRequest = Partial<{
   Link: string;
   Calling_App: string;
   AuthToken: string;
+  SecureToken: string;
 }>;

@@ -15,7 +15,7 @@ interface HomeProps {
     SecureToken: string | null
 }
 
-export default function Home({ session, SecureToken }: HomeProps) {
+export default function Home({ session }: HomeProps) {
     const router = useRouter();
     const dispatch = useDispatch();
 
@@ -32,12 +32,13 @@ export default function Home({ session, SecureToken }: HomeProps) {
             } else if (organizationName === 'stoxkart') {
                 if (session) {
                     dispatch(authSlice.actions.setAuthToken(session));
-                } else if (SecureToken) {
-                    dispatch(authSlice.actions.setSecureToken(SecureToken))
+                } else if (request.SecureToken) {
+                    const decodedSecureToken = decodeURIComponent(request.SecureToken);
+                    dispatch(authSlice.actions.setSecureToken(decodedSecureToken))
                 }
-                const isDarkTheme = router.query.isDarkTheme === 'true';
-                dispatch(appSlice.actions.setTheme(isDarkTheme ? 'dark' : 'light'));
             }
+            const isDarkTheme = router.query.isDarkTheme === 'true';
+            dispatch(appSlice.actions.setTheme(isDarkTheme ? 'dark' : 'light'));
             if (typeof router.query.redirect === 'string') {
                 const redirect = decodeURIComponent(router.query.redirect);
                 if (redirect.startsWith('/')) {
@@ -83,5 +84,5 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
         SecureToken = secureToken || null;
     }
     console.log('session value', session);
-    return { props: { session, SecureToken } };
+    return { props: { session } };
 }
