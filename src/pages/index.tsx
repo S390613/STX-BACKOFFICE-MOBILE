@@ -15,7 +15,7 @@ interface HomeProps {
     SecureToken: string | null
 }
 
-export default function Home({ session }: HomeProps) {
+export default function Home({ session, SecureToken  }: HomeProps) {
     const router = useRouter();
     const dispatch = useDispatch();
 
@@ -34,6 +34,9 @@ export default function Home({ session }: HomeProps) {
                     dispatch(authSlice.actions.setAuthToken(session));
                 } else if (request.SecureToken) {
                     const decodedSecureToken = decodeURIComponent(request.SecureToken);
+                    dispatch(authSlice.actions.setSecureToken(decodedSecureToken))
+                } else if (SecureToken) {
+                    const decodedSecureToken = decodeURIComponent(SecureToken);
                     dispatch(authSlice.actions.setSecureToken(decodedSecureToken))
                 }
             }
@@ -84,5 +87,5 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
         SecureToken = secureToken || null;
     }
     console.log('session value', session);
-    return { props: { session } };
+    return { props: { session, SecureToken } };
 }
