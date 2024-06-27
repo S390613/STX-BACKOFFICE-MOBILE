@@ -27,8 +27,13 @@ export default function Home({ session, SecureToken  }: HomeProps) {
             }
             dispatch(authSlice.actions.setParty(request.UserId));
             const organizationName = process.env.NEXT_PUBLIC_ORGANIZATION_NAME;
+            const odinSessionToken = request.OdinSessionToken;
             if (organizationName === 'SMC') {
-                dispatch(authSlice.actions.setAuthToken(request.AuthToken));
+                if (odinSessionToken) {
+                    dispatch(authSlice.actions.setOdinSessionToken(odinSessionToken));
+                } else {
+                    dispatch(authSlice.actions.setAuthToken(request.AuthToken));
+                }
             } else if (organizationName === 'stoxkart') {
                 if (session) {
                     dispatch(authSlice.actions.setAuthToken(session));

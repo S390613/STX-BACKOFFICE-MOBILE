@@ -6,4 +6,5 @@ export type LoginRequest = Partial<{
   Calling_App: string;
   AuthToken: string;
   SecureToken: string;
+  OdinSessionToken: string;
 }>;

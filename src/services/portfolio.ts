@@ -38,10 +38,13 @@ export const portfolioService = createApi({
             prepareHeaders: (headers) => {
                 const AuthToken = store.getState().auth.AuthToken;
                 const SecureToken = store.getState().auth.SecureToken;
+                const OdinSessionToken = store.getState().auth.OdinSessionToken;
                 if (AuthToken) {
                     headers.set('AuthToken', AuthToken);
                 } else if (SecureToken) {
                     headers.set('SecureToken', SecureToken);
+                } else if (OdinSessionToken) {
+                    headers.set('OdinSessionToken', OdinSessionToken);
                 }
                 return headers;
             },

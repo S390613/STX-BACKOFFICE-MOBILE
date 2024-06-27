@@ -30,6 +30,7 @@ export default async function handler(
   try {
     const authToken = request.headers?.['authtoken'] || "";
     const secureToken = request.headers?.['securetoken'] || "";
+    const odinSessionToken = request.headers?.['odinsessiontoken'] || "";
 
     const service = request.query.slug?.[0];
     if (!service) throw new Error('Invalid service');
@@ -43,7 +44,11 @@ export default async function handler(
       url,
       data: request.body,
       params: request.query,
-      headers: authToken ? { 'AuthToken': authToken } : { 'SecureToken': secureToken },
+      headers: {
+        'AuthToken': authToken,
+        'SecureToken': secureToken,
+        'OdinSessionToken': odinSessionToken
+      },
       method: request.method,
     });
 

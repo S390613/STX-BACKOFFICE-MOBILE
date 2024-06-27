@@ -5,7 +5,8 @@ export const authSlice = createSlice({
     initialState: {
         party: '',
         AuthToken: '',
-        SecureToken: ''
+        SecureToken: '',
+        OdinSessionToken: ''
     },
     reducers: {
         setParty(state, action: PayloadAction<string | undefined>) {
@@ -16,6 +17,9 @@ export const authSlice = createSlice({
         },
         setSecureToken(state, action: PayloadAction<string | undefined>) { // Add this action
             state.SecureToken = action.payload || '';
+        },
+        setOdinSessionToken(state, action: PayloadAction<string | undefined>) {
+            state.OdinSessionToken = action.payload || '';
         }
     },
 });
