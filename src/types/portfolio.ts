@@ -214,3 +214,61 @@ export type PLReportRequest = {
 };
 
 export type PLReportResponse = Response<PLReportGrouped[]>;
+
+export type FNOPLReportRequest = {
+  fromDate: string;
+  toDate: string;
+  partyCode: string;
+  WithSMC?: WithSMC;
+}
+
+export type FNOPLReport = {
+  scripName: string;
+  openingBuyQty: number;
+  openingBuyRate: number;
+  openingBuyVal: number;
+  openingSellQty: number;
+  openingSellValue: number;
+  buyQty: number;
+  buyValue: number;
+  sellQty: number;
+  sellValue: number;
+  buyClosePos: number;
+  sellClosePos: number;
+  netValue: number;
+  clRate: number;
+  brokerage: number;
+  serviceTax: number;
+  sebiTax: number;
+  turnTax: number;
+  brokerCharges: number;
+  sttCharges: number;
+  otherCharges: number;
+  buyRate: number;
+  sellRate: number;
+  unrealizedPnL: number;
+  realizedPnL: number;
+  chargesAndTaxes: number;
+}
+
+export type FNOPLReportResponse = {
+  status: string
+  totalUnrealisedPnL: number;
+  totalRealisedPnL: number;
+  totalChargesAndTaxes: number;
+  totalBrokerage: number;
+  totalServiceTax: number;
+  totalTurnoverTax: number;
+  totalSebiTax: number;
+  totalBrokerCharges: number;
+  totalSttCharges: number;
+  totalOtherCharges: number;
+  brokerage: number;
+  serviceTax: number;
+  sebiTax: number;
+  turnTax: number;
+  brokerCharges: number;
+  sttCharges: number;
+  otherCharges: number;
+  scripts: FNOPLReport[]
+}

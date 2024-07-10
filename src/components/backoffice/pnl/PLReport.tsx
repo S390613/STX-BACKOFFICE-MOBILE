@@ -2,26 +2,38 @@ import { FormatListBulleted, GridView } from '@mui/icons-material';
 import {
   Box,
   IconButton,
-  Paper,
-  Skeleton,
   Stack,
   Typography,
+  Button
 } from '@mui/material';
+import { styled } from '@mui/material/styles';
 import { StyledDatePicker } from 'components/StyledDatePicker';
-import { Error } from 'components/states/Error';
-import { Loading } from 'components/states/Loading';
-import { NoData } from 'components/states/NoData';
-import { sub, differenceInDays } from 'date-fns';
+import { sub } from 'date-fns';
 import React from 'react';
 import { portfolioService } from 'services/portfolio';
 import { useSelector } from 'store';
 import { PLReportRequest } from 'types/portfolio';
 import { makeDate, makeString } from 'utils/date';
-import { N } from 'utils/number';
-import { InfoButton } from './InfoButton';
-import { PLCard } from './PLCard';
+import { EquityReport } from './EquityReport'
+import { FNOReport } from './FNOReport'
+const tabs = [
+  { id: '1', label: 'Equity', value: 'equity' },
+  { id: '2', label: 'Futures & Options', value: 'fno' }
+];
+
+const StyledButton = styled(Button)(({ theme }) => ({
+  color: theme.palette.text.secondary,
+  border: 'none',
+  minWidth: '0.88rem',
+  textTransform: 'none',
+  '&:hover': {
+    background: theme.palette.primary.main,
+    color: '#FFFFFF',
+  },
+}));
 
 export const PLReport = () => {
+
   const { party } = useSelector((state) => state.auth);
   const [filters, setFilters] = React.useState<PLReportRequest>({
     FromDate: makeString(sub(new Date(), { months: 1 })),
@@ -29,17 +41,23 @@ export const PLReport = () => {
     Party: party,
   });
 
-  const { data, isLoading, isError } = portfolioService.usePlReportQuery(
-    filters,
-    { skip: !party }
-  );
-
   const [selectedView, setSelectedView] = React.useState<'grid' | 'list'>(
     'list'
   );
+  const [selectedTab, setSelectedTab] = React.useState<'equity' | 'fno'>(
+    'equity'
+  );
 
-  const total =
-    data?.data?.reduce((total, curr) => (total += curr.TotalGainLoss), 0) || 0;
+  const MarketInfoUtil = (selectedTab: string) => {
+    switch (selectedTab) {
+      case 'equity':
+        return <EquityReport selectedView={selectedView} filters={filters} />;
+      case 'fno':
+        return <FNOReport selectedView={selectedView} filters={filters} />;
+      default:
+        return <EquityReport selectedView={selectedView} filters={filters} />;
+    }
+  };
 
   return (
     <Stack gap={2}>
@@ -80,38 +98,35 @@ export const PLReport = () => {
           </IconButton>
         </Box>
       </Box>
-      {isLoading ? (
-        <Skeleton sx={{ height: 90 }} />
-      ) : (
-        <Paper sx={{ px: 1.5, py: 2.5 }}>
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'start',
-              gap: 2,
-            }}
-          >
-            <Stack gap={0.5}>
-              <Typography variant='subtitle1'>Overall Gain | Loss</Typography>
-              <Typography
-                variant='h2'
-                sx={{
-                  color:
-                    total > 0
-                      ? 'success.main'
-                      : total < 0
-                        ? 'error.main'
-                        : 'text.primary',
-                }}
-              >
-                {N(total).format()}
-              </Typography>
-            </Stack>
-            <InfoButton />
-          </Box>
-        </Paper>
-      )}
+      <Stack direction={'row'} sx={{
+        border: '1px solid #EBEBEB',
+        borderRadius: '6px',
+        gap: '10px',
+        padding: '10px'
+      }
+      }>
+
+        {tabs.map(({ id, label, value }: any) => {
+          return (
+            <StyledButton
+              key={id}
+              value={selectedTab}
+              variant="outlined"
+              size='large'
+              onClick={() => {
+                // navigate(to);
+                setSelectedTab(value);
+              }}
+              sx={{
+                backgroundColor: selectedTab === value ? 'primary.main' : 'inherit',
+                color: selectedTab === value ? '#FFFFFF' : 'inherit',
+              }}
+            >
+              {label}
+            </StyledButton>
+          );
+        })}
+      </Stack>
       <Box sx={{ display: 'flex', gap: 1.5 }}>
         <StyledDatePicker
           format='yyyy/MM/dd'
@@ -153,23 +168,9 @@ export const PLReport = () => {
           }}
         />
       </Box>
-      {isLoading ? (
-        <Loading />
-      ) : isError ? (
-        <Error />
-      ) : data?.data?.length === 0 ? (
-        <NoData />
-      ) : (
-        <Stack direction='row' flexWrap='wrap' gap={2}>
-          {data?.data?.map((report) => (
-            <PLCard
-              key={[report.Secu, report.OpDate, report.BuyAVGRate].join(',')}
-              report={report}
-              fullWidth={selectedView === 'list'}
-            />
-          ))}
-        </Stack>
-      )}
+      {
+        MarketInfoUtil(selectedTab)
+      }
     </Stack>
   );
 };
