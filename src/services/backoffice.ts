@@ -36,7 +36,7 @@ export const backofficeService = createApi({
       } else if(SecureToken) {
         headers.set('SecureToken', SecureToken);
       } else if(OdinSessionToken) {
-        headers.set('OdinSessionToken', OdinSessionToken);
+        headers.set('OdinSession', OdinSessionToken);
       }
       return headers;
     },
