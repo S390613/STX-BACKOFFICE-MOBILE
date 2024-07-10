@@ -34,7 +34,7 @@ export const FNOReport = ({ selectedView, filters }: Props) => {
     },
     { skip: !party }
   );
-  console.log("result", result)
+
   const { data, isLoading, isError } = result
 
   const [open, setOpen] = React.useState<boolean>(false);

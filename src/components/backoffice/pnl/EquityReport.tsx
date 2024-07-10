@@ -26,7 +26,6 @@ export const EquityReport = ({ selectedView, filters }: Props) => {
     filters,
     { skip: !party }
   );
-  console.log(data)
 
   const total =
     data?.data?.reduce((total, curr) => (total += curr.TotalGainLoss), 0) || 0;
