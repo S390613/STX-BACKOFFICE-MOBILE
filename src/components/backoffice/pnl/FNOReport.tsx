@@ -20,7 +20,7 @@ import { PLReportRequest } from 'types/portfolio';
 import { N } from 'utils/number';
 import { FNOCard } from './FNOCard';
 import { FNOSheet } from './FNOSheet';
-
+import styles from './pl.module.css'
 type Props = { selectedView: string, filters: PLReportRequest }
 
 export const FNOReport = ({ selectedView, filters }: Props) => {
@@ -36,23 +36,15 @@ export const FNOReport = ({ selectedView, filters }: Props) => {
   );
 
   const { data, isLoading, isError } = result
-
   const [open, setOpen] = React.useState<boolean>(false);
   return (<>
     {isLoading ? (
       <Skeleton sx={{ height: 90 }} />
     ) : (
       <Paper sx={{ px: 1.5, py: 2.5 }}>
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'start',
-            gap: 2,
-          }}
-        >
-          <Stack gap={4} direction={'row'}>
-            <Stack>
+        <Box >
+          <Stack className={styles.summaryStack} gap={2}>
+            < Stack className={styles.summaryStack2}>
               <Typography variant='subtitle1'>Total Realized P&L
               </Typography>
               <Typography
@@ -68,9 +60,9 @@ export const FNOReport = ({ selectedView, filters }: Props) => {
               >
                 {N(data?.totalRealisedPnL || 0).format()}
               </Typography>
-            </Stack>
+            </Stack >
             <Divider orientation='vertical' flexItem />
-            <Stack>
+            <Stack className={styles.summaryStack2} >
               <Typography variant='subtitle1'>Total Unrealized P&L</Typography>
               <Typography
                 variant='h2'
@@ -87,48 +79,51 @@ export const FNOReport = ({ selectedView, filters }: Props) => {
               </Typography>
             </Stack>
             <Divider orientation='vertical' flexItem />
-            <Stack direction={'row'} gap={2}>
-              <Stack>
+            <Stack className={styles.summaryStack2} direction={'row'}>
+              <Stack direction={'row'} gap={1}>
                 <Typography variant='subtitle1'>Charges & Taxes</Typography>
-                <Typography
-                  variant='h2'
+                <IconButton
+                  sx={{ color: 'primary.main', alignItems: 'self-start' }}
+                  onClick={() => setOpen(true)}
                 >
-                  {N(data?.totalChargesAndTaxes || 0).format()}
-                </Typography>
+                  <Info fontSize='small' />
+                </IconButton>
               </Stack>
-              <IconButton
-                sx={{ color: 'primary.main', alignItems: 'self-start' }}
-                onClick={() => setOpen(true)}
+              <Typography
+                variant='h2'
               >
-                <Info fontSize='small' />
-              </IconButton>
+                {N(data?.totalChargesAndTaxes || 0).format()}
+              </Typography>
+
             </Stack>
           </Stack>
-        </Box>
-      </Paper>
+        </Box >
+      </Paper >
     )}
-    {isLoading ? (
-      <Loading />
-    ) : isError ? (
-      <Error />
-    ) : data?.scripts?.length === 0 ? (
-      <NoData />
-    ) : (
-      <>
-        <Stack direction='row' flexWrap='wrap' gap={2}>
-          {data?.scripts?.map((report, i) => (
-            <FNOCard
-              key={i}
-              report={report}
-              fullWidth={selectedView === 'list'}
-            />
-          ))}
-        </Stack>
-        {
-          data && <FNOSheet report={data} open={open} onClose={() => setOpen(false)} />
-        }
+    {
+      isLoading ? (
+        <Loading />
+      ) : isError ? (
+        <Error />
+      ) : data?.scripts?.length === 0 ? (
+        <NoData />
+      ) : (
+        <>
+          <Stack direction='row' flexWrap='wrap' gap={2}>
+            {data?.scripts?.map((report, i) => (
+              <FNOCard
+                key={i}
+                report={report}
+                fullWidth={selectedView === 'list'}
+              />
+            ))}
+          </Stack>
+          {
+            data && <FNOSheet report={data} open={open} onClose={() => setOpen(false)} />
+          }
 
-      </>
-    )}
+        </>
+      )
+    }
   </>)
 }

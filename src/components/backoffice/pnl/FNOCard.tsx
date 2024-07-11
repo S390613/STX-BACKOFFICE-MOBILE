@@ -1,10 +1,12 @@
-import { Box, Card, Stack, Typography, Divider } from '@mui/material';
+import { Box, Card, Stack, Typography, Divider, IconButton } from '@mui/material';
+import { Info } from '@mui/icons-material';
 import { TextElement } from 'components/TextElement';
 import React from 'react';
 import { FNOPLReport } from 'types/portfolio';
 import { N } from 'utils/number';
 import { getCardProps } from 'utils/responsive';
 import { FNOSheet } from './FNOSheet';
+import styles from './pl.module.css'
 
 type Props = { report: FNOPLReport; fullWidth: boolean };
 
@@ -17,7 +19,6 @@ export const FNOCard = ({ report, fullWidth }: Props) => {
         p: 0,
         ...(fullWidth && { width: '100%' }),
       })}
-      onClick={() => setOpen(true)}
     >
       <Stack justifyContent='space-between' height='100%'>
         <Box
@@ -34,7 +35,7 @@ export const FNOCard = ({ report, fullWidth }: Props) => {
           </Typography>
         </Box>
         <Stack gap={2} mt={2} p={2} pt={0}>
-          <Box sx={{ display: 'flex', gap: 2 }}>
+          <Box sx={{ display: 'flex', gap: 2, justifyContent: 'space-between' }}>
             <TextElement label='Opening Qty' value={report.openingBuyQty} flex={1 / 3} />
             <TextElement
               label='Opening Price'
@@ -45,7 +46,6 @@ export const FNOCard = ({ report, fullWidth }: Props) => {
             <TextElement
               label='Opening Value'
               value={report.openingBuyVal}
-              align='right'
               flex={1 / 3}
               color='success.main'
               isCurrency
@@ -62,7 +62,6 @@ export const FNOCard = ({ report, fullWidth }: Props) => {
             <TextElement
               label='Buy Value'
               value={report.buyValue}
-              align='right'
               flex={1 / 3}
               color='success.main'
               isCurrency
@@ -83,15 +82,14 @@ export const FNOCard = ({ report, fullWidth }: Props) => {
             <TextElement
               label='Sell Value'
               value={report.sellValue}
-              align='right'
               flex={1 / 3}
               color='error.main'
               isCurrency
             />
           </Box>
           <Divider></Divider>
-          <Box sx={{ display: 'flex', gap: 2 }}>
-            <Box flex={1 / 3}>
+          <Box sx={{ display: 'flex', gap: 2 }} className={styles.summaryStack}>
+            <Stack className={styles.summaryStack2} flex={1 / 3} >
               <Typography variant='subtitle1'>Realized P&L
               </Typography>
               <Typography
@@ -108,8 +106,8 @@ export const FNOCard = ({ report, fullWidth }: Props) => {
                 {N(report['realizedPnL']).format()}
 
               </Typography>
-            </Box>
-            <Box flex={1 / 3}>
+            </Stack>
+            <Stack className={styles.summaryStack2} flex={1 / 3}>
               <Typography variant='subtitle1'>Unrealized P&L
               </Typography>
               <Typography
@@ -125,14 +123,24 @@ export const FNOCard = ({ report, fullWidth }: Props) => {
               >
                 {N(report['unrealizedPnL']).format()}
               </Typography>
-            </Box>
-            <Box flex={1 / 3} textAlign={'right'}>
-              <Typography variant='subtitle1'>Charges & Taxes
-              </Typography>
-              <Typography sx={{ fontWeight: 500 }}>
-                {N(report['chargesAndTaxes']).format()}
-              </Typography>
-            </Box>
+            </Stack>
+            <Stack flex={1 / 3}>
+              <Stack className={styles.summaryStack2}>
+                <Stack direction={'row'} gap={2}>
+                  <Typography variant='subtitle1'>Charges & Taxes
+                  </Typography>
+                  <IconButton
+                    sx={{ color: 'primary.main', alignItems: 'self-start' }}
+                    onClick={() => setOpen(true)}
+                  >
+                    <Info fontSize='small' />
+                  </IconButton>
+                </Stack>
+                <Typography sx={{ fontWeight: 500 }}>
+                  {N(report['chargesAndTaxes']).format()}
+                </Typography>
+              </Stack>
+            </Stack>
           </Box>
         </Stack>
       </Stack>
