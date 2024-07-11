@@ -2,6 +2,7 @@
 .summaryStack {
     display: flex;
     flex-direction: column;
+    row-gap: 5px;
 }
 
 .summaryStack2 {
@@ -24,6 +25,7 @@
     .summaryStack {
         flex-direction: row;
         flex-wrap: wrap;
+        column-gap: 15px;
         /* Allows items to wrap to the next row if needed */
     }
 

@@ -43,7 +43,7 @@ export const FNOReport = ({ selectedView, filters }: Props) => {
     ) : (
       <Paper sx={{ px: 1.5, py: 2.5 }}>
         <Box >
-          <Stack className={styles.summaryStack} gap={2}>
+          <Stack className={styles.summaryStack}>
             < Stack className={styles.summaryStack2}>
               <Typography variant='subtitle1'>Total Realized P&L
               </Typography>
@@ -80,7 +80,7 @@ export const FNOReport = ({ selectedView, filters }: Props) => {
             </Stack>
             <Divider orientation='vertical' flexItem />
             <Stack className={styles.summaryStack2} direction={'row'}>
-              <Stack direction={'row'} gap={1}>
+              <Stack direction={'row'} gap={1} alignItems={'center'}>
                 <Typography variant='subtitle1'>Charges & Taxes</Typography>
                 <IconButton
                   sx={{ color: 'primary.main', alignItems: 'self-start' }}

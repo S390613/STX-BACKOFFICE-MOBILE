@@ -178,7 +178,7 @@ export const PLReport = () => {
       </Stack>
       <Box>
         <Stack className={styles.summaryStack} gap={1}>
-          <Stack direction={'row'} gap={3}>
+          <Stack direction={'row'} gap={2}>
             <Stack direction={'row'} gap={1} alignItems={'center'}
             >
               <Typography>From</Typography>

@@ -35,7 +35,7 @@ export const FNOCard = ({ report, fullWidth }: Props) => {
           </Typography>
         </Box>
         <Stack gap={2} mt={2} p={2} pt={0}>
-          <Box sx={{ display: 'flex', gap: 2, justifyContent: 'space-between' }}>
+          <Box sx={{ display: 'flex', gap: 4, justifyContent: 'space-between' }}>
             <TextElement label='Opening Qty' value={report.openingBuyQty} flex={1 / 3} />
             <TextElement
               label='Opening Price'
@@ -51,7 +51,7 @@ export const FNOCard = ({ report, fullWidth }: Props) => {
               isCurrency
             />
           </Box>
-          <Box sx={{ display: 'flex', gap: 2 }}>
+          <Box sx={{ display: 'flex', gap: 4 }}>
             <TextElement label='Buy Qty' value={report.buyQty} flex={1 / 3} />
             <TextElement
               label='Buy Price'
@@ -67,7 +67,7 @@ export const FNOCard = ({ report, fullWidth }: Props) => {
               isCurrency
             />
           </Box>
-          <Box sx={{ display: 'flex', gap: 2 }}>
+          <Box sx={{ display: 'flex', gap: 4 }}>
             <TextElement
               label='Sell Qty'
               value={report.sellQty}
@@ -124,22 +124,20 @@ export const FNOCard = ({ report, fullWidth }: Props) => {
                 {N(report['unrealizedPnL']).format()}
               </Typography>
             </Stack>
-            <Stack flex={1 / 3}>
-              <Stack className={styles.summaryStack2}>
-                <Stack direction={'row'} gap={2}>
-                  <Typography variant='subtitle1'>Charges & Taxes
-                  </Typography>
-                  <IconButton
-                    sx={{ color: 'primary.main', alignItems: 'self-start' }}
-                    onClick={() => setOpen(true)}
-                  >
-                    <Info fontSize='small' />
-                  </IconButton>
-                </Stack>
-                <Typography sx={{ fontWeight: 500 }}>
-                  {N(report['chargesAndTaxes']).format()}
+            <Stack className={styles.summaryStack2} flex={1 / 3}>
+              <Stack direction={'row'} gap={1} alignItems={'center'} >
+                <Typography variant='subtitle1'>Charges & Taxes
                 </Typography>
+                <IconButton
+                  sx={{ color: 'primary.main', alignItems: 'self-start' }}
+                  onClick={() => setOpen(true)}
+                >
+                  <Info fontSize='small' />
+                </IconButton>
               </Stack>
+              <Typography sx={{ fontWeight: 500 }}>
+                {N(report['chargesAndTaxes']).format()}
+              </Typography>
             </Stack>
           </Box>
         </Stack>
