@@ -24,12 +24,13 @@ const tabs = [
 
 const StyledButton = styled(Button)(({ theme }) => ({
   color: theme.palette.text.secondary,
+  padding: '4px 10px',
   border: 'none',
-  minWidth: '0.88rem',
   textTransform: 'none',
   '&:hover': {
     background: theme.palette.primary.main,
     color: '#FFFFFF',
+    borderRadius: '4px'
   },
 }));
 
@@ -45,7 +46,7 @@ export const PLReport = () => {
     ToDate: makeString(new Date()),
     Party: party,
   });
-
+  const [showDownloadOption, setShowDownloadOption] = React.useState<boolean>(false);
   const [selectedView, setSelectedView] = React.useState<'grid' | 'list'>(
     'list'
   );
@@ -58,7 +59,7 @@ export const PLReport = () => {
       case 'equity':
         return <EquityReport selectedView={selectedView} filters={filters} />;
       case 'fno':
-        return <FNOReport selectedView={selectedView} filters={filters} />;
+        return <FNOReport selectedView={selectedView} filters={filters} setShowDownloadOption={setShowDownloadOption} />;
       default:
         return <EquityReport selectedView={selectedView} filters={filters} />;
     }
@@ -143,19 +144,18 @@ export const PLReport = () => {
         </Box>
       </Box>
       <Stack direction={'row'} sx={{
-        border: '1px solid #EBEBEB',
-        borderRadius: '6px',
         gap: '10px',
         padding: '10px'
       }
-      }>
+      } className={styles.tabsStack}>
 
         {tabs.map(({ id, label, value }: any) => {
           return (
             <StyledButton
+              className={selectedTab === value ? styles.selectedTabs : styles.tabs}
               key={id}
               value={selectedTab}
-              variant="outlined"
+              variant="contained"
               size='large'
               onClick={() => {
                 // navigate(to);
@@ -168,7 +168,7 @@ export const PLReport = () => {
               }}
               sx={{
                 backgroundColor: selectedTab === value ? 'primary.main' : 'inherit',
-                color: selectedTab === value ? '#FFFFFF' : 'inherit',
+                color: selectedTab === value ? '#FFFFFF' : 'primary.main',
               }}
             >
               {label}
@@ -228,7 +228,7 @@ export const PLReport = () => {
             </Stack>
           </Stack>
           {
-            selectedTab == 'fno' && (<Stack alignItems={'end'} >
+            selectedTab == 'fno' && showDownloadOption && (<Stack alignItems={'end'} >
               <Button
                 startIcon={<SaveAlt />}
                 onClick={() => { downloadFnoReport() }}
@@ -238,10 +238,7 @@ export const PLReport = () => {
             </Stack>)
           }
         </Stack>
-
-
       </Box >
-
       {
         MarketInfoUtil(selectedTab)
       }

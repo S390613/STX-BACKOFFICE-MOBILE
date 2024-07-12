@@ -21,9 +21,9 @@ import { N } from 'utils/number';
 import { FNOCard } from './FNOCard';
 import { FNOSheet } from './FNOSheet';
 import styles from './pl.module.css'
-type Props = { selectedView: string, filters: PLReportRequest }
+type Props = { selectedView: string, filters: PLReportRequest, setShowDownloadOption: Function }
 
-export const FNOReport = ({ selectedView, filters }: Props) => {
+export const FNOReport = ({ selectedView, filters, setShowDownloadOption }: Props) => {
   const { party } = useSelector((state) => state.auth);
 
   let result = portfolioService.useGetFNOPnLReportQuery(
@@ -37,6 +37,9 @@ export const FNOReport = ({ selectedView, filters }: Props) => {
 
   const { data, isLoading, isError } = result
   const [open, setOpen] = React.useState<boolean>(false);
+
+  setShowDownloadOption(data?.scripts?.length ? true : false)
+
   return (<>
     {isLoading ? (
       <Skeleton sx={{ height: 90 }} />

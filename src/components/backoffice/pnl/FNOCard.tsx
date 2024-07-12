@@ -17,6 +17,7 @@ export const FNOCard = ({ report, fullWidth }: Props) => {
     <Card
       {...getCardProps({
         p: 0,
+        cursor: 'none',
         ...(fullWidth && { width: '100%' }),
       })}
     >

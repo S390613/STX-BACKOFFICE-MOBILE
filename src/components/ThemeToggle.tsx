@@ -10,7 +10,7 @@ export const ThemeToggle = () => {
   return (
     <Fab
       color='primary'
-      size='small'
+      // size='small'
       onClick={() =>
         dispatch(
           appSlice.actions.setTheme(theme === 'light' ? 'dark' : 'light')
@@ -19,9 +19,12 @@ export const ThemeToggle = () => {
       sx={{
         fontSize: 18,
         position: 'fixed',
-        left: 16,
+        left: 0,
         bottom: 16,
         zIndex: 1,
+        height: '35px',
+        width: '35px',
+        minHeight: '35px'
       }}
     >
       {theme === 'light' ? (
