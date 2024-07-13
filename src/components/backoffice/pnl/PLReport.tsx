@@ -16,7 +16,7 @@ import { makeDate, makeString } from 'utils/date';
 import { EquityReport } from './EquityReport'
 import { FNOReport } from './FNOReport'
 import { SaveAlt } from '@mui/icons-material';
-
+import styles from './pl.module.css'
 const tabs = [
   { id: '1', label: 'Equity', value: 'equity' },
   { id: '2', label: 'Futures & Options', value: 'fno' }
@@ -24,12 +24,13 @@ const tabs = [
 
 const StyledButton = styled(Button)(({ theme }) => ({
   color: theme.palette.text.secondary,
+  padding: '4px 10px',
   border: 'none',
-  minWidth: '0.88rem',
   textTransform: 'none',
   '&:hover': {
     background: theme.palette.primary.main,
     color: '#FFFFFF',
+    borderRadius: '4px'
   },
 }));
 
@@ -45,7 +46,7 @@ export const PLReport = () => {
     ToDate: makeString(new Date()),
     Party: party,
   });
-
+  const [showDownloadOption, setShowDownloadOption] = React.useState<boolean>(false);
   const [selectedView, setSelectedView] = React.useState<'grid' | 'list'>(
     'list'
   );
@@ -58,7 +59,7 @@ export const PLReport = () => {
       case 'equity':
         return <EquityReport selectedView={selectedView} filters={filters} />;
       case 'fno':
-        return <FNOReport selectedView={selectedView} filters={filters} />;
+        return <FNOReport selectedView={selectedView} filters={filters} setShowDownloadOption={setShowDownloadOption} />;
       default:
         return <EquityReport selectedView={selectedView} filters={filters} />;
     }
@@ -143,27 +144,31 @@ export const PLReport = () => {
         </Box>
       </Box>
       <Stack direction={'row'} sx={{
-        border: '1px solid #EBEBEB',
-        borderRadius: '6px',
         gap: '10px',
         padding: '10px'
       }
-      }>
+      } className={styles.tabsStack}>
 
         {tabs.map(({ id, label, value }: any) => {
           return (
             <StyledButton
+              className={selectedTab === value ? styles.selectedTabs : styles.tabs}
               key={id}
               value={selectedTab}
-              variant="outlined"
+              variant="contained"
               size='large'
               onClick={() => {
                 // navigate(to);
                 setSelectedTab(value);
+                setFilters({
+                  FromDate: makeString(sub(new Date(), { months: 1 })),
+                  ToDate: makeString(new Date()),
+                  Party: party,
+                })
               }}
               sx={{
                 backgroundColor: selectedTab === value ? 'primary.main' : 'inherit',
-                color: selectedTab === value ? '#FFFFFF' : 'inherit',
+                color: selectedTab === value ? '#FFFFFF' : 'primary.main',
               }}
             >
               {label}
@@ -171,67 +176,72 @@ export const PLReport = () => {
           );
         })}
       </Stack>
-      <Box sx={{ display: 'flex', gap: 5 }}>
-        <Stack direction={'row'} gap={1} alignItems={'center'}>
-          <Typography>From</Typography>
-          <StyledDatePicker
-            format='yyyy/MM/dd'
-            maxDate={makeDate(filters.ToDate)}
-            value={makeDate(filters.FromDate)}
-            onChange={(value: Date | null) => {
-              const newFromDate = value ? makeString(value) : makeString(new Date());
-              setFilters((prev) => ({
-                ...prev,
-                FromDate: newFromDate,
-              }));
-            }}
-            onError={() => {
-              setFilters((prev) => ({
-                ...prev,
-                FromDate: makeString(sub(new Date(), { months: 1 })),
-              }));
-            }}
-          />
-        </Stack>
-        <Stack direction={'row'} gap={1} alignItems={'center'}>
-          <Typography>To</Typography>
-
-          <StyledDatePicker
-            format='yyyy/MM/dd'
-            value={makeDate(filters.ToDate)}
-            minDate={makeDate(filters.FromDate)}
-            onChange={(value: Date | null) => {
-              let newToDate = value ? makeString(value) : makeString(new Date());
-              if (value as any == 'Invalid Date') {
-                newToDate = makeString(new Date());
-              }
-              setFilters((prev) => ({
-                ...prev,
-                ToDate: newToDate,
-              }));
-            }}
-            onError={() => {
-              setFilters((prev) => ({
-                ...prev,
-                ToDate: makeString(new Date()),
-              }));
-            }}
-          />
-        </Stack>
-        {
-          selectedTab == 'fno' && (<Stack>
-            <Button
-              startIcon={<SaveAlt />}
-              onClick={() => { downloadFnoReport() }}
+      <Box>
+        <Stack className={styles.summaryStack} gap={1}>
+          <Stack direction={'row'} gap={2}>
+            <Stack direction={'row'} gap={1} alignItems={'center'}
             >
-              Download
-            </Button>
-          </Stack>)
-        }
-      </Box>
+              <Typography>From</Typography>
+              <StyledDatePicker
+                format='dd MMM yyyy'
+                maxDate={makeDate(filters.ToDate)}
+                value={makeDate(filters.FromDate)}
+                onChange={(value: Date | null) => {
+                  const newFromDate = value ? makeString(value) : makeString(new Date());
+                  setFilters((prev) => ({
+                    ...prev,
+                    FromDate: newFromDate,
+                  }));
+                }}
+                onError={() => {
+                  setFilters((prev) => ({
+                    ...prev,
+                    FromDate: makeString(sub(new Date(), { months: 1 })),
+                  }));
+                }}
+              />
+            </Stack>
+            <Stack direction={'row'} gap={1} alignItems={'center'}>
+              <Typography>To</Typography>
+
+              <StyledDatePicker
+                format='dd MMM yyyy'
+                value={makeDate(filters.ToDate)}
+                minDate={makeDate(filters.FromDate)}
+                onChange={(value: Date | null) => {
+                  let newToDate = value ? makeString(value) : makeString(new Date());
+                  if (value as any == 'Invalid Date') {
+                    newToDate = makeString(new Date());
+                  }
+                  setFilters((prev) => ({
+                    ...prev,
+                    ToDate: newToDate,
+                  }));
+                }}
+                onError={() => {
+                  setFilters((prev) => ({
+                    ...prev,
+                    ToDate: makeString(new Date()),
+                  }));
+                }}
+              />
+            </Stack>
+          </Stack>
+          {
+            selectedTab == 'fno' && showDownloadOption && (<Stack alignItems={'end'} >
+              <Button
+                startIcon={<SaveAlt />}
+                onClick={() => { downloadFnoReport() }}
+              >
+                Download
+              </Button>
+            </Stack>)
+          }
+        </Stack>
+      </Box >
       {
         MarketInfoUtil(selectedTab)
       }
-    </Stack>
+    </Stack >
   );
 };

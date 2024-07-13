@@ -1,0 +1,77 @@
+/* Default styles */
+.summaryStack {
+    display: flex;
+    flex-direction: column;
+    row-gap: 5px;
+}
+
+.summaryStack2 {
+    flex-direction: row;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.chargesBreakupModal {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    height: auto;
+    width: 90%;
+}
+
+.selectedTabs {
+    flex: 0.5;
+    border-radius: 2px;
+}
+
+.tabs {
+    flex: 0.5;
+    border: 1px solid;
+    border-radius: 2px;
+}
+
+
+.tabsStack {
+    border: none;
+}
+
+/* Media query for screens wider than a certain width (e.g., 768px) */
+@media (min-width: 768px) {
+    .summaryStack {
+        flex-direction: row;
+        flex-wrap: wrap;
+        column-gap: 15px;
+        /* Allows items to wrap to the next row if needed */
+    }
+
+    .summaryStack2 {
+        display: flex;
+        justify-content: space-between;
+        flex-direction: column;
+    }
+
+    .chargesBreakupModal {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        height: auto;
+        width: 40%;
+    }
+
+    .selectedTabs {
+        flex: none;
+        border-radius: 4px;
+    }
+
+    .tabs {
+        flex: none;
+        border: none;
+    }
+
+    .tabsStack {
+        border: 1px solid #EBEBEB;
+        border-radius: 8px;
+    }
+}
