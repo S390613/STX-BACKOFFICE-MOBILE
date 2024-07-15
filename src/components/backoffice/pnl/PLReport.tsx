@@ -186,6 +186,7 @@ export const PLReport = () => {
                 format='dd MMM yyyy'
                 maxDate={makeDate(filters.ToDate)}
                 value={makeDate(filters.FromDate)}
+                minDate={selectedTab == 'fno' ? new Date('2022-05-13') : undefined}
                 onChange={(value: Date | null) => {
                   const newFromDate = value ? makeString(value) : makeString(new Date());
                   setFilters((prev) => ({
