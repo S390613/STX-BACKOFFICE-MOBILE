@@ -46,6 +46,11 @@ export const PLReport = () => {
     ToDate: makeString(new Date()),
     Party: party,
   });
+
+  const [FromDate, setFromDate] = React.useState<string>(makeString(sub(new Date(), { months: 1 })))
+  const [ToDate, setToDate] = React.useState<string>(makeString(new Date()))
+  const [applied, setApplied] = React.useState<boolean>(true);
+
   const [showDownloadOption, setShowDownloadOption] = React.useState<boolean>(false);
   const [selectedView, setSelectedView] = React.useState<'grid' | 'list'>(
     'list'
@@ -104,6 +109,18 @@ export const PLReport = () => {
       .catch(() => console.error('An error occurred while downloading the Excel file'))
   }
 
+  const fetchData = () => {
+    setFilters({
+      FromDate,
+      ToDate,
+      Party: party
+    })
+  }
+
+  React.useEffect(() => {
+    setApplied(true)
+  }, [filters])
+
   return (
     <Stack gap={2}>
       <Box
@@ -160,6 +177,8 @@ export const PLReport = () => {
               onClick={() => {
                 // navigate(to);
                 setSelectedTab(value);
+                setFromDate(makeString(sub(new Date(), { months: 1 })))
+                setToDate(makeString(new Date()))
                 setFilters({
                   FromDate: makeString(sub(new Date(), { months: 1 })),
                   ToDate: makeString(new Date()),
@@ -184,21 +203,16 @@ export const PLReport = () => {
               <Typography>From</Typography>
               <StyledDatePicker
                 format='dd MMM yyyy'
-                maxDate={makeDate(filters.ToDate)}
-                value={makeDate(filters.FromDate)}
+                maxDate={makeDate(ToDate)}
+                value={makeDate(FromDate)}
                 minDate={selectedTab == 'fno' ? new Date('2022-05-13') : undefined}
                 onChange={(value: Date | null) => {
                   const newFromDate = value ? makeString(value) : makeString(new Date());
-                  setFilters((prev) => ({
-                    ...prev,
-                    FromDate: newFromDate,
-                  }));
+                  setFromDate(newFromDate)
+                  setApplied(false)
                 }}
                 onError={() => {
-                  setFilters((prev) => ({
-                    ...prev,
-                    FromDate: makeString(sub(new Date(), { months: 1 })),
-                  }));
+                  setFromDate(makeString(sub(new Date(), { months: 1 })))
                 }}
               />
             </Stack>
@@ -207,37 +221,51 @@ export const PLReport = () => {
 
               <StyledDatePicker
                 format='dd MMM yyyy'
-                value={makeDate(filters.ToDate)}
-                minDate={makeDate(filters.FromDate)}
+                value={makeDate(ToDate)}
+                minDate={makeDate(FromDate)}
                 onChange={(value: Date | null) => {
                   let newToDate = value ? makeString(value) : makeString(new Date());
                   if (value as any == 'Invalid Date') {
                     newToDate = makeString(new Date());
                   }
-                  setFilters((prev) => ({
-                    ...prev,
-                    ToDate: newToDate,
-                  }));
+                  setToDate(newToDate)
+                  setApplied(false)
                 }}
                 onError={() => {
-                  setFilters((prev) => ({
-                    ...prev,
-                    ToDate: makeString(new Date()),
-                  }));
+                  setToDate(makeString(new Date()))
                 }}
               />
             </Stack>
           </Stack>
-          {
-            selectedTab == 'fno' && showDownloadOption && (<Stack alignItems={'end'} >
-              <Button
-                startIcon={<SaveAlt />}
-                onClick={() => { downloadFnoReport() }}
-              >
-                Download
-              </Button>
-            </Stack>)
-          }
+          <Stack direction={'row'} gap={2} justifyContent={'space-between'}>
+            <StyledButton
+              variant="contained"
+              size='small'
+              onClick={() => {
+                fetchData()
+              }}
+
+              sx={{
+                backgroundColor: applied ? 'inherit' : 'primary.main',
+                color: applied ? 'primary.main' : '#FFFFFF',
+                border: applied ? '1px solid' : 'none',
+                borderRadius: '4px',
+                padding: '4px 40px'
+              }}
+            >
+              Apply
+            </StyledButton>
+            {
+              selectedTab == 'fno' && showDownloadOption && (<Stack  >
+                <Button
+                  startIcon={<SaveAlt />}
+                  onClick={() => { downloadFnoReport() }}
+                >
+                  Download
+                </Button>
+              </Stack>)
+            }
+          </Stack>
         </Stack>
       </Box >
       {
