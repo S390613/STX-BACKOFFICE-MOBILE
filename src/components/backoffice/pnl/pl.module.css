@@ -2,7 +2,7 @@
 .summaryStack {
     display: flex;
     flex-direction: column;
-    row-gap: 5px;
+    row-gap: 10px;
 }
 
 .summaryStack2 {
@@ -34,6 +34,10 @@
 
 .tabsStack {
     border: none;
+}
+
+.dateLabel {
+    display: none;
 }
 
 /* Media query for screens wider than a certain width (e.g., 768px) */
@@ -73,5 +77,9 @@
     .tabsStack {
         border: 1px solid #EBEBEB;
         border-radius: 8px;
+    }
+
+    .dateLabel {
+        display: block;
     }
 }
