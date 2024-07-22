@@ -60,7 +60,11 @@ export default function Home({ session, SecureToken, OdinSessionToken }: HomePro
 
     const login = async (request: LoginRequest) => {
         try {
-            if (!request.UserId) {
+            if (!request.UserId || request.UserId.length > 10 || !/^[A-Za-z0-9]*$/.test(request.UserId)) {
+                router.replace('/404');
+                return;
+            }
+            if (request.Target_App && (request.Target_App.length > 2 || !/^[0-9]*$/.test(request.Target_App))) {
                 router.replace('/404');
                 return;
             }

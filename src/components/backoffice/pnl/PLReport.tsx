@@ -200,7 +200,7 @@ export const PLReport = () => {
           <Stack direction={'row'} gap={2}>
             <Stack direction={'row'} gap={1} alignItems={'center'}
             >
-              <Typography>From</Typography>
+              <Typography className={styles.dateLabel}>From</Typography>
               <StyledDatePicker
                 format='dd MMM yyyy'
                 maxDate={makeDate(ToDate)}
@@ -217,7 +217,7 @@ export const PLReport = () => {
               />
             </Stack>
             <Stack direction={'row'} gap={1} alignItems={'center'}>
-              <Typography>To</Typography>
+              <Typography className={styles.dateLabel}>To</Typography>
 
               <StyledDatePicker
                 format='dd MMM yyyy'
