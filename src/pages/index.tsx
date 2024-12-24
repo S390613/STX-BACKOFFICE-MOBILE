@@ -60,6 +60,8 @@ export default function Home({ session, SecureToken, OdinSessionToken }: HomePro
 
     const login = async (request: LoginRequest) => {
         try {
+            request.UserId = request.userID || request.UserId;
+            request.Target_App = request.Target_App || '71';
             if (!request.UserId || request.UserId.length > 10 || !/^[A-Za-z0-9]*$/.test(request.UserId)) {
                 router.replace('/404');
                 return;
@@ -86,6 +88,15 @@ export default function Home({ session, SecureToken, OdinSessionToken }: HomePro
                 } else if (SecureToken) {
                     const decodedSecureToken = decodeURIComponent(SecureToken);
                     dispatch(authSlice.actions.setSecureToken(decodedSecureToken));
+                } else if (request.Source?.toLowerCase() === 'xts'){
+                    dispatch(authSlice.actions.setAuthToken(request.AuthToken));
+                } else if (request.Source?.toLowerCase() === 'partner-portal'){
+                    dispatch(authSlice.actions.setAuthToken(request.AuthToken));
+                    dispatch(authSlice.actions.setBDRCode(request.BDRCode));
+                } else {
+                    // This is default case for XTS, as currently we'll receice the userID and token params in the URL. 
+                    // That is mapped to party and authToken respectively in above code.
+                    dispatch(authSlice.actions.setAuthToken(request.token));
                 }
             }
             const isDarkTheme = router.query.isDarkTheme === 'true';
