@@ -7,4 +7,8 @@ export type LoginRequest = Partial<{
   AuthToken: string;
   SecureToken: string;
   OdinSessionToken: string;
+  Source: string;
+  BDRCode: string;
+  token: string;
+  userID: string;
 }>;

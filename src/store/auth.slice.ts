@@ -6,7 +6,8 @@ export const authSlice = createSlice({
         party: '',
         AuthToken: '',
         SecureToken: '',
-        OdinSessionToken: ''
+        OdinSessionToken: '',
+        BDRCode: '',
     },
     reducers: {
         setParty(state, action: PayloadAction<string | undefined>) {
@@ -20,6 +21,9 @@ export const authSlice = createSlice({
         },
         setOdinSessionToken(state, action: PayloadAction<string | undefined>) {
             state.OdinSessionToken = action.payload || '';
+        },
+        setBDRCode(state, action: PayloadAction<string | undefined>) {
+            state.BDRCode = action.payload || '';
         }
     },
 });
