@@ -11,4 +11,5 @@ export type LoginRequest = Partial<{
   BDRCode: string;
   token: string;
   userID: string;
+  DeploymentEnv: string;
 }>;

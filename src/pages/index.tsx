@@ -70,6 +70,9 @@ export default function Home({ session, SecureToken, OdinSessionToken }: HomePro
                 router.replace('/404');
                 return;
             }
+            if(request.DeploymentEnv){
+                dispatch(authSlice.actions.setDeploymentEnv(request.DeploymentEnv));
+            }
             dispatch(authSlice.actions.setParty(request.UserId));
             const organizationName = process.env.NEXT_PUBLIC_ORGANIZATION_NAME;
             const odinSessionToken = request.OdinSessionToken || OdinSessionToken;
