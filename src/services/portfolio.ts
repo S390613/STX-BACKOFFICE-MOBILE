@@ -41,6 +41,10 @@ export const portfolioService = createApi({
         const AuthToken = store.getState().auth.AuthToken;
         const SecureToken = store.getState().auth.SecureToken;
         const OdinSessionToken = store.getState().auth.OdinSessionToken;
+        const deploymentEnv = store.getState().auth.DeploymentEnv;
+        if (deploymentEnv) {
+          headers.set('DeploymentEnv', deploymentEnv);
+        }
         if (AuthToken) {
           headers.set('AuthToken', AuthToken);
         } else if (SecureToken) {
