@@ -55,6 +55,7 @@ export const Outstanding = () => {
   const [alertSeverity, setAlertSeverity] = React.useState<'success' | 'error'>('success');
   const authToken = useSelector((state) => state.auth.AuthToken);
   const secureToken = useSelector((state) => state.auth.SecureToken);
+  const platform = useSelector((state) => state.auth.Platform);
   const [fromDate, setFromDate] = React.useState<Date>(sub(new Date(), { months: 1 }));
   const [toDate, setToDate] = React.useState<Date>(new Date());
 
@@ -98,6 +99,7 @@ export const Outstanding = () => {
         headers: {
           'Content-Type': 'application/json',
           ...(authToken ? { 'authtoken': authToken } : {"securetoken": secureToken}),
+          ...platform && { 'platform': platform },
         },
         body: JSON.stringify({
           UserId: party,

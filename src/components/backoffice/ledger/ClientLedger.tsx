@@ -100,6 +100,7 @@ export const ClientLedger = () => {
 
   const authToken = useSelector((state) => state.auth.AuthToken);
   const secureToken = useSelector((state) => state.auth.SecureToken);
+  const Platform = useSelector((state) => state.auth.Platform);
 
   const alertMessage = (message: string, severity: 'success' | 'error') => {
     setAlertSeverity(severity);
@@ -133,6 +134,7 @@ export const ClientLedger = () => {
         headers: {
           'Content-Type': 'application/json',
           ...(authToken ? { 'authtoken': authToken } : {"securetoken": secureToken}),
+          ...Platform && { 'platform': Platform },
         },
         body: JSON.stringify({
           ...filters,

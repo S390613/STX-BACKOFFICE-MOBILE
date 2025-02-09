@@ -49,6 +49,7 @@ export default async function handler(
         'SecureToken': secureToken,
         'OdinSession': odinSessionToken,
         'DeploymentEnv': request.headers?.['deploymentenv'] || "",
+        'Platform': request.headers?.['platform'] || "",
       },
       method: request.method,
     });

@@ -73,6 +73,10 @@ export default function Home({ session, SecureToken, OdinSessionToken }: HomePro
             if(request.DeploymentEnv){
                 dispatch(authSlice.actions.setDeploymentEnv(request.DeploymentEnv));
             }
+            if(request.Platform){
+                dispatch(authSlice.actions.setPlatform(request.Platform));
+            }
+            console.log('request', request);
             dispatch(authSlice.actions.setParty(request.UserId));
             const organizationName = process.env.NEXT_PUBLIC_ORGANIZATION_NAME;
             const odinSessionToken = request.OdinSessionToken || OdinSessionToken;
@@ -85,6 +89,8 @@ export default function Home({ session, SecureToken, OdinSessionToken }: HomePro
             } else if (organizationName === 'stoxkart') {
                 if (session) {
                     dispatch(authSlice.actions.setAuthToken(session));
+                } else if(request.AuthToken){
+                    dispatch(authSlice.actions.setAuthToken(request.AuthToken));
                 } else if (request.SecureToken) {
                     const decodedSecureToken = decodeURIComponent(request.SecureToken);
                     dispatch(authSlice.actions.setSecureToken(decodedSecureToken));

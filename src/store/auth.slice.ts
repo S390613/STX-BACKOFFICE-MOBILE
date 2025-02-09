@@ -1,4 +1,5 @@
 import { PayloadAction, createSlice } from '@reduxjs/toolkit';
+import { set } from 'date-fns';
 
 export const authSlice = createSlice({
     name: 'auth',
@@ -9,6 +10,7 @@ export const authSlice = createSlice({
         OdinSessionToken: '',
         BDRCode: '',
         DeploymentEnv: '',
+        Platform: ''
     },
     reducers: {
         setParty(state, action: PayloadAction<string | undefined>) {
@@ -29,5 +31,8 @@ export const authSlice = createSlice({
         setDeploymentEnv(state, action: PayloadAction<string | undefined>) {
             state.DeploymentEnv = action.payload || '';
         },
+        setPlatform(state, action: PayloadAction<string | undefined>) {
+            state.Platform = action.payload || '';
+        }
     },
 });

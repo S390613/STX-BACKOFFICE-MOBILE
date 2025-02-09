@@ -12,4 +12,5 @@ export type LoginRequest = Partial<{
   token: string;
   userID: string;
   DeploymentEnv: string;
+  Platform: string;
 }>;

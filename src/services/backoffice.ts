@@ -32,8 +32,12 @@ export const backofficeService = createApi({
       const SecureToken = store.getState().auth.SecureToken;
       const OdinSessionToken = store.getState().auth.OdinSessionToken;
       const deploymentEnv = store.getState().auth.DeploymentEnv;
+      const Platform = store.getState().auth.Platform;
       if (deploymentEnv) {
         headers.set('DeploymentEnv', deploymentEnv);
+      }
+      if (Platform) {
+        headers.set('Platform', Platform);
       }
       if(AuthToken) {
         headers.set('AuthToken', AuthToken);
