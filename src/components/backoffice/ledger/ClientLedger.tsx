@@ -126,14 +126,14 @@ export const ClientLedger = () => {
       alertMessage("Your request is being processed. You will receive an email with the Report.", "success");
       setLoading(false);
       setDownloadOpen(false);
-      const url = organizationName === 'SMC' 
-        ? 'https://backoffice.smcindiaonline.org/cls-bosmc-api/SmcBo/NotificationCenterFinled' 
+      const url = organizationName === 'SMC'
+        ? 'https://backoffice.smcindiaonline.org/cls-bosmc-api/SmcBo/NotificationCenterFinled'
         : 'https://backoffice.smcindiaonline.org/StxKartBackOffice/BoApi/NotificationCenterFinled';
       const options = {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(authToken ? { 'authtoken': authToken } : {"securetoken": secureToken}),
+          ...(authToken ? { 'authtoken': authToken } : { "securetoken": secureToken }),
           ...Platform && { 'platform': Platform },
         },
         body: JSON.stringify({
@@ -157,14 +157,15 @@ export const ClientLedger = () => {
         });
     } else {
       setDownloadOpen(false);
-      const url = organizationName === 'SMC' 
-        ? 'https://backoffice.smcindiaonline.org/cls-bosmc-api/SmcBo/PdfGetfinledCls' 
+      const url = organizationName === 'SMC'
+        ? 'https://backoffice.smcindiaonline.org/cls-bosmc-api/SmcBo/PdfGetfinledCls'
         : 'https://backoffice.smcindiaonline.org/StxKartBackOffice/BoApi/PdfGetfinledCls';
       const options = {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(authToken ? { 'authtoken': authToken } : {"securetoken": secureToken}),
+          ...Platform && { 'platform': Platform },
+          ...(authToken ? { 'authtoken': authToken } : { "securetoken": secureToken }),
         },
         body: JSON.stringify({
           ...filters,
