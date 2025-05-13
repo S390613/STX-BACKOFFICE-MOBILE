@@ -129,8 +129,8 @@ export const useLiveSummary = (
       MktValue: marketValue || response?.data?.MktValue || 0,
       PrvValue: closeValue || response?.data?.PrvValue || 0,
       HoldVal: holdValue || response?.data?.HoldVal || 0,
-      DayGainPerc: dayPerc || response?.data?.DayGainPerc || 0,
-      OverallPerc: overallPerc || response?.data?.OverallPerc || 0,
+      DayGainPerc: response?.data?.DayGainPerc || 0,
+      OverallPerc: response?.data?.OverallPerc || 0,
       Gain:
         holdings?.reduce((total, holding) => (total += holding.Gain), 0) ||
         response?.data?.Gain ||
