@@ -40,6 +40,7 @@ export const PLReport = () => {
 
   const authToken = useSelector((state) => state.auth.AuthToken);
   const secureToken = useSelector((state) => state.auth.SecureToken);
+  const Platform = useSelector((state) => state.auth.Platform);
 
   const [filters, setFilters] = React.useState<PLReportRequest>({
     FromDate: makeString(sub(new Date(), { months: 1 })),
@@ -77,6 +78,8 @@ export const PLReport = () => {
       headers: {
         'Content-Type': 'application/json',
         ...(authToken ? { 'authtoken': authToken } : { "securetoken": secureToken }),
+        ...Platform && { 'platform': Platform },
+
       },
       body: JSON.stringify({
         "partyCode": filters.Party,
