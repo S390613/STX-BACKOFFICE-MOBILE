@@ -12,7 +12,7 @@ import { FilterState, FilterType, ColumnConfig } from "../types/columnConfig";
 import { getAvailableFiltersForType } from "../utils/filtering";
 import { debounce } from "lodash";
 import { StyledDatePicker } from "components/StyledDatePicker"; // Customize this component for date selection
-import { makeDate, makeString } from "utils/date"; // Utility functions to handle date formatting
+import { makeDateNew, makeStringNew } from "utils/date"; // Utility functions to handle date formatting
 
 interface ColumnFilterProps {
   column: ColumnConfig;
@@ -59,7 +59,7 @@ export const CommonColumnFilter = ({
   };
 
   const handleFilterDateValueChange = (value: Date | null) => {
-    const newDate = value ? makeString(value) : null;
+    const newDate = value ? makeStringNew(value, "yyyy-MM-dd") : null;
     const newFilter = { ...localFilter, value: newDate };
     setLocalFilter(newFilter);
     debouncedFilterValueChange(newFilter);
@@ -113,7 +113,11 @@ export const CommonColumnFilter = ({
         <StyledDatePicker
           sx={{ flex: 1 }}
           format="dd-MM-yyyy"
-          value={localFilter.value ? makeDate(localFilter.value) : null}
+          value={
+            localFilter.value
+              ? makeDateNew(localFilter.value, "yyyy-MM-dd")
+              : null
+          }
           onChange={handleFilterDateValueChange}
           onError={() => handleFilterDateValueChange(new Date())}
           disabled={!showValueInput}
