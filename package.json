@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next",
     "build": "next build",
-    "start": "next start -p 9006",
+    "start": "next start -p 9106",
     "lint": "next lint"
   },
   "dependencies": {
