@@ -1,19 +1,21 @@
-import { combineReducers, configureStore } from '@reduxjs/toolkit';
+import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import {
   TypedUseSelectorHook,
   useDispatch as useReduxDispatch,
   useSelector as useReduxSelector,
-} from 'react-redux';
-import { backofficeService } from 'services/backoffice';
-import { feedService } from 'services/feed';
-import { portfolioService } from 'services/portfolio';
-import { solrService } from 'services/search';
-import { appSlice } from './app.slice';
-import { authSlice } from './auth.slice';
+} from "react-redux";
+import { backofficeService } from "services/backoffice";
+import { pAndLService } from "services/p&l";
+import { feedService } from "services/feed";
+import { portfolioService } from "services/portfolio";
+import { solrService } from "services/search";
+import { appSlice } from "./app.slice";
+import { authSlice } from "./auth.slice";
 
 const reducer = combineReducers({
   [portfolioService.reducerPath]: portfolioService.reducer,
   [backofficeService.reducerPath]: backofficeService.reducer,
+  [pAndLService.reducerPath]: pAndLService.reducer,
   [feedService.reducerPath]: feedService.reducer,
   [solrService.reducerPath]: solrService.reducer,
   [appSlice.name]: appSlice.reducer,
@@ -28,6 +30,7 @@ export const store = configureStore({
       backofficeService.middleware,
       feedService.middleware,
       solrService.middleware,
+      pAndLService.middleware,
     ]);
   },
 });

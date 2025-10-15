@@ -1,5 +1,5 @@
-import type { Response } from 'types';
-import { Combined, Exchange, Filter, Segment } from './common';
+import type { Response } from "types";
+import { Combined, Exchange, Filter, Segment } from "./common";
 
 export interface ClientLedgerRequest {
   combinedon: Combined;
@@ -75,7 +75,18 @@ export type OutstandingResponse = Response<OutstandingPosition[]>;
 
 export interface TradeConfirmationRequest {
   Party: string;
-  Segment: "ALL" | "NSECM" | "BSECM" | "NSEFO" | "NSXFO" | "BSXFO" | "BSEFO" | "BCX" | "BCXCO" | "MCXFO" | "MCX";
+  Segment:
+    | "ALL"
+    | "NSECM"
+    | "BSECM"
+    | "NSEFO"
+    | "NSXFO"
+    | "BSXFO"
+    | "BSEFO"
+    | "BCX"
+    | "BCXCO"
+    | "MCXFO"
+    | "MCX";
   FromDate: string;
   ToDate: string;
   seg?: string;
@@ -211,4 +222,15 @@ export type CommoditySettlementRequest = {
   seg: string;
   billNo: string;
   setCode: string;
+};
+
+export interface PAndLDate {
+  ltdcur: string;
+  sdtcur: string;
+}
+
+export type PAndLResponse = Response<PAndLDate[]>;
+
+export type PAndLRequest = {
+  party?: string;
 };

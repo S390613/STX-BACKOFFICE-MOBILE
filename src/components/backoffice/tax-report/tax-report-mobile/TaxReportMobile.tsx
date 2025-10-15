@@ -1,0 +1,324 @@
+import { useState } from "react";
+import {
+  Box,
+  Button,
+  Divider,
+  Drawer,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  MenuItem,
+  TextField,
+  Typography,
+  useTheme,
+} from "@mui/material";
+import Image from "next/image";
+import { useSelector } from "store";
+import toast from "react-hot-toast";
+import styles from "./tax-report-mobile.module.css";
+import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
+import DescriptionIcon from "@mui/icons-material/Description";
+import { pAndLService } from "services/p&l";
+import { generatePDF } from "./tax-download-method";
+import { Loading } from "components/states/Loading";
+import { Error as ErrorState } from "components/states/Error";
+
+const quarters = ["Q1", "Q2", "Q3", "Q4"];
+
+const textFieldStyles = {
+  "& .MuiOutlinedInput-root": {
+    height: 48,
+    "& fieldset": {
+      borderRadius: 1,
+    },
+  },
+  "& .MuiOutlinedInput-input": {
+    height: 48,
+    padding: "0 14px",
+    boxSizing: "border-box",
+  },
+};
+
+export const TaxReportMobile = () => {
+  const [financialYear, setFinancialYear] = useState("");
+  const [fromQuarter, setFromQuarter] = useState("");
+  const [toQuarter, setToQuarter] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [open, setOpen] = useState(false);
+  const theme = useTheme();
+
+  const toggleDrawer = (newOpen: boolean) => () => {
+    setOpen(newOpen);
+  };
+  const { party } = useSelector((state) => state.auth);
+
+  const authToken = useSelector((state) => state.auth.AuthToken);
+  const secureToken = useSelector((state) => state.auth.SecureToken);
+  const Platform = useSelector((state) => state.auth.Platform);
+
+  const { data, isLoading, isError } = pAndLService.usePAndLDateQuery();
+
+  function getFinancialYears(data: any) {
+    if (!data) return [];
+    return data?.map(({ sdtcur, ldtcur }: any) => {
+      const startYear = new Date(sdtcur).getFullYear();
+      const endYear = new Date(ldtcur).getFullYear();
+      return `${startYear}-${endYear}`;
+    });
+  }
+
+  const financialYears = getFinancialYears(data?.data);
+
+  const getQuarterStartDate = (finYear: string, quarter: string) => {
+    const [startYearStr, endYearStr] = finYear.split("-");
+    const startYear = parseInt(startYearStr);
+    const endYear = parseInt(endYearStr);
+
+    switch (quarter) {
+      case "Q1":
+        return `${startYear}-04-01`;
+      case "Q2":
+        return `${startYear}-07-01`;
+      case "Q3":
+        return `${startYear}-10-01`;
+      case "Q4":
+        return `${endYear}-01-01`; // Jan of next calendar year
+      default:
+        return "";
+    }
+  };
+
+  const downloadXlsReport = () => {
+    toast.error("XLS report download is not implemented yet.");
+  };
+
+  const downloadTaxReport = async () => {
+    if (!financialYear || !fromQuarter || !toQuarter) {
+      toast.error("Please select financial year and quarters.");
+      return;
+    }
+    const quarterOrder = ["Q1", "Q2", "Q3", "Q4"];
+    if (quarterOrder.indexOf(fromQuarter) > quarterOrder.indexOf(toQuarter)) {
+      toast.error("From Quarter must be before To Quarter.");
+      return;
+    }
+    setLoading(true);
+    const fromDate = getQuarterStartDate(financialYear, fromQuarter);
+    const toDate = getQuarterStartDate(financialYear, toQuarter);
+    const url = `${process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL}/api/portfolio/pnl-fo`;
+
+    const options = {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(authToken
+          ? { authtoken: authToken }
+          : { securetoken: secureToken }),
+        ...(Platform && { platform: Platform }),
+      },
+      body: JSON.stringify({
+        party_code: party,
+        from_date: fromDate,
+        to_date: toDate,
+      }),
+    };
+    fetch(url, options)
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to fetch report");
+        setLoading(false);
+        return res.json();
+      })
+      .then((data) => {
+        generatePDF(data, fromDate, toDate, party);
+        setLoading(false);
+      })
+      .catch((err) => {
+        toast.error("Something went wrong");
+        setLoading(false);
+      });
+  };
+
+  const DrawerList = (
+    <Box
+      sx={{ width: "100%" }}
+      role="presentation"
+      onClick={toggleDrawer(false)}
+    >
+      <List sx={{ listStyle: "none", padding: 0, margin: 0 }}>
+        <ListItem disablePadding sx={{ textDecoration: "none" }}>
+          <ListItemButton onClick={downloadTaxReport}>
+            <ListItemIcon>
+              <PictureAsPdfIcon />
+            </ListItemIcon>
+            <ListItemText primary="Download as PDF" />{" "}
+          </ListItemButton>
+        </ListItem>
+      </List>
+      <Divider />
+      <List sx={{ listStyle: "none", padding: 0, margin: 0 }}>
+        <ListItem disablePadding onClick={downloadXlsReport}>
+          <ListItemButton>
+            <ListItemIcon>
+              <DescriptionIcon />
+            </ListItemIcon>
+            <ListItemText>Download as XLS</ListItemText>
+          </ListItemButton>
+        </ListItem>
+      </List>
+    </Box>
+  );
+
+  return (
+    <Box sx={{ width: "100%", p: 0 }}>
+      <Box>
+        <Typography
+          variant="body1"
+          sx={{
+            fontSize: "18px",
+            fontWeight: 600,
+            color: theme.palette.mode === "dark" ? "#fff" : "#282A36",
+            mb: 1,
+          }}
+        >
+          Download Tax Report
+        </Typography>
+        <Typography
+          variant="body2"
+          sx={{
+            fontSize: "14px",
+            fontWeight: 400,
+            color: theme.palette.mode === "dark" ? "#fff" : "#707070",
+          }}
+        >
+          Select the financial year and quarter range to download your report.
+        </Typography>
+      </Box>
+
+      <Box sx={{ mt: 4 }}>
+        <TextField
+          id="outlined-select-year"
+          select
+          label="Financial Year"
+          value={financialYear}
+          onChange={(e) => setFinancialYear(e.target.value)}
+          fullWidth
+          size="medium"
+          sx={textFieldStyles}
+        >
+          {isError ? (
+            <ErrorState />
+          ) : isLoading ? (
+            <Loading />
+          ) : (
+            financialYears?.map((year: any) => (
+              <MenuItem key={year} value={year}>
+                {year}
+              </MenuItem>
+            ))
+          )}
+        </TextField>
+
+        <Box sx={{ display: "flex", gap: 2, mt: 2, mb: 2 }}>
+          <TextField
+            id="outlined-select-q1"
+            select
+            label="From Quarter"
+            value={fromQuarter}
+            onChange={(e) => setFromQuarter(e.target.value)}
+            fullWidth
+            size="medium"
+            sx={textFieldStyles}
+          >
+            {quarters.map((q) => (
+              <MenuItem key={q} value={q}>
+                {q}
+              </MenuItem>
+            ))}
+          </TextField>
+
+          <TextField
+            id="outlined-select-q2"
+            select
+            label="To Quarter"
+            value={toQuarter}
+            onChange={(e) => setToQuarter(e.target.value)}
+            fullWidth
+            size="medium"
+            sx={textFieldStyles}
+          >
+            {quarters.map((q) => (
+              <MenuItem key={q} value={q}>
+                {q}
+              </MenuItem>
+            ))}
+          </TextField>
+        </Box>
+      </Box>
+      <Box sx={{ display: "flex", justifyContent: "center", my: 10 }}>
+        <Image
+          src="/tax-report/download.svg"
+          alt="Tax Report"
+          width={500}
+          height={500}
+          style={{ width: "180px", height: "auto" }}
+        />
+      </Box>
+
+      <Button
+        variant="contained"
+        fullWidth
+        onClick={toggleDrawer(true)}
+        disabled={!financialYear || !fromQuarter || !toQuarter || loading}
+        sx={{
+          position: "fixed",
+          bottom: 16,
+          left: 16,
+          right: 16,
+          width: "-webkit-fill-available",
+          height: 44,
+          background: "#3AA29F",
+          color: "#fff",
+          borderRadius: "8px",
+          fontSize: "16px",
+          fontWeight: 500,
+          textTransform: "none",
+          "&.Mui-disabled": {
+            backgroundColor:
+              theme.palette.mode === "dark" ? "#3AA29F" : "#bcbdbeff",
+            color: theme.palette.mode === "dark" ? "#fff" : "#5a5a5aff",
+          },
+          "&:hover": {
+            backgroundColor: "#3AA29F",
+          },
+          "&:active": {
+            backgroundColor: "#3AA29F",
+          },
+          "&:focus": {
+            backgroundColor: "#3AA29F",
+          },
+        }}
+      >
+        {loading ? (
+          <span style={{ display: "inline-flex", alignItems: "center" }}>
+            Generating
+            <span className={styles.dots} />
+          </span>
+        ) : (
+          "Download Tax Report"
+        )}
+      </Button>
+      <Drawer
+        open={open}
+        onClose={toggleDrawer(false)}
+        anchor="bottom"
+        PaperProps={{
+          sx: { borderRadius: "8px 8px 0px 0px" },
+        }}
+      >
+        {DrawerList}
+      </Drawer>
+    </Box>
+  );
+};
