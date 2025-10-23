@@ -21,9 +21,11 @@ import styles from "./tax-report-mobile.module.css";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import DescriptionIcon from "@mui/icons-material/Description";
 import { pAndLService } from "services/p&l";
-import { generatePDF } from "./tax-download-method";
+import { generatePDF } from "./tax-download-pdf";
 import { Loading } from "components/states/Loading";
 import { Error as ErrorState } from "components/states/Error";
+import { generateExcelWithExcelJS } from "./tax-download-xls";
+import { PAndLApiResponse } from "types/backoffice";
 
 const quarters = ["Q1", "Q2", "Q3", "Q4"];
 
@@ -53,7 +55,6 @@ export const TaxReportMobile = () => {
     setOpen(newOpen);
   };
   const { party } = useSelector((state) => state.auth);
-
   const authToken = useSelector((state) => state.auth.AuthToken);
   const secureToken = useSelector((state) => state.auth.SecureToken);
   const Platform = useSelector((state) => state.auth.Platform);
@@ -90,54 +91,79 @@ export const TaxReportMobile = () => {
     }
   };
 
-  const downloadXlsReport = () => {
-    toast.error("XLS report download is not implemented yet.");
-  };
-
-  const downloadTaxReport = async () => {
-    if (!financialYear || !fromQuarter || !toQuarter) {
-      toast.error("Please select financial year and quarters.");
-      return;
-    }
-    const quarterOrder = ["Q1", "Q2", "Q3", "Q4"];
-    if (quarterOrder.indexOf(fromQuarter) > quarterOrder.indexOf(toQuarter)) {
-      toast.error("From Quarter must be before To Quarter.");
-      return;
-    }
-    setLoading(true);
-    const fromDate = getQuarterStartDate(financialYear, fromQuarter);
-    const toDate = getQuarterStartDate(financialYear, toQuarter);
+  async function fetchReportData(
+    party: string,
+    fromDate: string,
+    toDate: string
+  ): Promise<PAndLApiResponse> {
     const url = `${process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL}/api/portfolio/pnl-fo`;
+
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+    if (authToken) headers.authtoken = authToken;
+    else if (secureToken) headers.securetoken = secureToken;
+    if (Platform) headers.platform = Platform;
 
     const options = {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(authToken
-          ? { authtoken: authToken }
-          : { securetoken: secureToken }),
-        ...(Platform && { platform: Platform }),
-      },
+      headers,
       body: JSON.stringify({
         party_code: party,
         from_date: fromDate,
         to_date: toDate,
       }),
     };
-    fetch(url, options)
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch report");
-        setLoading(false);
-        return res.json();
-      })
-      .then((data) => {
-        generatePDF(data, fromDate, toDate, party);
-        setLoading(false);
-      })
-      .catch((err) => {
-        toast.error("Something went wrong");
-        setLoading(false);
-      });
+
+    const res = await fetch(url, options);
+    if (!res.ok) throw new Error("Failed to fetch report");
+    return res.json();
+  }
+
+  const isInputValid =
+    financialYear &&
+    fromQuarter &&
+    toQuarter &&
+    quarters.indexOf(fromQuarter) <= quarters.indexOf(toQuarter);
+
+  const downloadXlsReport = async () => {
+    if (!isInputValid) {
+      toast.error("Please select valid financial year and quarters.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const fromDate = getQuarterStartDate(financialYear, fromQuarter);
+      const toDate = getQuarterStartDate(financialYear, toQuarter);
+
+      const data = await fetchReportData(party, fromDate, toDate);
+      await generateExcelWithExcelJS(data, fromDate, toDate, party);
+    } catch (error) {
+      toast.error("Something went wrong while generating Excel.");
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const downloadTaxReport = async () => {
+    if (!isInputValid) {
+      toast.error("Please select valid financial year and quarters.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const fromDate = getQuarterStartDate(financialYear, fromQuarter);
+      const toDate = getQuarterStartDate(financialYear, toQuarter);
+
+      const data = await fetchReportData(party, fromDate, toDate);
+      generatePDF(data, fromDate, toDate, party);
+    } catch (error) {
+      toast.error("Something went wrong while generating PDF.");
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const DrawerList = (

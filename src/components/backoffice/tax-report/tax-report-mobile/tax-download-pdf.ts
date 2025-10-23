@@ -19,42 +19,42 @@ export const generatePDF = (
   doc.addImage("/stoxkart.png", "PNG", 5, 5, 40, 15);
 
   // 👇 Add company address info in center top
-  doc.setFontSize(15);
+  doc.setFontSize(11);
   doc.setFont("helvetica", "bold");
-  doc.text("Stoxkart", doc.internal.pageSize.getWidth() / 2, 15, {
+  doc.text("STOXKART", doc.internal.pageSize.getWidth() / 2, 12, {
     align: "center",
   });
-  doc.setFontSize(11);
+  doc.setFontSize(9);
   doc.setFont("helvetica", "normal");
   doc.text(
     "11/6B, Shanti Chamber, Pusa Road, New Delhi - 110005",
     doc.internal.pageSize.getWidth() / 2,
-    21,
+    16,
     { align: "center" }
   );
   doc.text(
     "Tel: 1800113331, 011-40820400",
     doc.internal.pageSize.getWidth() / 2,
-    27,
+    20,
     { align: "center" }
   );
   doc.text(
     "Email: contact@stoxkart.com  Website: www.stoxkart.com",
     doc.internal.pageSize.getWidth() / 2,
-    33,
+    24,
     { align: "center" }
   );
   doc.text(
     "SEBI Reg. No. INZ000196835, CIN: U67100DL2009FLC397463",
     doc.internal.pageSize.getWidth() / 2,
-    39,
+    28,
     { align: "center" }
   );
 
   // 👇 Add report title
-  doc.setFontSize(13);
+  doc.setFontSize(9);
   doc.setFont("helvetica", "bold");
-  doc.text("Tax Report", 4, 50);
+  doc.text("Tax Report", 4, 36);
 
   const realized = Number(
     data?.total_pnl?.total_realized_pnl || 0
@@ -70,20 +70,22 @@ export const generatePDF = (
   });
 
   // 👇 Client details
-  doc.setFontSize(11);
+  doc.setFontSize(9);
   doc.setFont("helvetica", "normal");
-  doc.text(`Client ID: ${party}`, 4, 60);
+  doc.text(`Client ID: ${party}`, 4, 40);
   // doc.text(`Client Name: ${clientName}`, 14, 66);
   // doc.text(`PAN: ${pan}`, 14, 72);
-  doc.text(`Period: ${fromDate} to ${toDate}`, 4, 66);
-  doc.text(`Realized P&L: ${realized}`, 4, 78);
-  doc.text(`Unrealized P&L: ${unrealized}`, 4, 84);
+  doc.text(`Period: ${fromDate} to ${toDate}`, 4, 44);
+  doc.text(`Realized P&L: ${realized}`, 4, 48);
+  doc.text(`Unrealized P&L: ${unrealized}`, 4, 52);
 
   const records = data?.data || [];
 
   if (!records.length) {
-    doc.setFontSize(12);
-    doc.text("No records available.", 14, 90);
+    alert("No records available to export.");
+    return;
+    // doc.setFontSize(12);
+    // doc.text("No records available.", 120, 120);
   } else {
     const columns = [
       { header: "S.No", dataKey: "sno" },
@@ -138,7 +140,7 @@ export const generatePDF = (
     }));
 
     autoTable(doc, {
-      startY: 90,
+      startY: 60,
       margin: { left: 4 },
       head: [columns.map((col) => col.header)],
       body: tableBody.map((row: any) => columns.map((col) => row[col.dataKey])),

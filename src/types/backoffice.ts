@@ -234,3 +234,32 @@ export type PAndLResponse = Response<PAndLDate[]>;
 export type PAndLRequest = {
   party?: string;
 };
+
+interface PAndLReportData {
+  symbol?: string;
+  expiry_date?: string;
+  inst_type?: string;
+  strike_price?: number | string;
+  option_type?: string;
+  net_qty?: number | string;
+  avg_rate?: number | string;
+  bf_qty?: number | string;
+  bf_rate?: number | string;
+  bf_amt?: number | string;
+  purchase_qty?: number | string;
+  purchase_rate?: number | string;
+  purchase_amt?: number | string;
+  sell_qty?: number | string;
+  sell_rate?: number | string;
+  sell_amt?: number | string;
+  exc_ass_qty?: number | string;
+  exc_ass_amt?: number | string;
+  stt?: number | string;
+  charges?: number | string;
+  realized_pnl?: number | string;
+  unrealized_pnl?: number | string;
+}
+
+export interface PAndLApiResponse {
+  data: PAndLReportData[];
+}
