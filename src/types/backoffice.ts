@@ -235,6 +235,19 @@ export type PAndLRequest = {
   party?: string;
 };
 
+export interface TotalPAndL {
+  total_bf_amt: number;
+  total_charges: number;
+  total_exc_ass_amt: number;
+  total_exc_ass_qty: number;
+  total_net_qty: number;
+  total_purchase_amt: number;
+  total_realized_pnl: number;
+  total_sell_amt: number;
+  total_stt: number;
+  total_unrealized_pnl: number;
+}
+
 interface PAndLReportData {
   symbol?: string;
   expiry_date?: string;
@@ -261,5 +274,6 @@ interface PAndLReportData {
 }
 
 export interface PAndLApiResponse {
-  data: PAndLReportData[];
+  data?: PAndLReportData[];
+  total_pnl?: TotalPAndL;
 }

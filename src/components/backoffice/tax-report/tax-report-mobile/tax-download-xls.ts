@@ -8,9 +8,9 @@ async function fetchImageBuffer(url: any) {
 
 export const generateExcelWithExcelJS = async (
   data: any,
-  fromDate: any,
-  toDate: any,
-  party: any
+  fromDate: string,
+  toDate: string,
+  party: string
 ) => {
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet("Tax Report");

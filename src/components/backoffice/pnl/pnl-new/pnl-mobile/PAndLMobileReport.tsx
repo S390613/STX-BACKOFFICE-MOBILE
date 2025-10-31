@@ -1,0 +1,331 @@
+import { useState } from "react";
+import {
+  Box,
+  Button,
+  Divider,
+  Drawer,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  MenuItem,
+  TextField,
+  Typography,
+  useTheme,
+} from "@mui/material";
+import Image from "next/image";
+import { useSelector } from "store";
+import toast from "react-hot-toast";
+import styles from "../../../tax-report/tax-report-mobile/tax-report-mobile.module.css";
+import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
+import DescriptionIcon from "@mui/icons-material/Description";
+// import { pAndLService } from "services/p&l";
+// import { Loading } from "components/states/Loading";
+// import { Error as ErrorState } from "components/states/Error";
+import { PAndLApiResponse } from "types/backoffice";
+import { generateExcelWithExcelJS } from "components/backoffice/tax-report/tax-report-mobile/tax-download-xls";
+import { generatePDF } from "components/backoffice/tax-report/tax-report-mobile/tax-download-pdf";
+import PnLDatePicker from "../PnLDatePicker";
+import { format, sub } from "date-fns";
+
+const textFieldStyles = {
+  "& .MuiOutlinedInput-root": {
+    height: 48,
+    "& fieldset": {
+      borderRadius: 1,
+    },
+  },
+  "& .MuiOutlinedInput-input": {
+    height: 48,
+    padding: "0 14px",
+    boxSizing: "border-box",
+  },
+};
+
+const segments = ["Equity", "F&O", "Currency", "MCX Commodity"];
+
+const segmentSymbols: Record<string, string> = {
+  Equity: "EQ",
+  "F&O": "FO",
+  Currency: "CUR",
+  "MCX Commodity": "MCX",
+};
+
+export const PAndLMobileReport = () => {
+  const [loading, setLoading] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [segment, setSegment] = useState("Equity");
+  const [symbol, setSymbol] = useState("EQ");
+  const [fromDate, setFromDate] = useState<Date>(
+    sub(new Date(), { months: 1 })
+  );
+  const [toDate, setToDate] = useState<Date>(new Date());
+
+  const toggleDrawer = (newOpen: boolean) => () => {
+    setOpen(newOpen);
+  };
+  const { party } = useSelector((state) => state.auth);
+  const authToken = useSelector((state) => state.auth.AuthToken);
+  const secureToken = useSelector((state) => state.auth.SecureToken);
+  const Platform = useSelector((state) => state.auth.Platform);
+  const theme = useTheme();
+
+  const formattedFromDate = format(new Date(fromDate), "yyyy-MM-dd");
+  const formattedToDate = format(new Date(toDate), "yyyy-MM-dd");
+
+  const handleSegmentChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = event.target.value;
+    setSegment(selected);
+    setSymbol(segmentSymbols[selected] || "");
+  };
+
+  async function fetchReportData(
+    party: string,
+    fromDate: string,
+    toDate: string
+  ): Promise<PAndLApiResponse> {
+    const url = `${process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL}/api/portfolio/pnl-fo`;
+
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+    };
+    if (authToken) headers.authtoken = authToken;
+    else if (secureToken) headers.securetoken = secureToken;
+    if (Platform) headers.platform = Platform;
+
+    const options = {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        party_code: party,
+        from_date: fromDate,
+        to_date: toDate,
+      }),
+    };
+
+    const res = await fetch(url, options);
+    if (!res.ok) throw new Error("Failed to fetch report");
+    return res.json();
+  }
+
+  const isInputValid = segment && fromDate && toDate;
+
+  const downloadXlsReport = async () => {
+    if (!isInputValid) {
+      toast.error("Please select valid Segment and Date range.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const data = await fetchReportData(
+        party,
+        formattedFromDate,
+        formattedToDate
+      );
+      if (data?.data?.length === 0) {
+        toast.error("No data available for the selected period.");
+        setLoading(false);
+        return;
+      } else {
+        await generateExcelWithExcelJS(
+          data,
+          formattedFromDate,
+          formattedToDate,
+          party
+        );
+      }
+    } catch (error) {
+      toast.error("Something went wrong while generating Excel.");
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const downloadTaxReport = async () => {
+    if (!isInputValid) {
+      toast.error("Please select valid Segment and Date range.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const data = await fetchReportData(
+        party,
+        formattedFromDate,
+        formattedToDate
+      );
+      if (data?.data?.length === 0) {
+        toast.error("No data available for the selected period.");
+        setLoading(false);
+        return;
+      } else {
+        await generatePDF(data, formattedFromDate, formattedToDate, party);
+      }
+    } catch (error) {
+      toast.error("Something went wrong while generating PDF.");
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const DrawerList = (
+    <Box
+      sx={{ width: "100%" }}
+      role="presentation"
+      onClick={toggleDrawer(false)}
+    >
+      <List sx={{ listStyle: "none", padding: 0, margin: 0 }}>
+        <ListItem disablePadding sx={{ textDecoration: "none" }}>
+          <ListItemButton onClick={downloadTaxReport}>
+            <ListItemIcon sx={{ color: "red" }}>
+              <PictureAsPdfIcon />
+            </ListItemIcon>
+            <ListItemText primary="Download as PDF" />{" "}
+          </ListItemButton>
+        </ListItem>
+      </List>
+      <Divider />
+      <List sx={{ listStyle: "none", padding: 0, margin: 0 }}>
+        <ListItem disablePadding onClick={downloadXlsReport}>
+          <ListItemButton>
+            <ListItemIcon sx={{ color: "green" }}>
+              <DescriptionIcon />
+            </ListItemIcon>
+            <ListItemText>Download as XLS</ListItemText>
+          </ListItemButton>
+        </ListItem>
+      </List>
+    </Box>
+  );
+
+  return (
+    <Box sx={{ width: "100%", p: 0 }}>
+      <Typography
+        variant="body1"
+        sx={{
+          fontSize: "18px",
+          fontWeight: 600,
+          color: theme.palette.mode === "dark" ? "#fff" : "#282A36",
+        }}
+      >
+        Download P&L Report
+      </Typography>
+      <Box sx={{ mt: 2, mb: 4, display: "grid", gap: 2 }}>
+        <TextField
+          variant="outlined"
+          id="outlined-select-segment"
+          select
+          label="Segment"
+          value={segment}
+          onChange={handleSegmentChange}
+          fullWidth
+          size="medium"
+          sx={{
+            ...textFieldStyles,
+            "& .MuiSelect-select": {
+              display: "flex",
+              alignItems: "center",
+            },
+          }}
+        >
+          {segments?.map((segment: any) => (
+            <MenuItem key={segment} value={segment}>
+              {segment}
+            </MenuItem>
+          ))}
+        </TextField>
+        <TextField
+          variant="outlined"
+          id="outlined-symbol"
+          label="Symbol"
+          value={symbol}
+          fullWidth
+          size="medium"
+          InputProps={{
+            readOnly: true,
+          }}
+          sx={{
+            ...textFieldStyles,
+            "& .MuiSelect-select": {
+              display: "flex",
+              alignItems: "center",
+            },
+          }}
+        />
+        <Box sx={{ width: "100%", mt: 1 }}>
+          <PnLDatePicker
+            fromDate={fromDate}
+            toDate={toDate}
+            setFromDate={setFromDate}
+            setToDate={setToDate}
+          />
+        </Box>
+      </Box>
+      <Box sx={{ display: "flex", justifyContent: "center", my: 10 }}>
+        <Image
+          src="/tax-report/tax-web-download.svg"
+          alt="Tax Report"
+          width={500}
+          height={500}
+          style={{ width: "200px", height: "auto" }}
+        />
+      </Box>
+
+      <Button
+        variant="contained"
+        fullWidth
+        onClick={toggleDrawer(true)}
+        disabled={!segment || !fromDate || !toDate || loading}
+        sx={{
+          position: "fixed",
+          bottom: 16,
+          left: 16,
+          right: 16,
+          width: "-webkit-fill-available",
+          height: 44,
+          background: "#3AA29F",
+          color: "#fff",
+          borderRadius: "8px",
+          fontSize: "16px",
+          fontWeight: 500,
+          textTransform: "none",
+          "&.Mui-disabled": {
+            backgroundColor:
+              theme.palette.mode === "dark" ? "#3AA29F" : "#bcbdbeff",
+            color: theme.palette.mode === "dark" ? "#fff" : "#5a5a5aff",
+          },
+          "&:hover": {
+            backgroundColor: "#3AA29F",
+          },
+          "&:active": {
+            backgroundColor: "#3AA29F",
+          },
+          "&:focus": {
+            backgroundColor: "#3AA29F",
+          },
+        }}
+      >
+        {loading ? (
+          <span style={{ display: "inline-flex", alignItems: "center" }}>
+            Generating
+            <span className={styles.dots} />
+          </span>
+        ) : (
+          "Download Report"
+        )}
+      </Button>
+      <Drawer
+        open={open}
+        onClose={toggleDrawer(false)}
+        anchor="bottom"
+        PaperProps={{
+          sx: { borderRadius: "8px 8px 0px 0px" },
+        }}
+      >
+        {DrawerList}
+      </Drawer>
+    </Box>
+  );
+};

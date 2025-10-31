@@ -7,8 +7,11 @@ import { MyHoldings } from "components/backoffice/holdings/MyHoldings";
 import { ClientLedger } from "components/backoffice/ledger/ClientLedger";
 import { Outstanding } from "components/backoffice/outstanding/Outstanding";
 import { PLReport } from "components/backoffice/pnl/PLReport";
+import { PAndLMobileReport } from "components/backoffice/pnl/pnl-new/pnl-mobile/PAndLMobileReport";
+import { PnLWebReport } from "components/backoffice/pnl/pnl-new/PnLWebReport";
 import { STCGLTCGReport } from "components/backoffice/stcgltcg/STCGLTCGReport";
 import { TaxReportMobile } from "components/backoffice/tax-report/tax-report-mobile/TaxReportMobile";
+import { TaxReportWeb } from "components/backoffice/tax-report/tax-report-web/TaxReportWeb";
 import { TradeConfirmation } from "components/backoffice/trade/TradeConfirmation";
 import { useRouter } from "next/router";
 
@@ -39,16 +42,15 @@ export default function BackOfficePage() {
             <STCGLTCGReport />
           </TabPanel>
           <TabPanel value="pnlReport">
-            <PLReport />
+            {/* <PLReport /> */}
+            {isMobile ? <PAndLMobileReport /> : <PnLWebReport />}
           </TabPanel>
           <TabPanel value="billHistory">
             <BillHistory />
           </TabPanel>
-          {isMobile && (
-            <TabPanel value="taxReport">
-              <TaxReportMobile />
-            </TabPanel>
-          )}
+          <TabPanel value="taxReport">
+            {isMobile ? <TaxReportMobile /> : <TaxReportWeb />}
+          </TabPanel>
         </Container>
       </TabContext>
     </AuthGuard>

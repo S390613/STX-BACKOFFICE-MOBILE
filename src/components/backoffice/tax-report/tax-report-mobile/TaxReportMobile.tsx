@@ -175,7 +175,7 @@ export const TaxReportMobile = () => {
       <List sx={{ listStyle: "none", padding: 0, margin: 0 }}>
         <ListItem disablePadding sx={{ textDecoration: "none" }}>
           <ListItemButton onClick={downloadTaxReport}>
-            <ListItemIcon>
+            <ListItemIcon sx={{ color: "red" }}>
               <PictureAsPdfIcon />
             </ListItemIcon>
             <ListItemText primary="Download as PDF" />{" "}
@@ -186,7 +186,7 @@ export const TaxReportMobile = () => {
       <List sx={{ listStyle: "none", padding: 0, margin: 0 }}>
         <ListItem disablePadding onClick={downloadXlsReport}>
           <ListItemButton>
-            <ListItemIcon>
+            <ListItemIcon sx={{ color: "green" }}>
               <DescriptionIcon />
             </ListItemIcon>
             <ListItemText>Download as XLS</ListItemText>
@@ -224,6 +224,7 @@ export const TaxReportMobile = () => {
 
       <Box sx={{ mt: 4 }}>
         <TextField
+          variant="outlined"
           id="outlined-select-year"
           select
           label="Financial Year"
@@ -231,7 +232,13 @@ export const TaxReportMobile = () => {
           onChange={(e) => setFinancialYear(e.target.value)}
           fullWidth
           size="medium"
-          sx={textFieldStyles}
+          sx={{
+            ...textFieldStyles,
+            "& .MuiSelect-select": {
+              display: "flex",
+              alignItems: "center",
+            },
+          }}
         >
           {isError ? (
             <ErrorState />
@@ -248,6 +255,7 @@ export const TaxReportMobile = () => {
 
         <Box sx={{ display: "flex", gap: 2, mt: 2, mb: 2 }}>
           <TextField
+            variant="outlined"
             id="outlined-select-q1"
             select
             label="From Quarter"
@@ -255,7 +263,13 @@ export const TaxReportMobile = () => {
             onChange={(e) => setFromQuarter(e.target.value)}
             fullWidth
             size="medium"
-            sx={textFieldStyles}
+            sx={{
+              ...textFieldStyles,
+              "& .MuiSelect-select": {
+                display: "flex",
+                alignItems: "center",
+              },
+            }}
           >
             {quarters.map((q) => (
               <MenuItem key={q} value={q}>
@@ -265,6 +279,7 @@ export const TaxReportMobile = () => {
           </TextField>
 
           <TextField
+            variant="outlined"
             id="outlined-select-q2"
             select
             label="To Quarter"
@@ -272,7 +287,13 @@ export const TaxReportMobile = () => {
             onChange={(e) => setToQuarter(e.target.value)}
             fullWidth
             size="medium"
-            sx={textFieldStyles}
+            sx={{
+              ...textFieldStyles,
+              "& .MuiSelect-select": {
+                display: "flex",
+                alignItems: "center",
+              },
+            }}
           >
             {quarters.map((q) => (
               <MenuItem key={q} value={q}>
