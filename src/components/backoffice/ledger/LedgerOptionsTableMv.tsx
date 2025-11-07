@@ -154,7 +154,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
   const handleDownloadReport = () => {
     downloadReport({
       // url: `${process.env.NEXT_PUBLIC_PORTFOLIO_SERVICE_URL}/LedgerReport`,
-      url: `${process.env.NEXT_PUBLIC_STX_SERVICE_URL}/StxKartBackOffice/BoApi/pdfgetfinledcls`,
+      url: `${process.env.NEXT_PUBLIC_STX_DOWNLOAD_SERVICE_URL}/StxKartBackOffice/BoApi/pdfgetfinledcls`,
       party,
       authToken,
       secureToken,
@@ -177,7 +177,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
     const AuthToken = store.getState().auth.AuthToken;
     const platform = store.getState().auth.Platform;
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_MOBILE_SERVICE_URL}/NotificationCenterFinled`,
+      `${process.env.NEXT_PUBLIC_STX_SENT_EMAIL_MOBILE_SERVICE_URL}/NotificationCenterFinled`,
       {
         method: "POST",
         headers: {

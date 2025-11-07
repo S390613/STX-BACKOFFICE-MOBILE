@@ -175,7 +175,7 @@ export const LedgerListWeb = () => {
 
   const downloadReport = () => {
     setLoading(true);
-    const url = `${process.env.NEXT_PUBLIC_STX_SERVICE_URL}/StxKartBackOffice/BoApi/pdfgetfinledcls`;
+    const url = `${process.env.NEXT_PUBLIC_STX_DOWNLOAD_SERVICE_URL}/StxKartBackOffice/BoApi/LedgerReport`;
     const platform = store.getState().auth.Platform;
     const options = {
       method: "POST",
