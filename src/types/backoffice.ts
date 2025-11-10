@@ -236,13 +236,22 @@ export type PAndLRequest = {
 };
 
 export interface TotalPAndL {
+  future_profit: number;
+  future_turnover: number;
+  option_profit: number;
+  option_turnover: number;
   total_bf_amt: number;
   total_charges: number;
   total_exc_ass_amt: number;
   total_exc_ass_qty: number;
+  total_gross_profit: number;
   total_net_qty: number;
+  total_net_realized_pnl: number;
+  total_net_unrealized_pnl: number;
+  total_purchase: number;
   total_purchase_amt: number;
   total_realized_pnl: number;
+  total_sell: number;
   total_sell_amt: number;
   total_stt: number;
   total_unrealized_pnl: number;

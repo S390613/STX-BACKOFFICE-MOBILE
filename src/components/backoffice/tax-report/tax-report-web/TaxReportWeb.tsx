@@ -331,7 +331,7 @@ export const TaxReportWeb = () => {
       </Box>
       {data && data?.data && data?.data?.length > 0 ? (
         <>
-          <TaxReportTabs />
+          <TaxReportTabs data={data?.total_pnl} />
           {/* Button */}
           <Box sx={{ mt: 3, display: "flex", justifyContent: "flex-end" }}>
             <Button

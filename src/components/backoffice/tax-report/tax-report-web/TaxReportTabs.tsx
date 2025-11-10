@@ -1,100 +1,83 @@
 import React, { useState } from "react";
 import { Tabs, Tab, Box, Grid, Typography, useTheme } from "@mui/material";
+import { TotalPAndL } from "types/backoffice";
 
-interface DataItem {
-  name: string;
-  price: number;
+const tabKeys = ["equity", "currency", "fo", "mcx_commodity"] as const;
+type TabKey = (typeof tabKeys)[number];
+
+interface TaxReportTabsProps {
+  data?: TotalPAndL;
 }
 
-interface DataType {
-  [key: string]: DataItem[];
-}
-
-// Example data for each tab
-const data: DataType = {
-  equity: [
-    { name: "Reliance", price: 2500 },
-    { name: "TCS", price: 3500 },
-  ],
-  currency: [
-    { name: "USD/INR", price: 83.12 },
-    { name: "EUR/INR", price: 89.45 },
-  ],
-  fo: [
-    { name: "NIFTY Future", price: 19800 },
-    { name: "BANKNIFTY Future", price: 45200 },
-  ],
-  mcx_commodity: [
-    { name: "Crude Oil", price: 6800 },
-    { name: "Natural Gas", price: 220 },
-  ],
-};
-
-const tabKeys: (keyof typeof data)[] = [
-  "equity",
-  "currency",
-  "fo",
-  "mcx_commodity",
-];
-
-const dataByTab: Record<string, { label: string; value: string | number }[]> = {
-  equity: [
-    { label: "Intraday profit", value: "0.00" },
-    { label: "Short term realized profit", value: "0.00" },
-    { label: "Long term realized profit", value: "0.00" },
-    { label: "Intraday turnover", value: "0.00" },
-    { label: "Total charges", value: "0.00" },
-    { label: "Other credits/debits", value: "0.00" },
-  ],
-  currency: [
-    { label: "Futures profit", value: "100.00" },
-    { label: "Options profit", value: "100.00" },
-    { label: "Total charges", value: "83.12" },
-    { label: "Futures turnover", value: "83.50" },
-    { label: "Options turnover", value: "5000" },
-    { label: "Other credits/debits", value: "10.00" },
-    { label: "Total gross profit", value: "0.00" },
-  ],
-  fo: [
-    { label: "Futures profit", value: "100.00" },
-    { label: "Options profit", value: "100.00" },
-    { label: "Total charges", value: "83.12" },
-    { label: "Futures turnover", value: "83.50" },
-    { label: "Options turnover", value: "5000" },
-    { label: "Other credits/debits", value: "10.00" },
-    { label: "Total gross profit", value: "0.00" },
-  ],
-  mcx_commodity: [
-    { label: "Futures profit", value: "100.00" },
-    { label: "Options profit", value: "100.00" },
-    { label: "Total charges", value: "83.12" },
-    { label: "Futures turnover", value: "83.50" },
-    { label: "Options turnover", value: "5000" },
-    { label: "Other credits/debits", value: "10.00" },
-    { label: "Total gross profit", value: "0.00" },
-  ],
-};
-
-export default function TaxReportTabs() {
-  const [value, setValue] = useState<number>(0);
+const TaxReportTabs: React.FC<TaxReportTabsProps> = ({ data }) => {
+  const [activeTab, setActiveTab] = useState<number>(0);
   const theme = useTheme();
+
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
-    setValue(newValue);
+    setActiveTab(newValue);
   };
 
-  const currentTabKey = tabKeys[value];
-  const currentData = dataByTab[currentTabKey];
+  const currentTabKey = tabKeys[activeTab] ?? "equity";
+
+  const getDataByTab = (tab: TabKey) => {
+    switch (tab) {
+      case "equity":
+        return [
+          { label: "Intraday profit", value: data?.total_realized_pnl },
+          {
+            label: "Short term realized profit",
+            value: data?.total_net_realized_pnl,
+          },
+          {
+            label: "Long term realized profit",
+            value: data?.total_unrealized_pnl,
+          },
+          { label: "Intraday turnover", value: data?.total_charges ?? 0 },
+          { label: "Total charges", value: data?.total_charges },
+          { label: "Other credits/debits", value: data?.total_bf_amt },
+        ];
+      case "currency":
+        return [
+          { label: "Futures profit", value: data?.future_profit },
+          { label: "Options profit", value: data?.option_profit },
+          { label: "Total charges", value: data?.total_charges },
+          { label: "Futures turnover", value: data?.future_turnover },
+          { label: "Options turnover", value: data?.option_turnover },
+          { label: "Other credits/debits", value: data?.total_bf_amt },
+          { label: "Total gross profit", value: data?.total_gross_profit },
+        ];
+      case "fo":
+        return [
+          { label: "Futures profit", value: data?.future_profit },
+          { label: "Options profit", value: data?.option_profit },
+          { label: "Total charges", value: data?.total_charges },
+          { label: "Futures turnover", value: data?.future_turnover },
+          { label: "Options turnover", value: data?.option_turnover },
+          { label: "Other credits/debits", value: 0 },
+          { label: "Total gross profit", value: data?.total_gross_profit },
+        ];
+      case "mcx_commodity":
+        return [
+          { label: "Futures profit", value: data?.future_profit },
+          { label: "Options profit", value: data?.option_profit },
+          { label: "Total charges", value: data?.total_charges },
+          { label: "Futures turnover", value: data?.future_turnover },
+          { label: "Options turnover", value: data?.option_turnover },
+          { label: "Other credits/debits", value: data?.total_bf_amt },
+          { label: "Total gross profit", value: data?.total_gross_profit },
+        ];
+      default:
+        return [];
+    }
+  };
+
+  const currentData = getDataByTab(currentTabKey);
 
   return (
-    <Box
-      sx={{
-        width: "100%",
-        mt: 5,
-      }}
-    >
+    <Box sx={{ width: "100%", mt: 5 }}>
       {/* Tabs Row */}
       <Tabs
-        value={value}
+        value={activeTab}
         onChange={handleChange}
         variant="fullWidth"
         TabIndicatorProps={{ style: { display: "none" } }}
@@ -156,11 +139,11 @@ export default function TaxReportTabs() {
       >
         <Tab disableRipple label="Equity" />
         <Tab disableRipple label="Currency" />
-        <Tab disableRipple label="F/O" />
+        <Tab disableRipple label="F&O" />
         <Tab disableRipple label="MCX Commodity" />
       </Tabs>
 
-      {/* Table Section */}
+      {/* Data Grid */}
       <Box
         sx={{
           backgroundColor:
@@ -197,7 +180,10 @@ export default function TaxReportTabs() {
                   fontSize: "14px",
                 }}
               >
-                {value}
+                {Number(value).toLocaleString(undefined, {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })}
               </Typography>
             </Grid>
           ))}
@@ -205,4 +191,6 @@ export default function TaxReportTabs() {
       </Box>
     </Box>
   );
-}
+};
+
+export default TaxReportTabs;
