@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 import { store } from "store";
 
 export const columnMap: any = {
@@ -695,8 +696,12 @@ export const downloadReport = async ({
   };
   try {
     const response = await fetch(url, options);
+    const result = await response.json();
     if (setLoading) setLoading(false);
-    if (!response.ok) throw new Error("Network response was not ok");
+    if (!response.ok) {
+      toast.error(result?.reqFlags?.flagMsg || "Network response was not ok");
+      return;
+    }
     const contentType = response.headers.get("content-type");
     if (
       contentType &&
