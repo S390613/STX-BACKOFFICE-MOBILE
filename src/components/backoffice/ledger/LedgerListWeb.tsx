@@ -485,6 +485,7 @@ export const LedgerListWeb = () => {
                     ReportTypes[selectedReport.type]?.category || {}
                   )?.map((cat: string) => (
                     <FormControlLabel
+                      key={cat}
                       value={cat}
                       control={<Radio />}
                       label={

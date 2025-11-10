@@ -153,8 +153,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
 
   const handleDownloadReport = () => {
     downloadReport({
-      // url: `${process.env.NEXT_PUBLIC_PORTFOLIO_SERVICE_URL}/LedgerReport`,
-      url: `${process.env.NEXT_PUBLIC_STX_DOWNLOAD_SERVICE_URL}/StxKartBackOffice/BoApi/pdfgetfinledcls`,
+      url: `${process.env.NEXT_PUBLIC_STX_DOWNLOAD_SERVICE_URL}/StxKartBackOffice/BoApi/LedgerReport`,
       party,
       authToken,
       secureToken,
@@ -162,7 +161,14 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
       selectedReport: {
         type: selectedLabel.replace(/\s+/g, "_").toLowerCase(),
       },
-      filters: { fromDate: dateRange.fromDate, toDate: dateRange.toDate },
+      filters: {
+        fromDate: dateRange.fromDate,
+        // toDate: dateRange.toDate ,
+        toDate: makeStringNew(
+          add(makeDateNew(dateRange.toDate, "yyyy-MM-dd"), { days: 5 }),
+          "yyyy-MM-dd"
+        ),
+      },
     });
   };
 
@@ -193,15 +199,18 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
         body: JSON.stringify({
           party,
           fromDate: dateRange.fromDate.replaceAll("-", ""),
-          toDate: dateRange.toDate.replaceAll("-", ""),
+          // toDate: dateRange.toDate.replaceAll("-", ""),
+          toDate: makeStringNew(
+            add(makeDateNew(dateRange.toDate, "yyyy-MM-dd"), { days: 5 }),
+            "yyyyMMdd"
+          ),
         }),
       }
     );
-
     if (response.ok) {
       const result = await response.json();
       setEmailResponse(result);
-      if (result?.Resp?.flagMsg?.toLowerCase() === "success") {
+      if (result?.reqFlags?.flagMsg?.toLowerCase() === "success") {
         setPopup({
           open: true,
           message: "Email sent successfully!",
@@ -210,7 +219,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
       } else {
         setPopup({
           open: true,
-          message: result?.Resp?.flagMsg || "Unknown response",
+          message: result?.reqFlags?.flagMsg || "Unknown response",
           color: "#ff9800",
         });
       }
@@ -405,7 +414,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
           />
-          {hideEmailPdf && (
+          {hideEmailPdf && displayData?.length > 0 && (
             <Box gap={1} display="flex">
               <IconButton
                 sx={{
@@ -466,7 +475,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
           ) : loading ? (
             <Loading />
           ) : displayData?.length === 0 ? (
-            <Typography sx={{ p: 1, textAlign: "center" }}>
+            <Typography sx={{ px: 1, py: 4, textAlign: "center" }}>
               No data found
             </Typography>
           ) : (

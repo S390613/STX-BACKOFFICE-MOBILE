@@ -292,27 +292,28 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                   gap: 1,
                 }}
               >
-                {Object.keys(dateFilterConfig).map((type) => {
+                {Object.keys(dateFilterConfig).map((type, index) => {
                   return (
-                    <>
-                      <Stack gap={1.5}>
-                        <Stack direction={"row"} gap={2} alignItems={"center"}>
-                          <img
-                            src={`/ledger/clock_${theme.palette.mode}.svg`}
-                            style={{
-                              width: "14px",
-                              height: "14px",
-                            }}
-                          />
-                          <StyledDateFilter>{type}</StyledDateFilter>
-                        </Stack>
-                        <Stack direction={"column"} gap={1}>
-                          {dateFilterConfig[type]?.map((filters: any) => {
+                    <Stack gap={1.5} key={index}>
+                      <Stack direction={"row"} gap={2} alignItems={"center"}>
+                        <img
+                          src={`/ledger/clock_${theme.palette.mode}.svg`}
+                          style={{
+                            width: "14px",
+                            height: "14px",
+                          }}
+                        />
+                        <StyledDateFilter>{type}</StyledDateFilter>
+                      </Stack>
+                      <Stack direction={"column"} gap={1}>
+                        {dateFilterConfig[type]?.map(
+                          (filters: any, index: number) => {
                             return (
-                              <Stack direction={"row"} gap={2}>
-                                {filters.map((filter: any) => {
+                              <Stack direction={"row"} gap={2} key={index}>
+                                {filters.map((filter: any, index: number) => {
                                   return (
                                     <StyledDateFilterOptions
+                                      key={index}
                                       sx={{
                                         border: `1px solid ${
                                           filter.label == dateFilter.filterType
@@ -346,10 +347,10 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                                 })}
                               </Stack>
                             );
-                          })}
-                        </Stack>
+                          }
+                        )}
                       </Stack>
-                    </>
+                    </Stack>
                   );
                 })}
                 <Stack gap={2}>
@@ -602,27 +603,29 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                   gap: 2,
                 }}
               >
-                {Object.keys(dateFilterConfig).map((type) => {
+                {Object.keys(dateFilterConfig).map((type, index) => {
                   return (
-                    <>
-                      <Stack gap={2}>
-                        <Stack direction={"row"} gap={2} alignItems={"center"}>
-                          <img
-                            src={`/ledger/clock_${theme.palette.mode}.svg`}
-                            style={{
-                              width: "14px",
-                              height: "14px",
-                            }}
-                          />
-                          <StyledDateFilter>{type}</StyledDateFilter>
-                        </Stack>
-                        <Stack direction={"column"} gap={1}>
-                          {dateFilterConfig[type]?.map((filters: any) => {
+                    // <>
+                    <Stack gap={2} key={index}>
+                      <Stack direction={"row"} gap={2} alignItems={"center"}>
+                        <img
+                          src={`/ledger/clock_${theme.palette.mode}.svg`}
+                          style={{
+                            width: "14px",
+                            height: "14px",
+                          }}
+                        />
+                        <StyledDateFilter>{type}</StyledDateFilter>
+                      </Stack>
+                      <Stack direction={"column"} gap={1}>
+                        {dateFilterConfig[type]?.map(
+                          (filters: any, index: number) => {
                             return (
-                              <Stack direction={"row"} gap={2}>
-                                {filters.map((filter: any) => {
+                              <Stack direction={"row"} gap={2} key={index}>
+                                {filters.map((filter: any, index: number) => {
                                   return (
                                     <StyledDateFilterOptions
+                                      key={index}
                                       sx={{
                                         border: `1px solid ${
                                           filter.label == dateFilter.filterType
@@ -656,10 +659,11 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                                 })}
                               </Stack>
                             );
-                          })}
-                        </Stack>
+                          }
+                        )}
                       </Stack>
-                    </>
+                    </Stack>
+                    // </>
                   );
                 })}
                 <Stack gap={2}>
