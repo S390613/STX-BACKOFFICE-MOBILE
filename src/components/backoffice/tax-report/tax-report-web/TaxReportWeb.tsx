@@ -24,6 +24,7 @@ import { PAndLApiResponse } from "types/backoffice";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import TaxReportTabs from "./TaxReportTabs";
 import Image from "next/image";
+import { useLongLoadingToast } from "../DynamicToast";
 
 const quarters = ["Q1", "Q2", "Q3", "Q4"];
 
@@ -57,6 +58,8 @@ export const TaxReportWeb = () => {
   const authToken = useSelector((state) => state.auth.AuthToken);
   const secureToken = useSelector((state) => state.auth.SecureToken);
   const Platform = useSelector((state) => state.auth.Platform);
+
+  useLongLoadingToast(loading);
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);

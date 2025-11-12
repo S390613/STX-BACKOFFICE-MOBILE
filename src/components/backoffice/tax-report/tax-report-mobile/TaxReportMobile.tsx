@@ -26,6 +26,7 @@ import { Loading } from "components/states/Loading";
 import { Error as ErrorState } from "components/states/Error";
 import { generateExcelWithExcelJS } from "./tax-download-xls";
 import { PAndLApiResponse } from "types/backoffice";
+import { useLongLoadingToast } from "../DynamicToast";
 
 const quarters = ["Q1", "Q2", "Q3", "Q4"];
 
@@ -60,6 +61,8 @@ export const TaxReportMobile = () => {
   const Platform = useSelector((state) => state.auth.Platform);
 
   const { data, isLoading, isError } = pAndLService.usePAndLDateQuery();
+
+  useLongLoadingToast(loading);
 
   function getFinancialYears(data: any) {
     if (!data) return [];
