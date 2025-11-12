@@ -10,11 +10,11 @@ interface TaxReportTabsProps {
 }
 
 const TaxReportTabs: React.FC<TaxReportTabsProps> = ({ data }) => {
-  const [activeTab, setActiveTab] = useState<number>(0);
+  const [activeTab, setActiveTab] = useState<number>(2);
   const theme = useTheme();
 
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
-    setActiveTab(newValue);
+    setActiveTab(2);
   };
 
   const currentTabKey = tabKeys[activeTab] ?? "equity";
@@ -180,7 +180,7 @@ const TaxReportTabs: React.FC<TaxReportTabsProps> = ({ data }) => {
                   fontSize: "14px",
                 }}
               >
-                {Number(value).toLocaleString(undefined, {
+                {Number(value).toLocaleString("en-IN", {
                   minimumFractionDigits: 2,
                   maximumFractionDigits: 2,
                 })}
