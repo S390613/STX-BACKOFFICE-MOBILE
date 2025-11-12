@@ -102,6 +102,111 @@ export const TaxReportWeb = () => {
     }
   };
 
+  const getQuarterEndDate = (finYear: string, quarter: string) => {
+    const [startYearStr, endYearStr] = finYear.split("-");
+    const startYear = parseInt(startYearStr);
+    const endYear = parseInt(endYearStr);
+
+    switch (quarter) {
+      case "Q1":
+        return `${startYear}-06-30`;
+      case "Q2":
+        return `${startYear}-09-30`;
+      case "Q3":
+        return `${startYear}-12-31`;
+      case "Q4":
+        return `${endYear}-03-31`; // Mar of next calendar year
+      default:
+        return "";
+    }
+  };
+
+  const getQuarterStartDateLabel = (quarter: string, finYear: string) => {
+    if (!finYear) return quarter;
+    const [startYearStr, endYearStr] = finYear.split("-");
+    const startYear = parseInt(startYearStr);
+    const endYear = parseInt(endYearStr);
+
+    let label = "";
+    let date = "";
+
+    switch (quarter) {
+      case "Q1":
+        label = "Q1";
+        date = `01/04/${startYear}`;
+        break;
+      case "Q2":
+        label = "Q2";
+        date = `01/07/${startYear}`;
+        break;
+      case "Q3":
+        label = "Q3";
+        date = `01/10/${startYear}`;
+        break;
+      case "Q4":
+        label = "Q4";
+        date = `01/01/${endYear}`;
+        break;
+      default:
+        return quarter;
+    }
+
+    return (
+      <Box
+        component="span"
+        sx={{ display: "flex", gap: 1, alignItems: "center" }}
+      >
+        <span>{label} —</span>
+        <span style={{ color: "gray", fontWeight: 500, fontSize: "12px" }}>
+          {date}
+        </span>
+      </Box>
+    );
+  };
+
+  const getQuarterEndDateLabel = (quarter: string, finYear: string) => {
+    if (!finYear) return quarter;
+    const [startYearStr, endYearStr] = finYear.split("-");
+    const startYear = parseInt(startYearStr);
+    const endYear = parseInt(endYearStr);
+
+    let label = "";
+    let date = "";
+
+    switch (quarter) {
+      case "Q1":
+        label = "Q1";
+        date = `30/06/${startYear}`;
+        break;
+      case "Q2":
+        label = "Q2";
+        date = `30/09/${startYear}`;
+        break;
+      case "Q3":
+        label = "Q3";
+        date = `31/12/${startYear}`;
+        break;
+      case "Q4":
+        label = "Q4";
+        date = `31/03/${endYear}`;
+        break;
+      default:
+        return quarter;
+    }
+
+    return (
+      <Box
+        component="span"
+        sx={{ display: "flex", gap: 1, alignItems: "center" }}
+      >
+        <span>{label} —</span>
+        <span style={{ color: "gray", fontWeight: 500, fontSize: "12px" }}>
+          {date}
+        </span>
+      </Box>
+    );
+  };
+
   async function fetchReportData(
     party: string,
     fromDate: string,
@@ -145,7 +250,7 @@ export const TaxReportWeb = () => {
     setLoadingDownloadFile(true);
     try {
       const fromDate = getQuarterStartDate(financialYear, fromQuarter);
-      const toDate = getQuarterStartDate(financialYear, toQuarter);
+      const toDate = getQuarterEndDate(financialYear, toQuarter);
 
       await generateExcelWithExcelJS(data, fromDate, toDate, party);
     } catch (error) {
@@ -164,7 +269,7 @@ export const TaxReportWeb = () => {
     setLoadingDownloadFile(true);
     try {
       const fromDate = getQuarterStartDate(financialYear, fromQuarter);
-      const toDate = getQuarterStartDate(financialYear, toQuarter);
+      const toDate = getQuarterEndDate(financialYear, toQuarter);
 
       await generatePDF(data, fromDate, toDate, party);
     } catch (error) {
@@ -183,7 +288,7 @@ export const TaxReportWeb = () => {
     setLoading(true);
     try {
       const fromDate = getQuarterStartDate(financialYear, fromQuarter);
-      const toDate = getQuarterStartDate(financialYear, toQuarter);
+      const toDate = getQuarterEndDate(financialYear, toQuarter);
 
       const data = await fetchReportData(party, fromDate, toDate);
       if (data?.data?.length === 0) {
@@ -272,7 +377,7 @@ export const TaxReportWeb = () => {
         >
           {quarters.map((q) => (
             <MenuItem key={q} value={q}>
-              {q}
+              {getQuarterStartDateLabel(q, financialYear)}
             </MenuItem>
           ))}
         </TextField>
@@ -296,7 +401,7 @@ export const TaxReportWeb = () => {
         >
           {quarters.map((q) => (
             <MenuItem key={q} value={q}>
-              {q}
+              {getQuarterEndDateLabel(q, financialYear)}
             </MenuItem>
           ))}
         </TextField>
