@@ -215,7 +215,7 @@ export const TaxReportWeb = () => {
     fromDate: string,
     toDate: string
   ): Promise<PAndLApiResponse> {
-    const url = "/api/proxy-pnl";
+    const url = `${process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL}/api/portfolio/pnl-fo`;
 
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
