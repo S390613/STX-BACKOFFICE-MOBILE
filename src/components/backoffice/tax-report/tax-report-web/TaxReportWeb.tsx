@@ -210,6 +210,12 @@ export const TaxReportWeb = () => {
     );
   };
 
+  const getToQuarterOptions = (fromQuarter: string) => {
+    if (!fromQuarter) return quarters;
+    const fromIndex = quarters.indexOf(fromQuarter);
+    return quarters.slice(fromIndex);
+  };
+
   async function fetchReportData(
     party: string,
     fromDate: string,
@@ -402,7 +408,7 @@ export const TaxReportWeb = () => {
             },
           }}
         >
-          {quarters.map((q) => (
+          {getToQuarterOptions(fromQuarter).map((q) => (
             <MenuItem key={q} value={q}>
               {getQuarterEndDateLabel(q, financialYear)}
             </MenuItem>
