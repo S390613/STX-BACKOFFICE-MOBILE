@@ -25,7 +25,7 @@ export default function BackOfficePage() {
     <AuthGuard>
       <BackofficeTabs />
       <TabContext value={tab}>
-        <Container sx={{ my: 2 }}>
+        <Container sx={{ my: 2, px: 2 }}>
           <TabPanel value="clientLedger">
             <ClientLedger />
           </TabPanel>
