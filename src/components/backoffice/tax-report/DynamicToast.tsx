@@ -21,7 +21,41 @@ export const useLongLoadingToast = (loading: boolean) => {
 
         let index = 0;
 
-        // Create the toast only once
+        const showToast = (message: string) => {
+          toast.custom(
+            (t) => (
+              <div
+                style={{
+                  background: "#3AA29F",
+                  color: "white",
+                  padding: "12px 24px",
+                  borderRadius: "8px",
+                  fontSize: "16px",
+                  fontWeight: 500,
+                  boxShadow: "0px 4px 12px rgba(0,0,0,0.2)",
+                  minWidth: "320px",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  opacity: t.visible ? 1 : 0,
+                  transform: t.visible
+                    ? "translateY(0) scale(1)"
+                    : "translateY(-10px) scale(0.95)",
+                  transition: "all 0.3s ease",
+                }}
+              >
+                {message}
+              </div>
+            ),
+            {
+              id: toastId.current || undefined,
+              duration: Infinity,
+              position: isMobile ? "top-center" : "bottom-left",
+            }
+          );
+        };
+
+        // Create the toast initially
         toastId.current = toast.custom(
           (t) => (
             <div
@@ -53,37 +87,14 @@ export const useLongLoadingToast = (loading: boolean) => {
           }
         );
 
-        // Update the toast message every 10 seconds without dismissing
+        // Update toast message every 10 seconds — stop after last message
         messageTimer = setInterval(() => {
-          index = (index + 1) % messages.length;
-          if (toastId.current) {
-            toast.custom(
-              (t) => (
-                <div
-                  style={{
-                    background: "#3AA29F",
-                    color: "white",
-                    padding: "12px 24px",
-                    borderRadius: "8px",
-                    fontSize: "16px",
-                    fontWeight: 500,
-                    boxShadow: "0px 4px 12px rgba(0,0,0,0.2)",
-                    minWidth: "320px",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    opacity: t.visible ? 1 : 0,
-                    transform: t.visible
-                      ? "translateY(0) scale(1)"
-                      : "translateY(-10px) scale(0.95)",
-                    transition: "all 0.3s ease",
-                  }}
-                >
-                  {messages[index]}
-                </div>
-              ),
-              { id: toastId.current } // ✅ update the same toast
-            );
+          if (index < messages.length - 1) {
+            index++;
+            showToast(messages[index]);
+          } else {
+            // Stop updating once the last message is shown
+            if (messageTimer) clearInterval(messageTimer);
           }
         }, 10000);
       }, 5000);

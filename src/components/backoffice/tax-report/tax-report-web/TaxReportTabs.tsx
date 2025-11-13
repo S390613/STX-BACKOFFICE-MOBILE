@@ -91,7 +91,7 @@ const TaxReportTabs: React.FC<TaxReportTabsProps> = ({ data }) => {
             position: "relative",
             textTransform: "none",
             fontWeight: 400,
-            color: "#707070",
+            color: theme.palette.mode === "dark" ? "#fff" : "#707070",
             minHeight: "39px",
             fontSize: "14px",
             paddingY: 1,
@@ -131,7 +131,8 @@ const TaxReportTabs: React.FC<TaxReportTabsProps> = ({ data }) => {
             top: 0,
             width: "90%",
             height: "100%",
-            backgroundColor: "#3AA29F1A",
+            backgroundColor:
+              theme.palette.mode === "dark" ? "#3AA29F" : "#3AA29F1A",
             borderRadius: "4px",
             zIndex: -1, // behind text
           },
@@ -168,7 +169,11 @@ const TaxReportTabs: React.FC<TaxReportTabsProps> = ({ data }) => {
               <Typography
                 variant="caption"
                 color="text.secondary"
-                sx={{ fontWeight: 500, mb: 0.5, color: "#6B6F8C" }}
+                sx={{
+                  fontWeight: 500,
+                  mb: 0.5,
+                  color: theme.palette.mode === "dark" ? "#fff" : "#6B6F8C",
+                }}
               >
                 {label}
               </Typography>
