@@ -256,7 +256,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
         }}
       >
         {/* Dropdown */}
-        <Box sx={{ mb: 1.5, px: 1 }}>
+        <Box sx={{ mb: 1.5, px: 0 }}>
           <DropdownWithRadioOptionsMv
             selected={selected}
             setSelected={setSelected}
@@ -269,7 +269,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
         <Card
           sx={{
             mb: 1.5,
-            mx: 1,
+            mx: 0,
             border:
               theme.palette.mode == "dark"
                 ? "1px solid #494958"
