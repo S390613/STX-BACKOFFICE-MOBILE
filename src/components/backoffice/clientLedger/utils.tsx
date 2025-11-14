@@ -696,11 +696,9 @@ export const downloadReport = async ({
   };
   try {
     const response = await fetch(url, options);
-    const result = await response.json();
     if (setLoading) setLoading(false);
     if (!response.ok) {
-      toast.error(result?.reqFlags?.flagMsg || "Network response was not ok");
-      return;
+      throw new (Error as any)("Network response was not ok");
     }
     const contentType = response.headers.get("content-type");
     if (
@@ -721,6 +719,7 @@ export const downloadReport = async ({
     }
   } catch (e) {
     if (setLoading) setLoading(false);
+    toast.error("Internal Server Error");
     console.error("An error occurred while downloading the pdf file");
   }
 };
