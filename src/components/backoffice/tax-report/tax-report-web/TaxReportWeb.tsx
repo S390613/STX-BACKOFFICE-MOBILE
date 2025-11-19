@@ -7,6 +7,7 @@ import {
   ListItemText,
   Menu,
   MenuItem,
+  Skeleton,
   TextField,
   useTheme,
 } from "@mui/material";
@@ -87,10 +88,47 @@ export const TaxReportWeb = () => {
     [yearListData]
   );
 
+  const getCurrentFYQuarterIndex = () => {
+    const today = new Date();
+    const month = today.getMonth() + 1; // 1-12
+    // FY Q1: Apr-Jun
+    if (month >= 4 && month <= 6) return 0; // Q1
+
+    // FY Q2: Jul-Sep
+    if (month >= 7 && month <= 9) return 1; // Q2
+
+    // FY Q3: Oct-Dec
+    if (month >= 10 && month <= 12) return 2; // Q3
+
+    // FY Q4: Jan-Mar
+    return 3; // Q4
+  };
+
+  const getFromQuarterOptionsByCurrentDate = () => {
+    const currentYear = new Date().getFullYear();
+    const [startYear, endYear] = financialYear?.split("-").map(Number);
+
+    if (startYear < currentYear) {
+      return quarters;
+    }
+    const currentQuarterIndex = getCurrentFYQuarterIndex();
+    return quarters.slice(0, currentQuarterIndex + 1);
+  };
+
   const getToQuarterOptions = (fromQuarter: string) => {
-    if (!fromQuarter) return quarters;
-    const fromIndex = quarters.indexOf(fromQuarter);
-    return quarters.slice(fromIndex);
+    const currentYear = new Date().getFullYear();
+    const [startYear, endYear] = financialYear?.split("-").map(Number);
+    const currentQuarterIndex = getCurrentFYQuarterIndex();
+
+    let startIndex = 0;
+    if (fromQuarter) {
+      startIndex = quarters.indexOf(fromQuarter);
+    }
+
+    if (startYear < currentYear) {
+      return quarters.slice(startIndex, 4);
+    }
+    return quarters.slice(startIndex, currentQuarterIndex + 1);
   };
 
   async function fetchReportData(
@@ -220,7 +258,28 @@ export const TaxReportWeb = () => {
           select
           label="Financial Year"
           value={financialYear}
-          onChange={(e) => setFinancialYear(e.target.value)}
+          onChange={(e) => {
+            const value = e.target.value;
+            setFinancialYear(value);
+            setFromQuarter("Q1");
+            if (!value) return;
+            const currentDate = new Date();
+            const currentYear = currentDate.getFullYear();
+            const currentMonth = currentDate.getMonth() + 1;
+            const [startYear, endYear] = value.split("-").map(Number);
+            let currentQuarter = "Q1";
+            if (currentMonth <= 3) currentQuarter = "Q4";
+            else if (currentMonth <= 6) currentQuarter = "Q1";
+            else if (currentMonth <= 9) currentQuarter = "Q2";
+            else currentQuarter = "Q3";
+            if (startYear < currentYear) {
+              return setToQuarter("Q4");
+            }
+            if (startYear === currentYear) {
+              return setToQuarter(currentQuarter);
+            }
+            setToQuarter(currentQuarter);
+          }}
           fullWidth
           size="medium"
           sx={{
@@ -261,9 +320,9 @@ export const TaxReportWeb = () => {
             },
           }}
         >
-          {quarters.map((q) => (
+          {getFromQuarterOptionsByCurrentDate()?.map((q) => (
             <MenuItem key={q} value={q}>
-              {getQuarterStartDateLabel(q, financialYear)}
+              {getQuarterStartDateLabel(q, financialYear, theme)}
             </MenuItem>
           ))}
         </TextField>
@@ -287,7 +346,7 @@ export const TaxReportWeb = () => {
         >
           {getToQuarterOptions(fromQuarter).map((q) => (
             <MenuItem key={q} value={q}>
-              {getQuarterEndDateLabel(q, financialYear)}
+              {getQuarterEndDateLabel(q, financialYear, theme)}
             </MenuItem>
           ))}
         </TextField>
@@ -320,7 +379,12 @@ export const TaxReportWeb = () => {
           )}
         </Button>
       </Box>
-      {data && data?.data && data?.data?.length > 0 ? (
+      {loading ? (
+        <>
+          <Skeleton sx={{ height: 70, my: 3 }} />
+          <Skeleton sx={{ height: 300, my: 3 }} />
+        </>
+      ) : data && data?.data && data?.data?.length > 0 ? (
         <>
           <TaxReportTabs data={data?.total_pnl} />
           {/* Button */}

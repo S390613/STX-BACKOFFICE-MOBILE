@@ -47,12 +47,16 @@ export const getQuarterEndDate = (finYear: string, quarter: string) => {
   }
 };
 
-export const getQuarterStartDateLabel = (quarter: string, finYear: string) => {
+export const getQuarterStartDateLabel = (
+  quarter: string,
+  finYear: string,
+  theme: any
+) => {
   if (!finYear) return quarter;
   const [startYearStr, endYearStr] = finYear.split("-");
   const startYear = parseInt(startYearStr);
   const endYear = parseInt(endYearStr);
-  const theme = useTheme();
+  //   const theme = useTheme();
 
   let label = "";
   let date = "";
@@ -86,7 +90,7 @@ export const getQuarterStartDateLabel = (quarter: string, finYear: string) => {
       <span>{label} —</span>
       <span
         style={{
-          color: theme.palette.mode === "dark" ? "#fff" : "gray",
+          color: theme?.palette?.mode === "dark" ? "#fff" : "gray",
           fontWeight: 500,
           fontSize: "12px",
         }}
@@ -97,12 +101,16 @@ export const getQuarterStartDateLabel = (quarter: string, finYear: string) => {
   );
 };
 
-export const getQuarterEndDateLabel = (quarter: string, finYear: string) => {
+export const getQuarterEndDateLabel = (
+  quarter: string,
+  finYear: string,
+  theme: any
+) => {
   if (!finYear) return quarter;
   const [startYearStr, endYearStr] = finYear.split("-");
   const startYear = parseInt(startYearStr);
   const endYear = parseInt(endYearStr);
-  const theme = useTheme();
+  //   const theme = useTheme();
 
   let label = "";
   let date = "";
@@ -136,7 +144,7 @@ export const getQuarterEndDateLabel = (quarter: string, finYear: string) => {
       <span>{label} —</span>
       <span
         style={{
-          color: theme.palette.mode === "dark" ? "#fff" : "gray",
+          color: theme?.palette?.mode === "dark" ? "#fff" : "gray",
           fontWeight: 500,
           fontSize: "12px",
         }}
