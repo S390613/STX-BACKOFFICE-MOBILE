@@ -233,6 +233,9 @@ export type PAndLResponse = Response<PAndLDate[]>;
 
 export type PAndLRequest = {
   party?: string;
+  party_code?: string;
+  from_date?: string;
+  to_date?: string;
 };
 
 export interface TotalPAndL {
@@ -285,4 +288,5 @@ interface PAndLReportData {
 export interface PAndLApiResponse {
   data?: PAndLReportData[];
   total_pnl?: TotalPAndL;
+  error?: any;
 }

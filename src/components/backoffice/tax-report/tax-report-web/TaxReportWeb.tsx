@@ -156,8 +156,10 @@ export const TaxReportWeb = () => {
     };
 
     const res = await fetch(url, options);
-    if (!res.ok) throw new Error("Failed to fetch report");
-    return res.json();
+    const data = await res.json();
+    if (!res.ok)
+      throw new Error(data?.error?.message || "Failed to fetch report");
+    return data;
   }
 
   const isInputValid =
