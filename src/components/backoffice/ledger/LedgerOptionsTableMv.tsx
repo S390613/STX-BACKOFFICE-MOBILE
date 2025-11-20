@@ -42,7 +42,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
     segment?: string;
   }>({
     fromDate: makeStringNew(sub(new Date(), { months: 1 }), "yyyy-MM-dd"),
-    toDate: makeStringNew(new Date(), "yyyy-MM-dd"),
+    toDate: makeStringNew(add(new Date(), { days: 5 }), "yyyy-MM-dd"),
     filterType: "1 Month",
   });
 
@@ -55,7 +55,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
     clientCode: party,
     fromDate: dateRange.fromDate,
     toDate: makeStringNew(
-      add(makeDateNew(dateRange.toDate, "yyyy-MM-dd"), { days: 5 }),
+      add(makeDateNew(dateRange.toDate, "yyyy-MM-dd"), { days: 0 }),
       "yyyy-MM-dd"
     ),
     shortDescription: dateRange.shortDescription,
@@ -165,7 +165,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
         fromDate: dateRange.fromDate,
         // toDate: dateRange.toDate ,
         toDate: makeStringNew(
-          add(makeDateNew(dateRange.toDate, "yyyy-MM-dd"), { days: 5 }),
+          add(makeDateNew(dateRange.toDate, "yyyy-MM-dd"), { days: 0 }),
           "yyyy-MM-dd"
         ),
       },
@@ -201,7 +201,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
           fromDate: dateRange.fromDate.replaceAll("-", ""),
           // toDate: dateRange.toDate.replaceAll("-", ""),
           toDate: makeStringNew(
-            add(makeDateNew(dateRange.toDate, "yyyy-MM-dd"), { days: 5 }),
+            add(makeDateNew(dateRange.toDate, "yyyy-MM-dd"), { days: 0 }),
             "yyyyMMdd"
           ),
         }),

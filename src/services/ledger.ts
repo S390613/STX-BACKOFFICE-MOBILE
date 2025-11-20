@@ -53,7 +53,7 @@ export const ledgerService = createApi({
       headers.set("x-api-key", "Fuhsd2aDllb2vkjD");
       headers.set("device-id", "gyuguyg7uihiuh");
       headers.set("platform", platform);
-      // headers.set("session", AuthToken);
+      // headers.set("session", AuthToken); chanage this
       headers.set("session", "64e5e848-41cb-424d-bb81-1db52bbb9e96");
       headers.set("x-source", source);
 
