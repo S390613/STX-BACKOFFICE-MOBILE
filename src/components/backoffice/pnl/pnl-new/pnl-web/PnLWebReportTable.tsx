@@ -31,7 +31,7 @@ export default function PnLWebReportTable({ data }: PAndLApiResponse) {
         overflowX: "auto",
         mt: 3,
         borderRadius: "8px",
-        maxHeight: "300px",
+        maxHeight: "400px",
       }}
     >
       <Table stickyHeader>

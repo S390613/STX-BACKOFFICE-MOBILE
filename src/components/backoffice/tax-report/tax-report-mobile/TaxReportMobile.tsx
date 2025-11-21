@@ -21,10 +21,8 @@ import styles from "./tax-report-mobile.module.css";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import DescriptionIcon from "@mui/icons-material/Description";
 import { pAndLService } from "services/p&l";
-import { generatePDF } from "./tax-download-pdf";
 import { Loading } from "components/states/Loading";
 import { Error as ErrorState } from "components/states/Error";
-import { generateExcelWithExcelJS } from "./tax-download-xls";
 import { PAndLApiResponse } from "types/backoffice";
 import { useLongLoadingToast } from "../DynamicToast";
 import {
@@ -34,6 +32,8 @@ import {
   getQuarterStartDate,
   getQuarterStartDateLabel,
 } from "utils/helperFunctions";
+import { generateTaxExcelWithExcelJS } from "utils/generate-pnl-xls";
+import { generateTaxPDF } from "utils/generate-pnl-pdf";
 
 const quarters = ["Q1", "Q2", "Q3", "Q4"];
 
@@ -51,10 +51,13 @@ const textFieldStyles = {
   },
 };
 
+const segments = ["Equity", "Currency", "F&O", "MCX Commodity"];
+
 export const TaxReportMobile = () => {
   const [financialYear, setFinancialYear] = useState("");
   const [fromQuarter, setFromQuarter] = useState("");
   const [toQuarter, setToQuarter] = useState("");
+  const [segment, setSegment] = useState("Equity");
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const theme = useTheme();
@@ -123,13 +126,28 @@ export const TaxReportMobile = () => {
     return quarters.slice(startIndex, currentQuarterIndex + 1);
   };
 
+  const SEGMENT_ENDPOINTS: Record<string, string> = {
+    Equity: "/api/portfolio/mcx/pnl-fo",
+    "F&O": "/api/portfolio/pnl-fo",
+    Currency: "/api/portfolio/nsecurfo/pnl-fo",
+    "MCX Commodity": "/api/portfolio/mcx/pnl-fo",
+  };
+
   async function fetchReportData(
+    segment: string,
     party: string,
     fromDate: string,
     toDate: string
   ): Promise<PAndLApiResponse> {
-    const url = `${process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL}/api/portfolio/pnl-fo`;
+    // const url = `${process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL}/api/portfolio/pnl-fo`;
+    const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL;
 
+    const endpoint = SEGMENT_ENDPOINTS[segment];
+    if (!endpoint) {
+      throw new Error(`Invalid segment: ${segment}`);
+    }
+
+    const url = `${baseUrl}${endpoint}`;
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
@@ -148,9 +166,15 @@ export const TaxReportMobile = () => {
     };
 
     const res = await fetch(url, options);
-    const data = await res.json();
-    if (!res.ok)
+    let data;
+    try {
+      data = await res.json();
+    } catch {
+      data = null;
+    }
+    if (!res.ok) {
       throw new Error(data?.error?.message || "Failed to fetch report");
+    }
     return data;
   }
 
@@ -160,7 +184,27 @@ export const TaxReportMobile = () => {
     toQuarter &&
     quarters.indexOf(fromQuarter) <= quarters.indexOf(toQuarter);
 
-  const downloadXlsReport = async () => {
+  // const downloadXlsReport = async () => {
+  //   if (!isInputValid) {
+  //     toast.error("Please select valid financial year and quarters.");
+  //     return;
+  //   }
+  //   setLoading(true);
+  //   try {
+  //     const fromDate = getQuarterStartDate(financialYear, fromQuarter);
+  //     const toDate = getQuarterEndDate(financialYear, toQuarter);
+
+  //     const data = await fetchReportData(party, fromDate, toDate);
+  //     await generateExcelWithExcelJS(data, fromDate, toDate, party);
+  //   } catch (error) {
+  //     toast.error("Something went wrong while generating Excel.");
+  //     console.error(error);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
+
+  const downloadReport = async (type: "pdf" | "xls") => {
     if (!isInputValid) {
       toast.error("Please select valid financial year and quarters.");
       return;
@@ -169,31 +213,14 @@ export const TaxReportMobile = () => {
     try {
       const fromDate = getQuarterStartDate(financialYear, fromQuarter);
       const toDate = getQuarterEndDate(financialYear, toQuarter);
-
-      const data = await fetchReportData(party, fromDate, toDate);
-      await generateExcelWithExcelJS(data, fromDate, toDate, party);
+      const data = await fetchReportData(segment, party, fromDate, toDate);
+      if (type === "xls") {
+        await generateTaxExcelWithExcelJS(data, fromDate, toDate, party);
+      } else {
+        await generateTaxPDF(data, fromDate, toDate, party);
+      }
     } catch (error) {
-      toast.error("Something went wrong while generating Excel.");
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const downloadTaxReport = async () => {
-    if (!isInputValid) {
-      toast.error("Please select valid financial year and quarters.");
-      return;
-    }
-    setLoading(true);
-    try {
-      const fromDate = getQuarterStartDate(financialYear, fromQuarter);
-      const toDate = getQuarterEndDate(financialYear, toQuarter);
-
-      const data = await fetchReportData(party, fromDate, toDate);
-      generatePDF(data, fromDate, toDate, party);
-    } catch (error) {
-      toast.error("Something went wrong while generating PDF.");
+      toast.error("Something went wrong while generating PDF or Excel.");
       console.error(error);
     } finally {
       setLoading(false);
@@ -208,7 +235,7 @@ export const TaxReportMobile = () => {
     >
       <List sx={{ listStyle: "none", padding: 0, margin: 0 }}>
         <ListItem disablePadding sx={{ textDecoration: "none" }}>
-          <ListItemButton onClick={downloadTaxReport}>
+          <ListItemButton onClick={() => downloadReport("pdf")}>
             <ListItemIcon sx={{ color: "red" }}>
               <PictureAsPdfIcon />
             </ListItemIcon>
@@ -218,12 +245,13 @@ export const TaxReportMobile = () => {
       </List>
       <Divider />
       <List sx={{ listStyle: "none", padding: 0, margin: 0 }}>
-        <ListItem disablePadding onClick={downloadXlsReport}>
+        <ListItem disablePadding onClick={() => downloadReport("xls")}>
           <ListItemButton>
             <ListItemIcon sx={{ color: "green" }}>
               <DescriptionIcon />
             </ListItemIcon>
-            <ListItemText>Download as XLS</ListItemText>
+            <ListItemText primary="Download as XLS" />
+            {""}
           </ListItemButton>
         </ListItem>
       </List>
@@ -256,7 +284,32 @@ export const TaxReportMobile = () => {
         </Typography>
       </Box>
 
-      <Box sx={{ mt: 4 }}>
+      <Box sx={{ mt: 2 }}>
+        <TextField
+          variant="outlined"
+          id="outlined-select-segment"
+          select
+          label="Segment"
+          value={segment}
+          onChange={(e) => {
+            setSegment(e.target.value);
+          }}
+          fullWidth
+          size="medium"
+          sx={{
+            ...textFieldStyles,
+            "& .MuiSelect-select": {
+              display: "flex",
+              alignItems: "center",
+            },
+          }}
+        >
+          {segments?.map((segmentOption: any, index: number) => (
+            <MenuItem key={index} value={segmentOption}>
+              {segmentOption}
+            </MenuItem>
+          ))}
+        </TextField>
         <TextField
           variant="outlined"
           id="outlined-select-year"
@@ -293,6 +346,7 @@ export const TaxReportMobile = () => {
               display: "flex",
               alignItems: "center",
             },
+            mt: 2,
           }}
         >
           {isError ? (

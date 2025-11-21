@@ -24,10 +24,10 @@ import DescriptionIcon from "@mui/icons-material/Description";
 // import { Loading } from "components/states/Loading";
 // import { Error as ErrorState } from "components/states/Error";
 import { PAndLApiResponse } from "types/backoffice";
-import { generateExcelWithExcelJS } from "components/backoffice/tax-report/tax-report-mobile/tax-download-xls";
-import { generatePDF } from "components/backoffice/tax-report/tax-report-mobile/tax-download-pdf";
-import PnLDatePicker from "../PnLDatePicker";
 import { format, sub } from "date-fns";
+import { generatePnLExcelWithExcelJS } from "utils/generate-pnl-xls";
+import { generatePnLPDF } from "utils/generate-pnl-pdf";
+import PnLDatePicker from "../pnl-web/PnLDatePicker";
 
 const textFieldStyles = {
   "& .MuiOutlinedInput-root": {
@@ -52,7 +52,7 @@ const segmentSymbols: Record<string, string> = {
   "MCX Commodity": "MCX",
 };
 
-export const PAndLMobileReport = () => {
+export const PAndLMobile = () => {
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const [segment, setSegment] = useState("Equity");
@@ -80,13 +80,28 @@ export const PAndLMobileReport = () => {
     setSymbol(segmentSymbols[selected] || "");
   };
 
+  const SEGMENT_ENDPOINTS: Record<string, string> = {
+    Equity: "/api/portfolio/fifo-equity-pnl",
+    "F&O": "/api/portfolio/pnl-fo",
+    Currency: "/api/portfolio/nsecurfo/pnl-fo",
+    "MCX Commodity": "/api/portfolio/mcx/pnl-fo",
+  };
+
   async function fetchReportData(
+    segment: string,
     party: string,
     fromDate: string,
     toDate: string
   ): Promise<PAndLApiResponse> {
-    const url = `${process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL}/api/portfolio/pnl-fo`;
+    // const url = `${process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL}/api/portfolio/pnl-fo`;
+    const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL;
 
+    const endpoint = SEGMENT_ENDPOINTS[segment];
+    if (!endpoint) {
+      throw new Error(`Invalid segment: ${segment}`);
+    }
+
+    const url = `${baseUrl}${endpoint}`;
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
@@ -105,13 +120,21 @@ export const PAndLMobileReport = () => {
     };
 
     const res = await fetch(url, options);
-    if (!res.ok) throw new Error("Failed to fetch report");
-    return res.json();
+    let data;
+    try {
+      data = await res.json();
+    } catch {
+      data = null;
+    }
+    if (!res.ok) {
+      throw new Error(data?.error?.message || "Failed to fetch report");
+    }
+    return data;
   }
 
   const isInputValid = segment && fromDate && toDate;
 
-  const downloadXlsReport = async () => {
+  const downloadReport = async (type: "pdf" | "xls") => {
     if (!isInputValid) {
       toast.error("Please select valid Segment and Date range.");
       return;
@@ -119,6 +142,7 @@ export const PAndLMobileReport = () => {
     setLoading(true);
     try {
       const data = await fetchReportData(
+        segment,
         party,
         formattedFromDate,
         formattedToDate
@@ -127,8 +151,11 @@ export const PAndLMobileReport = () => {
         toast.error("No data available for the selected period.");
         setLoading(false);
         return;
+      }
+      if (type === "pdf") {
+        await generatePnLPDF(data, formattedFromDate, formattedToDate, party);
       } else {
-        await generateExcelWithExcelJS(
+        await generatePnLExcelWithExcelJS(
           data,
           formattedFromDate,
           formattedToDate,
@@ -136,34 +163,11 @@ export const PAndLMobileReport = () => {
         );
       }
     } catch (error) {
-      toast.error("Something went wrong while generating Excel.");
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const downloadTaxReport = async () => {
-    if (!isInputValid) {
-      toast.error("Please select valid Segment and Date range.");
-      return;
-    }
-    setLoading(true);
-    try {
-      const data = await fetchReportData(
-        party,
-        formattedFromDate,
-        formattedToDate
+      toast.error(
+        type === "pdf"
+          ? "Failed to generate PDF report."
+          : "Failed to generate Excel report."
       );
-      if (data?.data?.length === 0) {
-        toast.error("No data available for the selected period.");
-        setLoading(false);
-        return;
-      } else {
-        await generatePDF(data, formattedFromDate, formattedToDate, party);
-      }
-    } catch (error) {
-      toast.error("Something went wrong while generating PDF.");
       console.error(error);
     } finally {
       setLoading(false);
@@ -178,7 +182,7 @@ export const PAndLMobileReport = () => {
     >
       <List sx={{ listStyle: "none", padding: 0, margin: 0 }}>
         <ListItem disablePadding sx={{ textDecoration: "none" }}>
-          <ListItemButton onClick={downloadTaxReport}>
+          <ListItemButton onClick={() => downloadReport("pdf")}>
             <ListItemIcon sx={{ color: "red" }}>
               <PictureAsPdfIcon />
             </ListItemIcon>
@@ -188,12 +192,12 @@ export const PAndLMobileReport = () => {
       </List>
       <Divider />
       <List sx={{ listStyle: "none", padding: 0, margin: 0 }}>
-        <ListItem disablePadding onClick={downloadXlsReport}>
+        <ListItem disablePadding onClick={() => downloadReport("xls")}>
           <ListItemButton>
             <ListItemIcon sx={{ color: "green" }}>
               <DescriptionIcon />
             </ListItemIcon>
-            <ListItemText>Download as XLS</ListItemText>
+            <ListItemText primary="Download as XLS" />{" "}
           </ListItemButton>
         </ListItem>
       </List>

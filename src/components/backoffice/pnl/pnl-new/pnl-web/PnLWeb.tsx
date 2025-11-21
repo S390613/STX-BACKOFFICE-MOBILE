@@ -7,23 +7,24 @@ import {
   ListItemText,
   Menu,
   MenuItem,
+  Skeleton,
   TextField,
   useTheme,
 } from "@mui/material";
 import { useSelector } from "store";
 import toast from "react-hot-toast";
-import styles from "../../tax-report/tax-report-mobile/tax-report-mobile.module.css";
+import styles from "../../../tax-report/tax-report-mobile/tax-report-mobile.module.css";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import DescriptionIcon from "@mui/icons-material/Description";
-import { generatePDF } from "../../tax-report/tax-report-mobile/tax-download-pdf";
-import { generateExcelWithExcelJS } from "../../tax-report/tax-report-mobile/tax-download-xls";
 import { PAndLApiResponse } from "types/backoffice";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { format, sub } from "date-fns";
-import PnLReportHeadings from "./PnLReportHeadings";
-import PnLWebReportTable from "./PnLWebReportTable";
 import Image from "next/image";
+import { generatePnLExcelWithExcelJS } from "utils/generate-pnl-xls";
+import { generatePnLPDF } from "utils/generate-pnl-pdf";
 import PnLDatePicker from "./PnLDatePicker";
+import PnLWebReportTable from "./PnLWebReportTable";
+import PnLReportHeading from "./PnLReportHeading";
 
 const textFieldStyles = {
   "& .MuiOutlinedInput-root": {
@@ -40,7 +41,7 @@ const textFieldStyles = {
   width: "150px",
 };
 
-export const PnLWebReport = () => {
+export const PnLWeb = () => {
   const [segment, setSegment] = useState("Equity");
   const [symbol, setSymbol] = useState("EQ");
   const [loading, setLoading] = useState(false);
@@ -86,12 +87,27 @@ export const PnLWebReport = () => {
     setSymbol(segmentSymbols[selected] || "");
   };
 
+  const SEGMENT_ENDPOINTS: Record<string, string> = {
+    Equity: "/api/portfolio/fifo-equity-pnl",
+    "F&O": "/api/portfolio/pnl-fo",
+    Currency: "/api/portfolio/nsecurfo/pnl-fo",
+    "MCX Commodity": "/api/portfolio/mcx/pnl-fo",
+  };
+
   async function fetchReportData(
     party: string,
     fromDate: string,
     toDate: string
   ): Promise<PAndLApiResponse> {
-    const url = `${process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL}/api/portfolio/pnl-fo`;
+    // const url = `${process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL}/api/portfolio/pnl-fo`;
+    const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL;
+
+    const endpoint = SEGMENT_ENDPOINTS[segment];
+    if (!endpoint) {
+      throw new Error(`Invalid segment: ${segment}`);
+    }
+
+    const url = `${baseUrl}${endpoint}`;
 
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
@@ -111,8 +127,16 @@ export const PnLWebReport = () => {
     };
 
     const res = await fetch(url, options);
-    if (!res.ok) throw new Error("Failed to fetch report");
-    return res.json();
+    let data;
+    try {
+      data = await res.json();
+    } catch {
+      data = null;
+    }
+    if (!res.ok) {
+      throw new Error(data?.error?.message || "Failed to fetch report");
+    }
+    return data;
   }
 
   const isInputValid = segment && fromDate && toDate;
@@ -124,7 +148,7 @@ export const PnLWebReport = () => {
     }
     setLoadingDownloadFile(true);
     try {
-      await generateExcelWithExcelJS(
+      await generatePnLExcelWithExcelJS(
         data,
         formattedFromDate,
         formattedToDate,
@@ -145,7 +169,7 @@ export const PnLWebReport = () => {
     }
     setLoadingDownloadFile(true);
     try {
-      await generatePDF(data, formattedFromDate, formattedToDate, party);
+      await generatePnLPDF(data, formattedFromDate, formattedToDate, party);
     } catch (error) {
       toast.error("Something went wrong while generating PDF.");
       console.error(error);
@@ -169,6 +193,7 @@ export const PnLWebReport = () => {
       if (data?.data?.length === 0) {
         toast.error("No data available for the selected period.");
         setLoading(false);
+        // setData(data);
         return;
       } else {
         setData(data);
@@ -281,9 +306,14 @@ export const PnLWebReport = () => {
           )}
         </Button>
       </Box>
-      {data && data?.data && data?.data?.length > 0 ? (
+      {loading ? (
         <>
-          <PnLReportHeadings data={data?.total_pnl} />
+          <Skeleton sx={{ height: 100, my: 3 }} />
+          <Skeleton sx={{ height: 300, my: 3 }} />
+        </>
+      ) : data && data?.data && data?.data?.length > 0 ? (
+        <>
+          <PnLReportHeading data={data?.total_pnl} />
           <PnLWebReportTable data={data?.data} />
 
           {/* Button */}
@@ -291,7 +321,13 @@ export const PnLWebReport = () => {
             <Button
               variant="outlined"
               onClick={handleClick}
-              disabled={!segment || !fromDate || !toDate || loading}
+              disabled={
+                !segment ||
+                !fromDate ||
+                !toDate ||
+                loading ||
+                loadingDownloadFile
+              }
               sx={{
                 border: "1px solid #A7ACC1",
                 color: "#4D5168",
