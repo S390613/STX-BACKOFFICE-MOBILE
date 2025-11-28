@@ -1,77 +1,112 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Tabs, Tab, Box, Grid, Typography, useTheme } from "@mui/material";
 import { TotalPAndL } from "types/backoffice";
+import { Error } from "components/states/Error";
 
-const tabKeys = ["equity", "currency", "fo", "mcx_commodity"] as const;
+const tabKeys = [
+  "equity",
+  "currency",
+  "fo",
+  "mcx_commodity",
+  "ncdex_commodity",
+] as const;
+
 type TabKey = (typeof tabKeys)[number];
 
+type EquityData = {
+  BuyValue: number;
+  SellValue: number;
+  SGain: number;
+  LGain: number;
+  Speculative: number;
+  Charges: number;
+  STT: number;
+  GainEntries: any[];
+  total_bf_amt?: number;
+};
+
+type NonEquityData = any[];
+
+type SegmentData = {
+  data: EquityData | NonEquityData;
+  total_pnl: TotalPAndL;
+  meta: any;
+};
+
+type SegmentsMap = Partial<Record<TabKey, SegmentData>>;
+
 interface TaxReportTabsProps {
-  data?: TotalPAndL;
+  segmentsData: SegmentsMap;
+  error: Partial<Record<TabKey, boolean>>;
+  setCurrentTabKey: (tab: TabKey) => void;
 }
 
-const TaxReportTabs: React.FC<TaxReportTabsProps> = ({ data }) => {
-  const [activeTab, setActiveTab] = useState<number>(2);
-  const theme = useTheme();
+/* ------------------ TYPE GUARD ------------------ */
 
-  const handleChange = (event: React.SyntheticEvent, newValue: number) => {
-    setActiveTab(2);
-  };
+function isEquityData(data: any): data is EquityData {
+  return data && typeof data === "object" && "GainEntries" in data;
+}
+
+const TaxReportTabs: React.FC<TaxReportTabsProps> = ({
+  segmentsData,
+  setCurrentTabKey,
+  error,
+}) => {
+  const [activeTab, setActiveTab] = useState<number>(0);
+  const theme = useTheme();
 
   const currentTabKey = tabKeys[activeTab] ?? "equity";
 
-  const getDataByTab = (tab: TabKey) => {
-    switch (tab) {
-      case "equity":
-        return [
-          { label: "Intraday profit", value: data?.total_realized_pnl },
-          {
-            label: "Short term realized profit",
-            value: data?.total_net_realized_pnl,
-          },
-          {
-            label: "Long term realized profit",
-            value: data?.total_unrealized_pnl,
-          },
-          { label: "Intraday turnover", value: data?.total_charges ?? 0 },
-          { label: "Total charges", value: data?.total_charges },
-          { label: "Other credits/debits", value: data?.total_bf_amt },
-        ];
-      case "currency":
-        return [
-          { label: "Futures profit", value: data?.future_profit },
-          { label: "Options profit", value: data?.option_profit },
-          { label: "Total charges", value: data?.total_charges },
-          { label: "Futures turnover", value: data?.future_turnover },
-          { label: "Options turnover", value: data?.option_turnover },
-          { label: "Other credits/debits", value: data?.total_bf_amt },
-          { label: "Total gross profit", value: data?.total_gross_profit },
-        ];
-      case "fo":
-        return [
-          { label: "Futures profit", value: data?.future_profit },
-          { label: "Options profit", value: data?.option_profit },
-          { label: "Total charges", value: data?.total_charges },
-          { label: "Futures turnover", value: data?.future_turnover },
-          { label: "Options turnover", value: data?.option_turnover },
-          { label: "Other credits/debits", value: 0 },
-          { label: "Total gross profit", value: data?.total_gross_profit },
-        ];
-      case "mcx_commodity":
-        return [
-          { label: "Futures profit", value: data?.future_profit },
-          { label: "Options profit", value: data?.option_profit },
-          { label: "Total charges", value: data?.total_charges },
-          { label: "Futures turnover", value: data?.future_turnover },
-          { label: "Options turnover", value: data?.option_turnover },
-          { label: "Other credits/debits", value: data?.total_bf_amt },
-          { label: "Total gross profit", value: data?.total_gross_profit },
-        ];
-      default:
-        return [];
-    }
+  const handleChange = (event: React.SyntheticEvent, newValue: number) => {
+    setActiveTab(newValue);
+    setCurrentTabKey(tabKeys[newValue]);
   };
 
-  const currentData = getDataByTab(currentTabKey);
+  const segment = segmentsData?.[currentTabKey];
+
+  const noData = useMemo(() => {
+    if (!segment || !segment.data) return true;
+
+    if (isEquityData(segment.data)) {
+      return !(segment.data.GainEntries?.length > 0);
+    }
+
+    return !(Array.isArray(segment.data) && segment.data.length > 0);
+  }, [segment]);
+
+  const getDataByTab = (tab: TabKey) => {
+    const seg = segmentsData?.[tab];
+    if (!seg) return [];
+
+    const total = seg.total_pnl;
+    const raw = seg.data;
+
+    if (isEquityData(raw)) {
+      return [
+        { label: "Intraday profit", value: raw.Speculative ?? 0 },
+        { label: "Short term realized profit", value: raw.SGain ?? 0 },
+        { label: "Long term realized profit", value: raw.LGain ?? 0 },
+        { label: "Intraday turnover", value: raw.Speculative ?? 0 },
+        { label: "Total charges", value: raw.Charges ?? 0 },
+        { label: "Other credits/debits", value: 0 },
+      ];
+    }
+
+    return [
+      { label: "Futures profit", value: total?.future_profit ?? 0 },
+      { label: "Options profit", value: total?.option_profit ?? 0 },
+      { label: "Total charges", value: total?.total_charges ?? 0 },
+      { label: "Futures turnover", value: total?.future_turnover ?? 0 },
+      { label: "Options turnover", value: total?.option_turnover ?? 0 },
+      { label: "Other credits/debits", value: 0 },
+      { label: "Total gross profit", value: total?.total_gross_profit ?? 0 },
+    ];
+  };
+
+  const currentData = useMemo(() => {
+    if (noData) return [];
+    return getDataByTab(currentTabKey);
+  }, [noData, currentTabKey, segmentsData]);
 
   return (
     <Box sx={{ width: "100%", mt: 5 }}>
@@ -117,7 +152,7 @@ const TaxReportTabs: React.FC<TaxReportTabsProps> = ({ data }) => {
           "& .Mui-selected": {
             color: theme.palette.mode === "dark" ? "#fff" : "#3AA29F",
             fontWeight: 500,
-            zIndex: 1, // ensure it's above dividers
+            zIndex: 1,
             backgroundColor: "transparent !important",
             borderBottom: "none !important",
           },
@@ -142,58 +177,77 @@ const TaxReportTabs: React.FC<TaxReportTabsProps> = ({ data }) => {
         <Tab disableRipple label="Currency" />
         <Tab disableRipple label="F&O" />
         <Tab disableRipple label="MCX Commodity" />
+        <Tab disableRipple label="NCDEX Commodity" />
       </Tabs>
 
       {/* Data Grid */}
-      <Box
-        sx={{
-          backgroundColor:
-            theme.palette.mode === "dark" ? "#191927" : "#F3F7FD",
-          border: theme.palette.mode === "dark" ? "1px solid #A7ACC1" : "none",
-          py: 3,
-          px: 5,
-          borderRadius: 1.5,
-          mt: 5,
-        }}
-      >
-        <Grid container spacing={4}>
-          {currentData.map(({ label, value }, index) => (
-            <Grid
-              item
-              xs={12}
-              sm={6}
-              md={4}
-              key={index}
-              sx={{ textAlign: "left" }}
-            >
-              <Typography
-                variant="caption"
-                color="text.secondary"
-                sx={{
-                  fontWeight: 500,
-                  mb: 0.5,
-                  color: theme.palette.mode === "dark" ? "#fff" : "#6B6F8C",
-                }}
+      {error[currentTabKey] && <Error />}
+      {noData && !error[currentTabKey] && (
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "center",
+            mt: 5,
+            alignItems: "center",
+          }}
+        >
+          <Typography variant="body1">
+            No data available for the selected Date. Please select another Date.
+          </Typography>
+        </Box>
+      )}
+      {!noData && (
+        <Box
+          sx={{
+            backgroundColor:
+              theme.palette.mode === "dark" ? "#191927" : "#F3F7FD",
+            border:
+              theme.palette.mode === "dark" ? "1px solid #A7ACC1" : "none",
+            py: 3,
+            px: 5,
+            borderRadius: 1.5,
+            mt: 5,
+          }}
+        >
+          <Grid container spacing={4}>
+            {currentData?.map(({ label, value }, index) => (
+              <Grid
+                item
+                xs={12}
+                sm={6}
+                md={4}
+                key={index}
+                sx={{ textAlign: "left" }}
               >
-                {label}
-              </Typography>
-              <Typography
-                variant="h6"
-                sx={{
-                  fontWeight: "bold",
-                  color: theme.palette.mode === "dark" ? "#fff" : "#282A36",
-                  fontSize: "14px",
-                }}
-              >
-                {Number(value).toLocaleString("en-IN", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
-              </Typography>
-            </Grid>
-          ))}
-        </Grid>
-      </Box>
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  sx={{
+                    fontWeight: 500,
+                    mb: 0.5,
+                    color: theme.palette.mode === "dark" ? "#fff" : "#6B6F8C",
+                  }}
+                >
+                  {label}
+                </Typography>
+                <Typography
+                  variant="h6"
+                  sx={{
+                    fontWeight: "bold",
+                    color: theme.palette.mode === "dark" ? "#fff" : "#282A36",
+                    fontSize: "14px",
+                  }}
+                >
+                  {Number(value).toLocaleString("en-IN", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+                </Typography>
+              </Grid>
+            ))}
+          </Grid>
+        </Box>
+      )}
     </Box>
   );
 };

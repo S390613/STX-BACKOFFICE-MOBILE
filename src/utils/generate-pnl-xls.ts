@@ -1,0 +1,747 @@
+import ExcelJS from "exceljs";
+import { saveAs } from "file-saver";
+
+async function fetchImageBuffer(url: any) {
+  const response = await fetch(url);
+  return await response.arrayBuffer();
+}
+
+export const generatePnLExcelWithExcelJS = async (
+  sheetName: string,
+  data: any,
+  fromDate: string,
+  toDate: string,
+  party: string
+) => {
+  const workbook = new ExcelJS.Workbook();
+  const worksheet = workbook.addWorksheet(`${sheetName}` || "P&L");
+
+  const logoUrl = "/stoxkart.png";
+  const imageBuffer = await fetchImageBuffer(logoUrl);
+
+  const imageId = workbook.addImage({
+    buffer: imageBuffer,
+    extension: "png",
+  });
+
+  worksheet.addImage(imageId, {
+    tl: { col: 0, row: 0 },
+    ext: { width: 150, height: 70 },
+  });
+
+  const total_charges = Number(
+    data?.total_pnl?.total_charges || 0
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+  const realized = Number(
+    data?.total_pnl?.total_realized_pnl || 0
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const unrealized = Number(
+    data?.total_pnl?.total_unrealized_pnl || 0
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+  // HEADER
+  worksheet.mergeCells("A1:N1");
+  worksheet.getCell("A1").value = "Stoxkart";
+  worksheet.getCell("A1").font = { size: 16, bold: true };
+  worksheet.getCell("A1").alignment = { horizontal: "center" };
+
+  worksheet.mergeCells("A2:N2");
+  worksheet.getCell("A2").value =
+    "11/6B, Shanti Chamber, Pusa Road, New Delhi - 110005";
+  worksheet.getCell("A2").alignment = { horizontal: "center" };
+
+  worksheet.mergeCells("A3:N3");
+  worksheet.getCell("A3").value = "Tel: 1800113331, 011-40820400";
+  worksheet.getCell("A3").alignment = { horizontal: "center" };
+
+  worksheet.mergeCells("A4:N4");
+  worksheet.getCell("A4").value =
+    "Email: contact@stoxkart.com  Website: www.stoxkart.com";
+  worksheet.getCell("A4").alignment = { horizontal: "center" };
+
+  worksheet.mergeCells("A5:N5");
+  worksheet.getCell("A5").value =
+    "SEBI Reg. No. INZ000196835, CIN: U67100DL2009FLC397463";
+  worksheet.getCell("A5").alignment = { horizontal: "center" };
+
+  worksheet.getCell("A7").value = "P&L Report";
+  worksheet.getCell("A7").font = { bold: true };
+
+  worksheet.getCell("A9").value = `Client ID: ${party}`;
+  worksheet.getCell("A9").font = { bold: true };
+
+  worksheet.getCell(
+    "A11"
+  ).value = `P&L Statement for ${sheetName} from ${fromDate} to ${toDate}`;
+  worksheet.getCell("A11").font = { bold: true };
+
+  worksheet.getCell("A13").value = `Summary`;
+  worksheet.getCell("A13").font = { bold: true };
+
+  worksheet.getCell("A14").value = `Charges :    ${total_charges}`;
+  worksheet.getCell("A15").value = `Other Credit & Debit :    ${0.0}`;
+
+  worksheet.getCell("A16").value = `Realized P&L :    ${realized}`;
+  worksheet.getCell("A17").value = `Unrealized P&L :    ${unrealized}`;
+  worksheet.addRow([]);
+
+  const calcRealizedPercent = (purchase_rate: number, sellRate: number) => {
+    if (!purchase_rate || purchase_rate === 0) return 0; // cannot divide by zero
+    if (!sellRate || sellRate === 0) return 0; // no sell → no realized %
+
+    return ((sellRate - purchase_rate) / purchase_rate) * 100;
+  };
+
+  const calcUnrealizedPercent = (purchase_rate: number, cl_rate: number) => {
+    if (!purchase_rate || purchase_rate === 0) return 0; // cannot divide by zero
+    if (!cl_rate || cl_rate === 0) return 0; // no sell → no realized %
+
+    return ((cl_rate - purchase_rate) / purchase_rate) * 100;
+  };
+
+  const columns = [
+    "S.No",
+    "Symbol",
+    "ISIN",
+    "Quantity",
+    "Buy Value",
+    "Sell Value",
+    "Realised P&L",
+    "Realised P&L (%)",
+    "Previous Closing Price",
+    "Open Qty",
+    "Open Qty Type",
+    "Open Value",
+    "Unrealised P&L",
+    "Unrealised P&L (%)",
+  ];
+
+  const headerRow = worksheet.addRow(columns);
+
+  headerRow.height = 20;
+
+  headerRow.eachCell((cell) => {
+    cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+    cell.fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: { argb: "3AA29F" },
+    };
+    cell.alignment = { horizontal: "center", vertical: "middle" };
+    cell.border = {
+      top: { style: "thin" },
+      left: { style: "thin" },
+      bottom: { style: "thin" },
+      right: { style: "thin" },
+    };
+  });
+
+  const getPurchaseQuantity = (
+    purchase_qty: number,
+    bf_qty: number,
+    exc_ass_qty: number
+  ) => {
+    const valid_bf_qty = bf_qty >= 0 ? bf_qty : 0;
+    const valid_exc_ass_qty = exc_ass_qty >= 0 ? exc_ass_qty : 0;
+
+    const sum = purchase_qty + valid_bf_qty + valid_exc_ass_qty;
+    return sum;
+  };
+
+  const getSellQuantity = (
+    sell_qty: number,
+    bf_qty: number,
+    exc_ass_qty: number
+  ) => {
+    const valid_bf_qty = bf_qty <= 0 ? Math.abs(bf_qty) : 0;
+    const valid_exc_ass_qty = exc_ass_qty <= 0 ? Math.abs(exc_ass_qty) : 0;
+
+    const sum = sell_qty + valid_bf_qty + valid_exc_ass_qty;
+    return sum;
+  };
+
+  const buyValue = (
+    purchase_amt: number,
+    purchase_qty: number,
+    quantity: number
+  ) => {
+    if (purchase_amt == 0) return 0;
+    if (purchase_qty == 0) return 0;
+    return (purchase_amt / purchase_qty) * quantity;
+  };
+
+  const sellValue = (sell_amt: number, sell_qty: number, quantity: number) => {
+    if (sell_amt == 0) return 0;
+    if (sell_qty == 0) return 0;
+    return (sell_amt / sell_qty) * quantity;
+  };
+
+  (data.data || []).forEach((rec: any, index: number) => {
+    const rowData = [
+      index + 1,
+      rec?.contractname || "",
+      rec?.isin || "",
+      Number(
+        Math.min(
+          getPurchaseQuantity(
+            rec?.purchase_qty,
+            rec?.bf_qty,
+            rec?.exc_ass_qty
+          ) || 0,
+          getSellQuantity(rec?.sell_qty, rec?.bf_qty, rec?.exc_ass_qty) || 0
+        )
+      ),
+      buyValue(
+        rec?.purchase_amt,
+        rec?.purchase_qty,
+        Number(
+          Math.min(
+            getPurchaseQuantity(
+              rec?.purchase_qty,
+              rec?.bf_qty,
+              rec?.exc_ass_qty
+            ) || 0,
+            getSellQuantity(rec?.sell_qty, rec?.bf_qty, rec?.exc_ass_qty) || 0
+          )
+        )
+      ),
+      sellValue(
+        rec?.sell_amt,
+        rec?.sell_qty,
+        Number(
+          Math.min(
+            getPurchaseQuantity(
+              rec?.purchase_qty,
+              rec?.bf_qty,
+              rec?.exc_ass_qty
+            ) || 0,
+            getSellQuantity(rec?.sell_qty, rec?.bf_qty, rec?.exc_ass_qty) || 0
+          )
+        )
+      ),
+      parseFloat(rec?.realized_pnl || 0).toFixed(2),
+      calcRealizedPercent(
+        parseFloat(rec?.purchase_rate || 0),
+        parseFloat(rec?.sell_rate || 0)
+      ).toFixed(2),
+      parseFloat(rec?.cl_rate || 0).toFixed(2),
+      parseInt(rec?.net_qty || 0),
+      parseInt(rec?.open_qty_type || 0),
+      parseInt(rec?.open_value || 0),
+      parseFloat(rec.unrealized_pnl || 0).toFixed(2),
+      calcUnrealizedPercent(
+        parseFloat(rec?.purchase_rate || 0),
+        parseFloat(rec?.cl_rate || 0)
+      ).toFixed(2),
+    ];
+    const row = worksheet.addRow(rowData);
+
+    // Style each cell of the row: center align and border
+    row.eachCell((cell) => {
+      cell.alignment = { horizontal: "center", vertical: "middle" };
+      cell.border = {
+        top: { style: "thin" },
+        left: { style: "thin" },
+        bottom: { style: "thin" },
+        right: { style: "thin" },
+      };
+    });
+  });
+
+  worksheet.columns.forEach((col, i) => {
+    col.width = 15;
+  });
+
+  worksheet.getColumn(2).width = 30;
+
+  const buffer = await workbook.xlsx.writeBuffer();
+
+  const blob = new Blob([buffer], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8",
+  });
+
+  saveAs(blob, `P&L_${party}_${fromDate}_to_${toDate}.xlsx`);
+};
+
+async function createDefaultTaxSheet(
+  workbook: any,
+  sheetName: string,
+  data: any,
+  imageId: any,
+  fromDate: string,
+  toDate: string,
+  party: string
+) {
+  const worksheet = workbook.addWorksheet(sheetName || "Sheet");
+
+  worksheet.addImage(imageId, {
+    tl: { col: 0, row: 0 },
+    ext: { width: 120, height: 50 },
+  });
+
+  const option_profit = Number(
+    data?.total_pnl?.option_profit || 0
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+  const future_profit = Number(
+    data?.total_pnl?.future_profit || 0
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+  const option_turnover = Number(
+    data?.total_pnl?.option_turnover || 0
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+  const future_turnover = Number(
+    data?.total_pnl?.future_turnover || 0
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+  const filtered_qty_data = data.data.filter(
+    (x: any) => x.purchase_qty !== 0 && x.sell_qty !== 0
+  );
+
+  const option_data = filtered_qty_data.filter((x: any) =>
+    x.inst_type?.startsWith("OPT")
+  );
+  const future_data = filtered_qty_data.filter((x: any) =>
+    x.inst_type?.startsWith("FUT")
+  );
+
+  // HEADER
+  worksheet.mergeCells("A1:F1");
+  worksheet.getCell("A1").value = "Stoxkart";
+  worksheet.getCell("A1").font = { size: 16, bold: true };
+  worksheet.getCell("A1").alignment = { horizontal: "center" };
+
+  worksheet.mergeCells("A2:F2");
+  worksheet.getCell("A2").value =
+    "11/6B, Shanti Chamber, Pusa Road, New Delhi - 110005";
+  worksheet.getCell("A2").alignment = { horizontal: "center" };
+
+  worksheet.mergeCells("A3:F3");
+  worksheet.getCell("A3").value = "Tel: 1800113331, 011-40820400";
+  worksheet.getCell("A3").alignment = { horizontal: "center" };
+
+  worksheet.mergeCells("A4:F4");
+  worksheet.getCell("A4").value =
+    "Email: contact@stoxkart.com  Website: www.stoxkart.com";
+  worksheet.getCell("A4").alignment = { horizontal: "center" };
+
+  worksheet.mergeCells("A5:F5");
+  worksheet.getCell("A5").value =
+    "SEBI Reg. No. INZ000196835, CIN: U67100DL2009FLC397463";
+  worksheet.getCell("A5").alignment = { horizontal: "center" };
+
+  worksheet.getCell("A7").value = "Tax P&L Report";
+  worksheet.getCell("A7").font = { bold: true };
+
+  worksheet.getCell("A9").value = `Client ID: ${party}`;
+  worksheet.getCell("A9").font = { bold: true };
+
+  worksheet.getCell(
+    "A11"
+  ).value = `Taxpnl Statement for ${sheetName} from ${fromDate} to ${toDate}`;
+  worksheet.getCell("A11").font = { bold: true };
+
+  worksheet.getCell("A13").value = `Realized Profit Breakdown`;
+  worksheet.getCell("A13").font = { bold: true };
+
+  worksheet.getCell(
+    "A14"
+  ).value = `Options Realized Profit :    ${option_profit}`;
+  worksheet.getCell(
+    "A15"
+  ).value = `Futures Realized Profit :    ${future_profit}`;
+
+  worksheet.getCell("A17").value = `Turnover Breakdown`;
+  worksheet.getCell("A17").font = { bold: true };
+  worksheet.getCell("A18").value = `Options Turnover :    ${option_turnover}`;
+  worksheet.getCell("A19").value = `Futures Turnover :    ${future_turnover}`;
+  worksheet.addRow([]);
+
+  // HEADER COLUMNS
+  const columns = [
+    "S.No",
+    "Symbol",
+    "Quantity",
+    "Buy Value",
+    "Sell Value",
+    "Realised P&L",
+  ];
+
+  const styleHeader = (row: any) => {
+    row.height = 20;
+    row.eachCell((cell: any) => {
+      cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+      cell.fill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: "3AA29F" },
+      };
+      cell.alignment = { horizontal: "center" };
+      cell.border = {
+        top: { style: "thin" },
+        left: { style: "thin" },
+        bottom: { style: "thin" },
+        right: { style: "thin" },
+      };
+    });
+  };
+
+  const styleRow = (row: any) => {
+    row.eachCell((cell: any) => {
+      cell.alignment = { horizontal: "center" };
+      cell.border = {
+        top: { style: "thin" },
+        left: { style: "thin" },
+        bottom: { style: "thin" },
+        right: { style: "thin" },
+      };
+    });
+  };
+
+  const getPurchaseQuantity = (
+    purchase_qty: number,
+    bf_qty: number,
+    exc_ass_qty: number
+  ) => {
+    const valid_bf_qty = bf_qty >= 0 ? bf_qty : 0;
+    const valid_exc_ass_qty = exc_ass_qty >= 0 ? exc_ass_qty : 0;
+
+    const sum = purchase_qty + valid_bf_qty + valid_exc_ass_qty;
+    return sum;
+  };
+
+  const getSellQuantity = (
+    sell_qty: number,
+    bf_qty: number,
+    exc_ass_qty: number
+  ) => {
+    const valid_bf_qty = bf_qty <= 0 ? Math.abs(bf_qty) : 0;
+    const valid_exc_ass_qty = exc_ass_qty <= 0 ? Math.abs(exc_ass_qty) : 0;
+
+    const sum = sell_qty + valid_bf_qty + valid_exc_ass_qty;
+    return sum;
+  };
+
+  const buyValue = (
+    purchase_amt: number,
+    purchase_qty: number,
+    quantity: number
+  ) => {
+    if (purchase_amt == 0) return 0;
+    if (purchase_qty == 0) return 0;
+    return (purchase_amt / purchase_qty) * quantity;
+  };
+  const sellValue = (sell_amt: number, sell_qty: number, quantity: number) => {
+    if (sell_amt == 0) return 0;
+    if (sell_qty == 0) return 0;
+    return (sell_amt / sell_qty) * quantity;
+  };
+
+  const addSection = (title: string, rows: any[]) => {
+    const tRow = worksheet.addRow([title]);
+    tRow.font = { bold: true };
+    tRow.alignment = { vertical: "middle" };
+
+    worksheet.addRow([]);
+
+    const headerRow = worksheet.addRow(columns);
+    styleHeader(headerRow);
+
+    rows.forEach((rec: any, index: number) => {
+      const row = worksheet.addRow([
+        index + 1,
+        rec.contractname || "",
+        Number(
+          Math.min(
+            getPurchaseQuantity(
+              rec?.purchase_qty,
+              rec?.bf_qty,
+              rec?.exc_ass_qty
+            ) || 0,
+            getSellQuantity(rec?.sell_qty, rec?.bf_qty, rec?.exc_ass_qty) || 0
+          )
+        ),
+        buyValue(
+          rec?.purchase_amt,
+          rec?.purchase_qty,
+          Number(
+            Math.min(
+              getPurchaseQuantity(
+                rec?.purchase_qty,
+                rec?.bf_qty,
+                rec?.exc_ass_qty
+              ) || 0,
+              getSellQuantity(rec?.sell_qty, rec?.bf_qty, rec?.exc_ass_qty) || 0
+            )
+          )
+        ),
+        sellValue(
+          rec?.sell_amt,
+          rec?.sell_qty,
+          Number(
+            Math.min(
+              getPurchaseQuantity(
+                rec?.purchase_qty,
+                rec?.bf_qty,
+                rec?.exc_ass_qty
+              ) || 0,
+              getSellQuantity(rec?.sell_qty, rec?.bf_qty, rec?.exc_ass_qty) || 0
+            )
+          )
+        ),
+        parseFloat(rec.realized_pnl || 0).toFixed(2),
+      ]);
+      styleRow(row);
+    });
+
+    worksheet.addRow([]);
+  };
+
+  addSection("Options", option_data);
+
+  addSection("Futures", future_data);
+
+  worksheet.columns.forEach((col: any) => (col.width = 18));
+}
+
+async function createTaxSheetEquity(
+  workbook: any,
+  sheetName: string,
+  data: any,
+  imageId: any,
+  fromDate: string,
+  toDate: string,
+  party: string
+) {
+  const worksheet = workbook.addWorksheet(sheetName || "Sheet");
+
+  worksheet.addImage(imageId, {
+    tl: { col: 0, row: 0 },
+    ext: { width: 120, height: 50 },
+  });
+
+  const Intraday_data = data.data.GainEntries.filter(
+    (x: any) => x.Speculative !== 0
+  );
+  const short_term_data = data.data.GainEntries.filter(
+    (x: any) => x.SGain !== 0
+  );
+  const long_term_data = data.data.GainEntries.filter(
+    (x: any) => x.LGain !== 0
+  );
+
+  // HEADER
+  worksheet.mergeCells("A1:F1");
+  worksheet.getCell("A1").value = "Stoxkart";
+  worksheet.getCell("A1").font = { size: 16, bold: true };
+  worksheet.getCell("A1").alignment = { horizontal: "center" };
+
+  worksheet.mergeCells("A2:F2");
+  worksheet.getCell("A2").value =
+    "11/6B, Shanti Chamber, Pusa Road, New Delhi - 110005";
+  worksheet.getCell("A2").alignment = { horizontal: "center" };
+
+  worksheet.mergeCells("A3:F3");
+  worksheet.getCell("A3").value = "Tel: 1800113331, 011-40820400";
+  worksheet.getCell("A3").alignment = { horizontal: "center" };
+
+  worksheet.mergeCells("A4:F4");
+  worksheet.getCell("A4").value =
+    "Email: contact@stoxkart.com  Website: www.stoxkart.com";
+  worksheet.getCell("A4").alignment = { horizontal: "center" };
+
+  worksheet.mergeCells("A5:F5");
+  worksheet.getCell("A5").value =
+    "SEBI Reg. No. INZ000196835, CIN: U67100DL2009FLC397463";
+  worksheet.getCell("A5").alignment = { horizontal: "center" };
+
+  worksheet.getCell("A7").value = "Tax P&L Report";
+  worksheet.getCell("A7").font = { bold: true };
+
+  worksheet.getCell("A9").value = `Client ID: ${party}`;
+  worksheet.getCell("A9").font = { bold: true };
+
+  worksheet.getCell(
+    "A11"
+  ).value = `Taxpnl Statement for ${sheetName} from ${fromDate} to ${toDate}`;
+  worksheet.getCell("A11").font = { bold: true };
+
+  worksheet.getCell("A13").value = `Realized Profit Breakdown`;
+  worksheet.getCell("A13").font = { bold: true };
+
+  worksheet.getCell(
+    "A14"
+  ).value = `Intraday/Speculative profit :    ${data?.data?.Speculative}`;
+  worksheet.getCell(
+    "A15"
+  ).value = `Short Term profit :    ${data?.data?.SGain}`;
+  worksheet.getCell("A16").value = `Long Term profit :    ${data?.data?.LGain}`;
+
+  worksheet.getCell("A18").value = `Turnover Breakdown`;
+  worksheet.getCell("A18").font = { bold: true };
+  worksheet.getCell(
+    "A20"
+  ).value = `Intraday/Speculative turnover :    ${data?.data?.Speculative}`;
+  worksheet.addRow([]);
+
+  const columns = [
+    "S.No",
+    "Symbol",
+    "Quantity",
+    "Buy Value",
+    "Sell Value",
+    "Realised P&L",
+  ];
+
+  const styleHeader = (row: any) => {
+    row.height = 20;
+    row.eachCell((cell: any) => {
+      cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+      cell.fill = {
+        type: "pattern",
+        pattern: "solid",
+        fgColor: { argb: "3AA29F" },
+      };
+      cell.alignment = { horizontal: "center" };
+      cell.border = {
+        top: { style: "thin" },
+        left: { style: "thin" },
+        bottom: { style: "thin" },
+        right: { style: "thin" },
+      };
+    });
+  };
+
+  const styleRow = (row: any) => {
+    row.eachCell((cell: any) => {
+      cell.alignment = { horizontal: "center" };
+      cell.border = {
+        top: { style: "thin" },
+        left: { style: "thin" },
+        bottom: { style: "thin" },
+        right: { style: "thin" },
+      };
+    });
+  };
+
+  const addSection = (title: string, rows: any[]) => {
+    const tRow = worksheet.addRow([title]);
+    tRow.font = { bold: true };
+    tRow.alignment = { vertical: "middle" };
+
+    worksheet.addRow([]);
+
+    const headerRow = worksheet.addRow(columns);
+    styleHeader(headerRow);
+
+    rows.forEach((rec: any, index: number) => {
+      let pnlValue = 0;
+
+      if (title === "Intraday") {
+        pnlValue = rec.Speculative || 0;
+      } else if (title === "Short Term Trades") {
+        pnlValue = rec.SGain || 0;
+      } else if (title === "Long Term Trades") {
+        pnlValue = rec.LGain || 0;
+      }
+
+      const row = worksheet.addRow([
+        index + 1,
+        rec.Symbol || "",
+        parseInt(rec.BuyQTY || 0),
+        parseFloat(rec.Val || 0).toFixed(2),
+        parseFloat(rec.SellVal || 0).toFixed(2),
+        Number(pnlValue).toFixed(2),
+      ]);
+      styleRow(row);
+    });
+
+    worksheet.addRow([]);
+  };
+
+  addSection("Intraday", Intraday_data);
+  addSection("Short Term Trades", short_term_data);
+  addSection("Long Term Trades", long_term_data);
+
+  worksheet.columns.forEach((col: any) => (col.width = 18));
+}
+
+export const generateTaxExcelWithExcelJS = async (
+  sheetNames: string[],
+  data: any,
+  fromDate: string,
+  toDate: string,
+  party: string
+) => {
+  const workbook = new ExcelJS.Workbook();
+
+  const logoUrl = "/stoxkart.png";
+  const imageBuffer = await fetchImageBuffer(logoUrl);
+
+  const imageId = workbook.addImage({
+    buffer: imageBuffer,
+    extension: "png",
+  });
+  for (const name of sheetNames) {
+    const key = name.toLowerCase();
+    const sheetData = data[key];
+
+    if (!sheetData) continue;
+
+    // CASE 1: Equity special format
+    if (key === "equity") {
+      await createTaxSheetEquity(
+        workbook,
+        name,
+        sheetData,
+        imageId,
+        fromDate,
+        toDate,
+        party
+      );
+      continue;
+    }
+
+    // CASE 2: Default format for FO, Commodity, Currency etc.
+    await createDefaultTaxSheet(
+      workbook,
+      name,
+      sheetData,
+      imageId,
+      fromDate,
+      toDate,
+      party
+    );
+  }
+
+  const buffer = await workbook.xlsx.writeBuffer();
+  saveAs(
+    new Blob([buffer], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    }),
+    `TaxPnl_${party}_${fromDate}_to_${toDate}.xlsx`
+  );
+};

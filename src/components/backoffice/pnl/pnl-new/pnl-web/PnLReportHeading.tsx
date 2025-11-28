@@ -5,7 +5,7 @@ interface PnLReportHeadingsProps {
   data?: TotalPAndL;
 }
 
-export default function PnLReportHeadings({ data }: PnLReportHeadingsProps) {
+export default function PnLReportHeading({ data }: PnLReportHeadingsProps) {
   const theme = useTheme();
   const pnlHeadings = [
     { label: "Realized P&L", value: data?.total_realized_pnl ?? 0 },

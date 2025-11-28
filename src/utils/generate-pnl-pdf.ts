@@ -1,0 +1,365 @@
+import autoTable from "jspdf-autotable";
+import jsPDF from "jspdf";
+
+export const generatePnLPDF = (
+  segment: string,
+  data: any,
+  fromDate: string,
+  toDate: string,
+  party: string
+) => {
+  const doc = new jsPDF({
+    orientation: "landscape",
+    unit: "mm",
+    format: "a4",
+  });
+
+  doc.addImage("/stoxkart.png", "PNG", 5, 5, 30, 10);
+  doc.setFontSize(11);
+  doc.setFont("helvetica", "bold");
+  doc.text("Stoxkart", doc.internal.pageSize.getWidth() / 2, 12, {
+    align: "center",
+  });
+  doc.setFontSize(9);
+  doc.setFont("helvetica", "normal");
+  doc.text(
+    "11/6B, Shanti Chamber, Pusa Road, New Delhi - 110005",
+    doc.internal.pageSize.getWidth() / 2,
+    16,
+    { align: "center" }
+  );
+  doc.text(
+    "Tel: 1800113331, 011-40820400",
+    doc.internal.pageSize.getWidth() / 2,
+    20,
+    { align: "center" }
+  );
+  doc.text(
+    "Email: contact@stoxkart.com  Website: www.stoxkart.com",
+    doc.internal.pageSize.getWidth() / 2,
+    24,
+    { align: "center" }
+  );
+  doc.text(
+    "SEBI Reg. No. INZ000196835, CIN: U67100DL2009FLC397463",
+    doc.internal.pageSize.getWidth() / 2,
+    28,
+    { align: "center" }
+  );
+
+  // 👇 Add report title
+  doc.setFontSize(9);
+  doc.setFont("helvetica", "bold");
+  doc.text("P&L Report", 4, 36);
+
+  const total_charges = Number(
+    data?.total_pnl?.total_charges || 0
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+  const realized = Number(
+    data?.total_pnl?.total_realized_pnl || 0
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const unrealized = Number(
+    data?.total_pnl?.total_unrealized_pnl || 0
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+  // 👇 Client details
+  doc.setFontSize(9);
+  doc.setFont("helvetica", "normal");
+  doc.text(`Client ID: ${party}`, 4, 44);
+
+  doc.setFont("helvetica", "bold");
+  doc.text(`P&L Statement for ${segment} from ${fromDate} to ${toDate}`, 4, 52);
+
+  doc.setFont("helvetica", "bold");
+  doc.text("Summary", 4, 60);
+
+  doc.setFont("helvetica", "normal");
+  doc.text(`Charges: ${total_charges}`, 4, 68);
+  doc.text(`Other Credit & Debit: 0`, 4, 72);
+  doc.text(`Realized P&L: ${realized}`, 4, 76);
+  doc.text(`Unrealized P&L: ${unrealized}`, 4, 80);
+
+  const records = data?.data || [];
+
+  if (!records.length) {
+    alert("No records available to export.");
+    return;
+  }
+
+  const calcRealizedPercent = (purchase_rate: number, sellRate: number) => {
+    if (!purchase_rate || purchase_rate === 0) return 0;
+    if (!sellRate || sellRate === 0) return 0;
+
+    return ((sellRate - purchase_rate) / purchase_rate) * 100;
+  };
+
+  const calcUnrealizedPercent = (purchase_rate: number, cl_rate: number) => {
+    if (!purchase_rate || purchase_rate === 0) return 0;
+    if (!cl_rate || cl_rate === 0) return 0;
+
+    return ((cl_rate - purchase_rate) / purchase_rate) * 100;
+  };
+
+  const getPurchaseQuantity = (
+    purchase_qty: number,
+    bf_qty: number,
+    exc_ass_qty: number
+  ) => {
+    const valid_bf_qty = bf_qty >= 0 ? bf_qty : 0;
+    const valid_exc_ass_qty = exc_ass_qty >= 0 ? exc_ass_qty : 0;
+
+    const sum = purchase_qty + valid_bf_qty + valid_exc_ass_qty;
+    return sum;
+  };
+
+  const getSellQuantity = (
+    sell_qty: number,
+    bf_qty: number,
+    exc_ass_qty: number
+  ) => {
+    const valid_bf_qty = bf_qty <= 0 ? Math.abs(bf_qty) : 0;
+    const valid_exc_ass_qty = exc_ass_qty <= 0 ? Math.abs(exc_ass_qty) : 0;
+
+    const sum = sell_qty + valid_bf_qty + valid_exc_ass_qty;
+    return sum;
+  };
+
+  const getQty = (r: any) =>
+    Math.min(
+      getPurchaseQuantity(r.purchase_qty, r.bf_qty, r.exc_ass_qty),
+      getSellQuantity(r.sell_qty, r.bf_qty, r.exc_ass_qty)
+    );
+
+  const buyValue = (
+    purchase_amt: number,
+    purchase_qty: number,
+    quantity: number
+  ) => {
+    if (purchase_amt == 0) return 0;
+    if (purchase_qty == 0) return 0;
+    return (purchase_amt / purchase_qty) * quantity;
+  };
+
+  const sellValue = (sell_amt: number, sell_qty: number, quantity: number) => {
+    if (sell_amt == 0) return 0;
+    if (sell_qty == 0) return 0;
+    return (sell_amt / sell_qty) * quantity;
+  };
+
+  const columns = [
+    { header: "S.No", key: "sno" },
+    { header: "Symbol", key: "symbol" },
+    { header: "ISIN", key: "isin" },
+    { header: "Quantity", key: "qty" },
+    { header: "Buy Value", key: "buy_value" },
+    { header: "Sell Value", key: "sell_value" },
+    { header: "Realised P&L", key: "realized_pnl" },
+    { header: "Realised P&L (%)", key: "realized_pct" },
+    { header: "Previous Close", key: "cl_rate" },
+    { header: "Open Qty", key: "open_qty" },
+    { header: "Open Qty Type", key: "open_qty_type" },
+    { header: "Open Value", key: "open_value" },
+    { header: "Unrealised P&L", key: "unrealized_pnl" },
+    { header: "Unrealised P&L (%)", key: "unrealized_pct" },
+  ];
+
+  const tableBody = records.map((rec: any, index: number) => {
+    const qty = getQty(rec);
+    return {
+      sno: index + 1,
+      symbol: rec?.contractname || "",
+      isin: rec?.isin || "",
+      qty,
+      buy_value: buyValue(rec.purchase_amt, rec.purchase_qty, qty).toFixed(2),
+      sell_value: sellValue(rec.sell_amt, rec.sell_qty, qty).toFixed(2),
+
+      realized_pnl: Number(rec.realized_pnl || 0).toFixed(2),
+      realized_pct: calcRealizedPercent(
+        rec.purchase_rate,
+        rec.sell_rate
+      ).toFixed(2),
+      cl_rate: Number(rec.cl_rate || 0).toFixed(2),
+      open_qty: rec.net_qty,
+      open_qty_type: rec.open_qty_type || "-",
+      open_value: rec.open_value || "0",
+      unrealized_pnl: Number(rec.unrealized_pnl || 0).toFixed(2),
+      unrealized_pct: calcUnrealizedPercent(
+        rec.purchase_rate,
+        rec.cl_rate
+      ).toFixed(2),
+    };
+  });
+
+  autoTable(doc, {
+    startY: 88,
+    margin: { left: 4 },
+    head: [columns.map((col) => col.header)],
+    body: tableBody.map((row: any) => columns.map((col) => row[col.key])),
+    styles: { fontSize: 7 },
+    headStyles: { fillColor: [58, 162, 159], textColor: [255, 255, 255] },
+    theme: "grid",
+    tableWidth: doc.internal.pageSize.getWidth() * 0.95,
+    bodyStyles: {
+      textColor: [0, 0, 0], // black text
+    },
+  });
+
+  const fileName = `P&LReport_${party}_${fromDate}_to_${toDate}.pdf`;
+  doc.save(fileName);
+};
+
+export const generateTaxPDF = (
+  data: any,
+  fromDate: string,
+  toDate: string,
+  party: string
+) => {
+  const doc = new jsPDF({
+    orientation: "landscape",
+    unit: "mm",
+    format: "a4",
+  });
+
+  doc.addImage("/stoxkart.png", "PNG", 5, 5, 40, 15);
+
+  doc.setFontSize(11);
+  doc.setFont("helvetica", "bold");
+  doc.text("STOXKART", doc.internal.pageSize.getWidth() / 2, 12, {
+    align: "center",
+  });
+  doc.setFontSize(9);
+  doc.setFont("helvetica", "normal");
+  doc.text(
+    "11/6B, Shanti Chamber, Pusa Road, New Delhi - 110005",
+    doc.internal.pageSize.getWidth() / 2,
+    16,
+    { align: "center" }
+  );
+  doc.text(
+    "Tel: 1800113331, 011-40820400",
+    doc.internal.pageSize.getWidth() / 2,
+    20,
+    { align: "center" }
+  );
+  doc.text(
+    "Email: contact@stoxkart.com  Website: www.stoxkart.com",
+    doc.internal.pageSize.getWidth() / 2,
+    24,
+    { align: "center" }
+  );
+  doc.text(
+    "SEBI Reg. No. INZ000196835, CIN: U67100DL2009FLC397463",
+    doc.internal.pageSize.getWidth() / 2,
+    28,
+    { align: "center" }
+  );
+
+  // 👇 Add report title
+  doc.setFontSize(9);
+  doc.setFont("helvetica", "bold");
+  doc.text("Tax Report", 4, 36);
+
+  const realized = Number(
+    data?.total_pnl?.total_realized_pnl || 0
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const unrealized = Number(
+    data?.total_pnl?.total_unrealized_pnl || 0
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+  // 👇 Client details
+  doc.setFontSize(9);
+  doc.setFont("helvetica", "normal");
+  doc.text(`Client ID: ${party}`, 4, 40);
+  doc.text(`Period: ${fromDate} to ${toDate}`, 4, 44);
+  doc.text(`Realized P&L: ${realized}`, 4, 48);
+  doc.text(`Unrealized P&L: ${unrealized}`, 4, 52);
+
+  const records = data?.data || [];
+
+  if (!records.length) {
+    alert("No records available to export.");
+    return;
+  } else {
+    const columns = [
+      { header: "S.No", dataKey: "sno" },
+      { header: "Symbol", dataKey: "symbol" },
+      { header: "Expiry", dataKey: "expiry_date" },
+      { header: "Ins Type", dataKey: "inst_type" },
+      { header: "Strike", dataKey: "strike_price" },
+      { header: "Option Type", dataKey: "option_type" },
+      { header: "Net Qty", dataKey: "net_qty" },
+      { header: "Avg Rate", dataKey: "avg_rate" },
+      { header: "BF Qty", dataKey: "bf_qty" },
+      { header: "BF Rate", dataKey: "bf_rate" },
+      { header: "BF Amt", dataKey: "bf_amt" },
+      { header: "Purchase Qty", dataKey: "purchase_qty" },
+      { header: "Purchase Rate", dataKey: "purchase_rate" },
+      { header: "Purchase Amt", dataKey: "purchase_amt" },
+      { header: "Sell Qty", dataKey: "sell_qty" },
+      { header: "Sell Rate", dataKey: "sell_rate" },
+      { header: "Sell Amt", dataKey: "sell_amt" },
+      { header: "Ass/Ex Qty", dataKey: "exc_ass_qty" },
+      { header: "Ass/Ex Amount", dataKey: "exc_ass_amt" },
+      { header: "STT", dataKey: "stt" },
+      { header: "Charges", dataKey: "charges" },
+      { header: "Realised P&L", dataKey: "realized_pnl" },
+      { header: "Unrealised P&L", dataKey: "unrealized_pnl" },
+    ];
+
+    const tableBody = records.map((rec: any, index: number) => ({
+      sno: index + 1,
+      symbol: rec.symbol || "",
+      expiry_date: rec.expiry_date || "",
+      inst_type: rec.inst_type || "",
+      strike_price: Number(rec.strike_price || 0).toFixed(2),
+      option_type: rec.option_type || "",
+      net_qty: Number(rec.net_qty || 0).toFixed(0),
+      avg_rate: Number(rec.avg_rate || 0).toFixed(2),
+      bf_qty: Number(rec.bf_qty || 0).toFixed(0),
+      bf_rate: Number(rec.bf_rate || 0).toFixed(2),
+      bf_amt: Number(rec.bf_amt || 0).toFixed(2),
+      purchase_qty: Number(rec.purchase_qty || 0).toFixed(0),
+      purchase_rate: Number(rec.purchase_rate || 0).toFixed(2),
+      purchase_amt: Number(rec.purchase_amt || 0).toFixed(2),
+      sell_qty: Number(rec.sell_qty || 0).toFixed(0),
+      sell_rate: Number(rec.sell_rate || 0).toFixed(2),
+      sell_amt: Number(rec.sell_amt || 0).toFixed(2),
+      exc_ass_qty: Number(rec.exc_ass_qty || 0).toFixed(0),
+      exc_ass_amt: Number(rec.exc_ass_amt || 0).toFixed(2),
+      stt: Number(rec.stt || 0).toFixed(2),
+      charges: Number(rec.charges || 0).toFixed(2),
+      realized_pnl: Number(rec.realized_pnl || 0).toFixed(2),
+      unrealized_pnl: Number(rec.unrealized_pnl || 0).toFixed(2),
+    }));
+
+    autoTable(doc, {
+      startY: 60,
+      margin: { left: 4 },
+      head: [columns.map((col) => col.header)],
+      body: tableBody.map((row: any) => columns.map((col) => row[col.dataKey])),
+      styles: { fontSize: 6 },
+      headStyles: { fillColor: [58, 162, 159], textColor: [255, 255, 255] },
+      theme: "grid",
+      tableWidth: doc.internal.pageSize.getWidth() * 0.97,
+    });
+  }
+
+  const fileName = `TaxReport_${party}_${fromDate}_to_${toDate}.pdf`;
+  doc.save(fileName);
+};
