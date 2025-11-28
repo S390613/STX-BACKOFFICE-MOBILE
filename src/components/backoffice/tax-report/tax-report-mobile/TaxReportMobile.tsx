@@ -2,13 +2,6 @@ import { useMemo, useState } from "react";
 import {
   Box,
   Button,
-  Divider,
-  Drawer,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
   MenuItem,
   TextField,
   Typography,
@@ -18,12 +11,10 @@ import Image from "next/image";
 import { useSelector } from "store";
 import toast from "react-hot-toast";
 import styles from "./tax-report-mobile.module.css";
-import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
-import DescriptionIcon from "@mui/icons-material/Description";
 import { pAndLService } from "services/p&l";
 import { Loading } from "components/states/Loading";
 import { Error as ErrorState } from "components/states/Error";
-import { PAndLApiResponse } from "types/backoffice";
+import { PAndLApiResponse, TotalPAndL } from "types/backoffice";
 import { useLongLoadingToast } from "../DynamicToast";
 import {
   getFinancialYears,
@@ -33,7 +24,7 @@ import {
   getQuarterStartDateLabel,
 } from "utils/helperFunctions";
 import { generateTaxExcelWithExcelJS } from "utils/generate-pnl-xls";
-import { generateTaxPDF } from "utils/generate-pnl-pdf";
+import { format } from "date-fns";
 
 const quarters = ["Q1", "Q2", "Q3", "Q4"];
 
@@ -51,20 +42,15 @@ const textFieldStyles = {
   },
 };
 
-const segments = ["Equity", "Currency", "F&O", "MCX Commodity"];
+type SegmentData = { data: any[]; total_pnl: TotalPAndL; meta: any };
 
 export const TaxReportMobile = () => {
   const [financialYear, setFinancialYear] = useState("");
   const [fromQuarter, setFromQuarter] = useState("");
   const [toQuarter, setToQuarter] = useState("");
-  const [segment, setSegment] = useState("Equity");
   const [loading, setLoading] = useState(false);
-  const [open, setOpen] = useState(false);
   const theme = useTheme();
 
-  const toggleDrawer = (newOpen: boolean) => () => {
-    setOpen(newOpen);
-  };
   const { party } = useSelector((state) => state.auth);
   const authToken = useSelector((state) => state.auth.AuthToken);
   const secureToken = useSelector((state) => state.auth.SecureToken);
@@ -127,10 +113,11 @@ export const TaxReportMobile = () => {
   };
 
   const SEGMENT_ENDPOINTS: Record<string, string> = {
-    Equity: "/api/portfolio/mcx/pnl-fo",
-    "F&O": "/api/portfolio/pnl-fo",
-    Currency: "/api/portfolio/nsecurfo/pnl-fo",
-    "MCX Commodity": "/api/portfolio/mcx/pnl-fo",
+    equity: "StxKartBackOffice/BoApi/STCGLTCGReport",
+    fo: "/api/portfolio/pnl-fo",
+    currency: "/api/portfolio/nsecurfo/pnl-fo",
+    mcx_commodity: "/api/portfolio/mcx/pnl-fo",
+    ncdex_commodity: "/api/portfolio/ncdx/pnl-fo",
   };
 
   async function fetchReportData(
@@ -139,30 +126,47 @@ export const TaxReportMobile = () => {
     fromDate: string,
     toDate: string
   ): Promise<PAndLApiResponse> {
-    // const url = `${process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL}/api/portfolio/pnl-fo`;
     const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL;
+    const baseUrlEquity = "https://backoffice.smcindiaonline.org/";
 
     const endpoint = SEGMENT_ENDPOINTS[segment];
+
     if (!endpoint) {
       throw new Error(`Invalid segment: ${segment}`);
     }
+    let url = "";
 
-    const url = `${baseUrl}${endpoint}`;
+    if (segment === "equity") {
+      url = `${baseUrlEquity}${endpoint}`;
+    } else {
+      url = `${baseUrl}${endpoint}`;
+    }
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
-    if (authToken) headers.authtoken = authToken;
+    if (authToken) headers.authtoken = "a337862e-c422-4c27-8572-c0b41edc7b0b";
     else if (secureToken) headers.securetoken = secureToken;
     if (Platform) headers.platform = Platform;
+    let body;
 
-    const options = {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
+    if (segment === "equity") {
+      body = JSON.stringify({
+        Party: party,
+        FromDate: format(new Date(fromDate), "yyyyMMdd"),
+        ToDate: format(new Date(toDate), "yyyyMMdd"),
+        WithSummary: true,
+      });
+    } else {
+      body = JSON.stringify({
         party_code: party,
         from_date: fromDate,
         to_date: toDate,
-      }),
+      });
+    }
+    const options = {
+      method: "POST",
+      headers,
+      body,
     };
 
     const res = await fetch(url, options);
@@ -184,27 +188,7 @@ export const TaxReportMobile = () => {
     toQuarter &&
     quarters.indexOf(fromQuarter) <= quarters.indexOf(toQuarter);
 
-  // const downloadXlsReport = async () => {
-  //   if (!isInputValid) {
-  //     toast.error("Please select valid financial year and quarters.");
-  //     return;
-  //   }
-  //   setLoading(true);
-  //   try {
-  //     const fromDate = getQuarterStartDate(financialYear, fromQuarter);
-  //     const toDate = getQuarterEndDate(financialYear, toQuarter);
-
-  //     const data = await fetchReportData(party, fromDate, toDate);
-  //     await generateExcelWithExcelJS(data, fromDate, toDate, party);
-  //   } catch (error) {
-  //     toast.error("Something went wrong while generating Excel.");
-  //     console.error(error);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
-  const downloadReport = async (type: "pdf" | "xls") => {
+  const downloadReport = async () => {
     if (!isInputValid) {
       toast.error("Please select valid financial year and quarters.");
       return;
@@ -213,50 +197,48 @@ export const TaxReportMobile = () => {
     try {
       const fromDate = getQuarterStartDate(financialYear, fromQuarter);
       const toDate = getQuarterEndDate(financialYear, toQuarter);
-      const data = await fetchReportData(segment, party, fromDate, toDate);
-      if (type === "xls") {
-        await generateTaxExcelWithExcelJS(data, fromDate, toDate, party);
-      } else {
-        await generateTaxPDF(data, fromDate, toDate, party);
-      }
+
+      const segments = [
+        "equity",
+        "currency",
+        "fo",
+        "mcx_commodity",
+        "ncdex_commodity",
+      ];
+      const data: Record<string, SegmentData | PAndLApiResponse> = {};
+      const promises = segments.map(async (segment) => {
+        try {
+          const res = await fetchReportData(segment, party, fromDate, toDate);
+          if (res) {
+            if (res?.data) {
+              data[segment] = {
+                ...res,
+                data: res.data || [],
+              };
+            } else {
+              data[segment] = { data: [] };
+            }
+          }
+        } catch (error) {
+          console.error(`Error fetching ${segment}`, error);
+        }
+      });
+
+      await Promise.allSettled(promises);
+
+      await generateTaxExcelWithExcelJS(
+        segments,
+        data,
+        fromDate,
+        toDate,
+        party
+      );
     } catch (error) {
-      toast.error("Something went wrong while generating PDF or Excel.");
-      console.error(error);
+      console.error("Error downloading report", error);
     } finally {
       setLoading(false);
     }
   };
-
-  const DrawerList = (
-    <Box
-      sx={{ width: "100%" }}
-      role="presentation"
-      onClick={toggleDrawer(false)}
-    >
-      <List sx={{ listStyle: "none", padding: 0, margin: 0 }}>
-        <ListItem disablePadding sx={{ textDecoration: "none" }}>
-          <ListItemButton onClick={() => downloadReport("pdf")}>
-            <ListItemIcon sx={{ color: "red" }}>
-              <PictureAsPdfIcon />
-            </ListItemIcon>
-            <ListItemText primary="Download as PDF" />{" "}
-          </ListItemButton>
-        </ListItem>
-      </List>
-      <Divider />
-      <List sx={{ listStyle: "none", padding: 0, margin: 0 }}>
-        <ListItem disablePadding onClick={() => downloadReport("xls")}>
-          <ListItemButton>
-            <ListItemIcon sx={{ color: "green" }}>
-              <DescriptionIcon />
-            </ListItemIcon>
-            <ListItemText primary="Download as XLS" />
-            {""}
-          </ListItemButton>
-        </ListItem>
-      </List>
-    </Box>
-  );
 
   return (
     <Box sx={{ width: "100%", p: 0 }}>
@@ -284,32 +266,7 @@ export const TaxReportMobile = () => {
         </Typography>
       </Box>
 
-      <Box sx={{ mt: 2 }}>
-        <TextField
-          variant="outlined"
-          id="outlined-select-segment"
-          select
-          label="Segment"
-          value={segment}
-          onChange={(e) => {
-            setSegment(e.target.value);
-          }}
-          fullWidth
-          size="medium"
-          sx={{
-            ...textFieldStyles,
-            "& .MuiSelect-select": {
-              display: "flex",
-              alignItems: "center",
-            },
-          }}
-        >
-          {segments?.map((segmentOption: any, index: number) => (
-            <MenuItem key={index} value={segmentOption}>
-              {segmentOption}
-            </MenuItem>
-          ))}
-        </TextField>
+      <Box sx={{ mt: 1 }}>
         <TextField
           variant="outlined"
           id="outlined-select-year"
@@ -425,7 +382,7 @@ export const TaxReportMobile = () => {
       <Button
         variant="contained"
         fullWidth
-        onClick={toggleDrawer(true)}
+        onClick={downloadReport}
         disabled={!financialYear || !fromQuarter || !toQuarter || loading}
         sx={{
           position: "fixed",
@@ -465,16 +422,6 @@ export const TaxReportMobile = () => {
           "Download Tax Report"
         )}
       </Button>
-      <Drawer
-        open={open}
-        onClose={toggleDrawer(false)}
-        anchor="bottom"
-        PaperProps={{
-          sx: { borderRadius: "8px 8px 0px 0px" },
-        }}
-      >
-        {DrawerList}
-      </Drawer>
     </Box>
   );
 };

@@ -283,6 +283,7 @@ interface PAndLReportData {
   charges?: number | string;
   realized_pnl?: number | string;
   unrealized_pnl?: number | string;
+  GainEntries?: any[];
 }
 
 export interface PAndLApiResponse {

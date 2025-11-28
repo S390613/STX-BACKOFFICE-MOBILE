@@ -81,7 +81,7 @@ export const PAndLMobile = () => {
   };
 
   const SEGMENT_ENDPOINTS: Record<string, string> = {
-    Equity: "/api/portfolio/fifo-equity-pnl",
+    Equity: "StxKartBackOffice/BoApi/STCGLTCGRepor",
     "F&O": "/api/portfolio/pnl-fo",
     Currency: "/api/portfolio/nsecurfo/pnl-fo",
     "MCX Commodity": "/api/portfolio/mcx/pnl-fo",
@@ -93,15 +93,22 @@ export const PAndLMobile = () => {
     fromDate: string,
     toDate: string
   ): Promise<PAndLApiResponse> {
-    // const url = `${process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL}/api/portfolio/pnl-fo`;
     const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL;
+    const baseUrlEquity = "https://backoffice.smcindiaonline.org/";
 
     const endpoint = SEGMENT_ENDPOINTS[segment];
+
     if (!endpoint) {
       throw new Error(`Invalid segment: ${segment}`);
     }
+    let url = "";
 
-    const url = `${baseUrl}${endpoint}`;
+    if (segment === "Equity") {
+      url = `${baseUrlEquity}${endpoint}`;
+    } else {
+      url = `${baseUrl}${endpoint}`;
+    }
+
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
@@ -109,14 +116,26 @@ export const PAndLMobile = () => {
     else if (secureToken) headers.securetoken = secureToken;
     if (Platform) headers.platform = Platform;
 
-    const options = {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
+    let body;
+
+    if (segment === "Equity") {
+      body = JSON.stringify({
+        Party: party,
+        FromDate: format(new Date(fromDate), "yyyyMMdd"),
+        ToDate: format(new Date(toDate), "yyyyMMdd"),
+        WithSummery: true,
+      });
+    } else {
+      body = JSON.stringify({
         party_code: party,
         from_date: fromDate,
         to_date: toDate,
-      }),
+      });
+    }
+    const options = {
+      method: "POST",
+      headers,
+      body,
     };
 
     const res = await fetch(url, options);
@@ -147,15 +166,24 @@ export const PAndLMobile = () => {
         formattedFromDate,
         formattedToDate
       );
-      if (data?.data?.length === 0) {
-        toast.error("No data available for the selected period.");
+      if (data?.error) {
+        toast.error(
+          data?.error?.message || "No data available for the selected period."
+        );
         setLoading(false);
         return;
       }
       if (type === "pdf") {
-        await generatePnLPDF(data, formattedFromDate, formattedToDate, party);
+        await generatePnLPDF(
+          segment,
+          data,
+          formattedFromDate,
+          formattedToDate,
+          party
+        );
       } else {
         await generatePnLExcelWithExcelJS(
+          segment,
           data,
           formattedFromDate,
           formattedToDate,

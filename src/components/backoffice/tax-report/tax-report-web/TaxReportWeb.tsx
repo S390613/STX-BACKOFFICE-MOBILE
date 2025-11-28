@@ -3,9 +3,6 @@ import {
   Box,
   Button,
   CircularProgress,
-  ListItemIcon,
-  ListItemText,
-  Menu,
   MenuItem,
   Skeleton,
   TextField,
@@ -14,8 +11,6 @@ import {
 import { useSelector } from "store";
 import toast from "react-hot-toast";
 import styles from "../tax-report-mobile/tax-report-mobile.module.css";
-import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
-import DescriptionIcon from "@mui/icons-material/Description";
 import { pAndLService } from "services/p&l";
 import { Loading } from "components/states/Loading";
 import { Error as ErrorState } from "components/states/Error";
@@ -31,8 +26,8 @@ import {
   getQuarterStartDate,
   getQuarterStartDateLabel,
 } from "utils/helperFunctions";
-import { generateTaxPDF } from "utils/generate-pnl-pdf";
 import { generateTaxExcelWithExcelJS } from "utils/generate-pnl-xls";
+import { format } from "date-fns";
 
 const quarters = ["Q1", "Q2", "Q3", "Q4"];
 
@@ -63,43 +58,35 @@ export const TaxReportWeb = () => {
     string,
     SegmentData | PAndLApiResponse
   > | null>(null);
-  const [segmentLoading, setSegmentLoading] = useState({
-    equity: true,
-    currency: true,
-    fo: true,
-    mcx_commodity: true,
-  });
+
   const [error, setError] = useState({
     equity: false,
     currency: false,
     fo: false,
     mcx_commodity: false,
+    ncdex_commodity: false,
   });
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [currentTabKey, setCurrentTabKey] = useState<string>("equity");
-  const open = Boolean(anchorEl);
   const theme = useTheme();
   const { party } = useSelector((state) => state.auth);
   const authToken = useSelector((state) => state.auth.AuthToken);
   const secureToken = useSelector((state) => state.auth.SecureToken);
   const Platform = useSelector((state) => state.auth.Platform);
 
-  const hasAnyData = useMemo(
-    () =>
-      Array.isArray(data?.[currentTabKey]?.data) &&
-      data[currentTabKey].data.length > 0,
-    [data, currentTabKey]
-  );
+  const hasAnyData = useMemo(() => {
+    const segmentData = data?.[currentTabKey]?.data;
+
+    // Equity case (object with GainEntries)
+    if (currentTabKey === "equity") {
+      const gainEntries = (segmentData as any)?.GainEntries;
+      return Array.isArray(gainEntries) && gainEntries.length > 0;
+    }
+
+    // Other segments (array case)
+    return Array.isArray(segmentData) && segmentData.length > 0;
+  }, [data, currentTabKey]);
 
   useLongLoadingToast(loading);
-
-  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
 
   const {
     data: yearListData,
@@ -165,10 +152,11 @@ export const TaxReportWeb = () => {
   }, [fromQuarter, financialYear]);
 
   const SEGMENT_ENDPOINTS: Record<string, string> = {
-    equity: "/api/portfolio/mcx/pnl-fo",
+    equity: "StxKartBackOffice/BoApi/STCGLTCGReport",
     fo: "/api/portfolio/pnl-fo",
     currency: "/api/portfolio/nsecurfo/pnl-fo",
     mcx_commodity: "/api/portfolio/mcx/pnl-fo",
+    ncdex_commodity: "/api/portfolio/ncdx/pnl-fo",
   };
 
   async function fetchReportData(
@@ -177,31 +165,47 @@ export const TaxReportWeb = () => {
     fromDate: string,
     toDate: string
   ): Promise<PAndLApiResponse> {
-    // const url = `${process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL}/api/portfolio/pnl-fo`;
     const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL;
+    const baseUrlEquity = "https://backoffice.smcindiaonline.org/";
 
     const endpoint = SEGMENT_ENDPOINTS[segment];
+
     if (!endpoint) {
       throw new Error(`Invalid segment: ${segment}`);
     }
+    let url = "";
 
-    const url = `${baseUrl}${endpoint}`;
-
+    if (segment === "equity") {
+      url = `${baseUrlEquity}${endpoint}`;
+    } else {
+      url = `${baseUrl}${endpoint}`;
+    }
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
-    if (authToken) headers.authtoken = authToken;
+    if (authToken) headers.authtoken = "a337862e-c422-4c27-8572-c0b41edc7b0b";
     else if (secureToken) headers.securetoken = secureToken;
     if (Platform) headers.platform = Platform;
+    let body;
 
-    const options = {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
+    if (segment === "equity") {
+      body = JSON.stringify({
+        Party: party,
+        FromDate: format(new Date(fromDate), "yyyyMMdd"),
+        ToDate: format(new Date(toDate), "yyyyMMdd"),
+        WithSummary: true,
+      });
+    } else {
+      body = JSON.stringify({
         party_code: party,
         from_date: fromDate,
         to_date: toDate,
-      }),
+      });
+    }
+    const options = {
+      method: "POST",
+      headers,
+      body,
     };
 
     const res = await fetch(url, options);
@@ -223,7 +227,7 @@ export const TaxReportWeb = () => {
     toQuarter &&
     quarters.indexOf(fromQuarter) <= quarters.indexOf(toQuarter);
 
-  const downloadPdfAndXlsReport = async (type: "pdf" | "xls") => {
+  const downloadXlsReport = async () => {
     if (!isInputValid) {
       toast.error("Please select valid financial year and quarters.");
       return;
@@ -232,12 +236,21 @@ export const TaxReportWeb = () => {
     try {
       const fromDate = getQuarterStartDate(financialYear, fromQuarter);
       const toDate = getQuarterEndDate(financialYear, toQuarter);
-      const segmentData = data?.[currentTabKey];
-      if (type === "pdf") {
-        await generateTaxPDF(segmentData, fromDate, toDate, party);
-      } else {
-        await generateTaxExcelWithExcelJS(segmentData, fromDate, toDate, party);
-      }
+      const segmentData = data;
+      const sheetName = [
+        "equity",
+        "currency",
+        "fo",
+        "mcx_commodity",
+        "ncdex_commodity",
+      ];
+      await generateTaxExcelWithExcelJS(
+        sheetName,
+        segmentData,
+        fromDate,
+        toDate,
+        party
+      );
     } catch (error) {
       toast.error("Something went wrong while generating Excel.");
       console.error(error);
@@ -251,62 +264,37 @@ export const TaxReportWeb = () => {
       toast.error("Please select valid financial year and quarters.");
       return;
     }
-
     setLoading(true);
-    setSegmentLoading({
-      equity: true,
-      currency: true,
-      fo: true,
-      mcx_commodity: true,
-    });
-
     const fromDate = getQuarterStartDate(financialYear, fromQuarter);
     const toDate = getQuarterEndDate(financialYear, toQuarter);
 
-    const segments = ["equity", "currency", "fo", "mcx_commodity"];
-    let firstDataLoaded = false;
+    const segments = [
+      "equity",
+      "currency",
+      "fo",
+      "mcx_commodity",
+      "ncdex_commodity",
+    ];
 
     const promises = segments.map(async (segment) => {
       try {
         const res = await fetchReportData(segment, party, fromDate, toDate);
-        if (res?.data) {
-          setData((prev) => ({ ...prev, [segment]: res }));
-          if (!firstDataLoaded) {
-            firstDataLoaded = true;
-            setLoading(false); // Stop main loader on first segment
+        if (res) {
+          if (res?.data) {
+            setData((prev) => ({ ...prev, [segment]: res }));
+          } else {
+            setData((prev) => ({ ...prev, [segment]: { ...res, data: [] } }));
           }
         }
       } catch (error) {
         console.error(`Error fetching ${segment}`, error);
         setError((prev) => ({ ...prev, [segment]: true }));
-      } finally {
-        setSegmentLoading((prev) => ({ ...prev, [segment]: false }));
       }
     });
 
     await Promise.allSettled(promises);
-
-    if (!firstDataLoaded) setLoading(false); // Fallback if no data
+    setLoading(false);
   };
-
-  const dropdownItems = [
-    {
-      label: "Download As PDF",
-      icon: <PictureAsPdfIcon fontSize="small" />,
-      onClick: () => {
-        setLoadingDownloadFile(true);
-        downloadPdfAndXlsReport("pdf");
-      },
-    },
-    {
-      label: "Download As XLS",
-      icon: <DescriptionIcon fontSize="small" />,
-      onClick: () => {
-        setLoadingDownloadFile(true);
-        downloadPdfAndXlsReport("xls");
-      },
-    },
-  ];
 
   return (
     <Box pt={1}>
@@ -447,7 +435,6 @@ export const TaxReportWeb = () => {
         <>
           <TaxReportTabs
             segmentsData={data}
-            segmentLoading={segmentLoading}
             setCurrentTabKey={setCurrentTabKey}
             error={error}
           />
@@ -457,7 +444,7 @@ export const TaxReportWeb = () => {
               <Box sx={{ mt: 3, display: "flex", justifyContent: "flex-end" }}>
                 <Button
                   variant="outlined"
-                  onClick={handleClick}
+                  onClick={downloadXlsReport}
                   disabled={
                     !financialYear || !fromQuarter || !toQuarter || loading
                   }
@@ -519,36 +506,6 @@ export const TaxReportWeb = () => {
                   )}
                 </Button>
               </Box>
-              <Menu
-                anchorEl={anchorEl}
-                open={open}
-                onClose={handleClose}
-                anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
-                transformOrigin={{ vertical: "top", horizontal: "left" }}
-                PaperProps={{
-                  sx: { py: 1, px: 2 },
-                }}
-              >
-                {dropdownItems?.map(({ label, icon, onClick }, index) => (
-                  <MenuItem
-                    key={index}
-                    onClick={() => {
-                      onClick();
-                      handleClose();
-                    }}
-                    sx={{ p: 1 }}
-                  >
-                    <ListItemIcon
-                      sx={{
-                        color: label == "Download As PDF" ? "red" : "green",
-                      }}
-                    >
-                      {icon}
-                    </ListItemIcon>
-                    <ListItemText>{label}</ListItemText>
-                  </MenuItem>
-                ))}
-              </Menu>
             </>
           )}
         </>
