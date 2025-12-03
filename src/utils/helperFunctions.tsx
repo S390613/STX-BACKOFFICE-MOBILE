@@ -167,6 +167,18 @@ export const getPurchaseAmt = (
   return sum;
 };
 
+export const getPurchaseRate = (
+  purchase_rate: number,
+  bf_rate: number,
+  exc_ass_rate: number
+) => {
+  const valid_bf_amt = bf_rate >= 0 ? bf_rate : 0;
+  const valid_exc_ass_amt = exc_ass_rate >= 0 ? exc_ass_rate : 0;
+
+  const sum = purchase_rate + valid_bf_amt + valid_exc_ass_amt;
+  return sum;
+};
+
 export const getSellAmt = (
   sell_amt: number,
   bf_amt: number,
@@ -241,22 +253,29 @@ export const sellValue = (
   return (sell_amt / sell_qty) * quantity;
 };
 
-export const calcRealizedPercent = (
-  purchase_rate: number,
-  sellRate: number
-) => {
-  if (!purchase_rate || purchase_rate === 0) return 0; // cannot divide by zero
-  if (!sellRate || sellRate === 0) return 0; // no sell → no realized %
+export const calcRealizedPercent = (row: any) => {
+  const purchaseAmt = getPurchaseAmt(
+    row?.purchase_amt,
+    row?.bf_amt,
+    row?.exc_ass_amt || 0
+  );
 
-  return ((sellRate - purchase_rate) / purchase_rate) * 100;
+  if (!purchaseAmt || purchaseAmt === 0) return 0;
+  if (row?.realized_pnl === 0) return 0;
+
+  return (row?.realized_pnl / purchaseAmt) * 100;
 };
 
-export const calcUnrealizedPercent = (
-  purchase_rate: number,
-  cl_rate: number
-) => {
-  if (!purchase_rate || purchase_rate === 0) return 0; // cannot divide by zero
-  if (!cl_rate || cl_rate === 0) return 0; // no sell → no realized %
+export const calcUnrealizedPercent = (row: any) => {
+  const purchaseAmt = getPurchaseAmt(
+    row?.purchase_amt,
+    row?.bf_amt,
+    row?.exc_ass_amt || 0
+  );
 
-  return ((cl_rate - purchase_rate) / purchase_rate) * 100;
+  if (!purchaseAmt || purchaseAmt === 0) return 0;
+
+  if (row?.unrealized_pnl === 0) return 0;
+
+  return (row?.unrealized_pnl / purchaseAmt) * 100;
 };

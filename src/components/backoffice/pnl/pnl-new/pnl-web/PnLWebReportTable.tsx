@@ -11,6 +11,7 @@ import {
 import { PAndLApiResponse } from "types/backoffice";
 import {
   buyValue,
+  calcUnrealizedPercent,
   getFinalQty,
   getPurchaseAmt,
   getPurchaseQuantity,
@@ -154,11 +155,8 @@ export default function PnLWebReportTable({ data }: PAndLApiResponse) {
                     typeof rawValue === "number" && rawValue < 0;
 
                   let percent: string | null = null;
-                  if (isUnrealizedPnL && row.purchase_amt !== 0) {
-                    percent =
-                      ((row.unrealized_pnl / row.purchase_amt) * 100).toFixed(
-                        2
-                      ) + "%";
+                  if (isUnrealizedPnL) {
+                    percent = calcUnrealizedPercent(row).toFixed(2) + "%";
                   }
 
                   return (
