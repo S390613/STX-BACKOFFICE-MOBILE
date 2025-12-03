@@ -154,3 +154,109 @@ export const getQuarterEndDateLabel = (
     </Box>
   );
 };
+
+export const getPurchaseAmt = (
+  purchase_amt: number,
+  bf_amt: number,
+  exc_ass_amt: number
+) => {
+  const valid_bf_amt = bf_amt >= 0 ? bf_amt : 0;
+  const valid_exc_ass_amt = exc_ass_amt >= 0 ? exc_ass_amt : 0;
+
+  const sum = purchase_amt + valid_bf_amt + valid_exc_ass_amt;
+  return sum;
+};
+
+export const getSellAmt = (
+  sell_amt: number,
+  bf_amt: number,
+  exc_ass_amt: number
+) => {
+  const valid_bf_amt = bf_amt <= 0 ? Math.abs(bf_amt) : 0;
+  const valid_exc_ass_amt = exc_ass_amt <= 0 ? Math.abs(exc_ass_amt) : 0;
+
+  const sum = sell_amt + valid_bf_amt + valid_exc_ass_amt;
+  return sum;
+};
+
+export const getPurchaseQuantity = (
+  purchase_qty: number,
+  bf_qty: number,
+  exc_ass_qty: number
+) => {
+  const valid_bf_qty = bf_qty >= 0 ? bf_qty : 0;
+  const valid_exc_ass_qty = exc_ass_qty >= 0 ? exc_ass_qty : 0;
+
+  const sum = purchase_qty + valid_bf_qty + valid_exc_ass_qty;
+  return sum;
+};
+
+export const getSellQuantity = (
+  sell_qty: number,
+  bf_qty: number,
+  exc_ass_qty: number
+) => {
+  const valid_bf_qty = bf_qty <= 0 ? Math.abs(bf_qty) : 0;
+  const valid_exc_ass_qty = exc_ass_qty <= 0 ? Math.abs(exc_ass_qty) : 0;
+
+  const sum = sell_qty + valid_bf_qty + valid_exc_ass_qty;
+  return sum;
+};
+
+export const getFinalQty = (row: any) => {
+  const purchase = getPurchaseQuantity(
+    row.purchase_qty,
+    row.bf_qty,
+    row.exc_ass_qty
+  );
+  const sell = getSellQuantity(row.sell_qty, row.bf_qty, row.exc_ass_qty);
+  let finalQty;
+
+  if (purchase > 0 && sell > 0) {
+    finalQty = Math.min(purchase, sell);
+  } else {
+    finalQty = purchase || sell;
+  }
+
+  return Math.max(1, finalQty);
+};
+
+export const buyValue = (
+  purchase_amt: number,
+  purchase_qty: number,
+  quantity: number
+) => {
+  if (purchase_amt == 0) return 0;
+  if (purchase_qty == 0) return 0;
+  return (purchase_amt / purchase_qty) * quantity;
+};
+
+export const sellValue = (
+  sell_amt: number,
+  sell_qty: number,
+  quantity: number
+) => {
+  if (sell_amt == 0) return 0;
+  if (sell_qty == 0) return 0;
+  return (sell_amt / sell_qty) * quantity;
+};
+
+export const calcRealizedPercent = (
+  purchase_rate: number,
+  sellRate: number
+) => {
+  if (!purchase_rate || purchase_rate === 0) return 0; // cannot divide by zero
+  if (!sellRate || sellRate === 0) return 0; // no sell → no realized %
+
+  return ((sellRate - purchase_rate) / purchase_rate) * 100;
+};
+
+export const calcUnrealizedPercent = (
+  purchase_rate: number,
+  cl_rate: number
+) => {
+  if (!purchase_rate || purchase_rate === 0) return 0; // cannot divide by zero
+  if (!cl_rate || cl_rate === 0) return 0; // no sell → no realized %
+
+  return ((cl_rate - purchase_rate) / purchase_rate) * 100;
+};

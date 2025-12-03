@@ -9,6 +9,15 @@ import {
   useTheme,
 } from "@mui/material";
 import { PAndLApiResponse } from "types/backoffice";
+import {
+  buyValue,
+  getFinalQty,
+  getPurchaseAmt,
+  getPurchaseQuantity,
+  getSellAmt,
+  getSellQuantity,
+  sellValue,
+} from "utils/helperFunctions";
 
 const columns = [
   { id: "contractname", label: "Symbol" },
@@ -23,52 +32,6 @@ const columns = [
 
 export default function PnLWebReportTable({ data }: PAndLApiResponse) {
   const theme = useTheme();
-
-  const getPurchaseQuantity = (
-    purchase_qty: number,
-    bf_qty: number,
-    exc_ass_qty: number
-  ) => {
-    const valid_bf_qty = bf_qty >= 0 ? bf_qty : 0;
-    const valid_exc_ass_qty = exc_ass_qty >= 0 ? exc_ass_qty : 0;
-
-    const sum = purchase_qty + valid_bf_qty + valid_exc_ass_qty;
-    return sum;
-  };
-
-  const getSellQuantity = (
-    sell_qty: number,
-    bf_qty: number,
-    exc_ass_qty: number
-  ) => {
-    const valid_bf_qty = bf_qty <= 0 ? Math.abs(bf_qty) : 0;
-    const valid_exc_ass_qty = exc_ass_qty <= 0 ? Math.abs(exc_ass_qty) : 0;
-
-    const sum = sell_qty + valid_bf_qty + valid_exc_ass_qty;
-    return sum;
-  };
-
-  const getFinalQty = (row: any) =>
-    Math.min(
-      getPurchaseQuantity(row.purchase_qty, row.bf_qty, row.exc_ass_qty),
-      getSellQuantity(row.sell_qty, row.bf_qty, row.exc_ass_qty)
-    );
-
-  const buyValue = (
-    purchase_amt: number,
-    purchase_qty: number,
-    quantity: number
-  ) => {
-    if (purchase_amt == 0) return 0;
-    if (purchase_qty == 0) return 0;
-    return (purchase_amt / purchase_qty) * quantity;
-  };
-
-  const sellValue = (sell_amt: number, sell_qty: number, quantity: number) => {
-    if (sell_amt == 0) return 0;
-    if (sell_qty == 0) return 0;
-    return (sell_amt / sell_qty) * quantity;
-  };
 
   return (
     <Box
@@ -134,8 +97,23 @@ export default function PnLWebReportTable({ data }: PAndLApiResponse) {
         >
           {data?.map((row: any, rowIndex: number) => {
             const qty = getFinalQty(row);
-            const buy_value = buyValue(row.purchase_amt, row.purchase_qty, qty);
-            const sell_value = sellValue(row.sell_amt, row.sell_qty, qty);
+
+            const buy_value = buyValue(
+              getPurchaseAmt(row.purchase_amt, row.bf_amt, row.exc_ass_amt),
+              getPurchaseQuantity(
+                row.purchase_qty,
+                row.bf_qty,
+                row.exc_ass_qty
+              ),
+              qty
+            );
+
+            const sell_value = sellValue(
+              getSellAmt(row.sell_amt, row.bf_amt, row.exc_ass_amt),
+              getSellQuantity(row.sell_qty, row.bf_qty, row.exc_ass_qty),
+              qty
+            );
+
             return (
               <TableRow key={rowIndex} hover>
                 {columns.map((column) => {
@@ -145,14 +123,14 @@ export default function PnLWebReportTable({ data }: PAndLApiResponse) {
                     rawValue = qty;
                   }
                   if (column.id === "buy_avg") {
-                    rawValue = qty === 0 ? 0 : row.purchase_amt / qty;
+                    rawValue = qty === 0 ? 0 : buy_value / qty;
                   }
                   if (column.id === "buy_value") {
                     rawValue = buy_value;
                   }
 
                   if (column.id === "sell_avg") {
-                    rawValue = qty === 0 ? 0 : row.sell_amt / qty;
+                    rawValue = qty === 0 ? 0 : sell_value / qty;
                   }
 
                   if (column.id === "sell_value") {
