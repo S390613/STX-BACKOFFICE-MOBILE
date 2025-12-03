@@ -41,7 +41,7 @@ export const generatePnLExcelWithExcelJS = async (
   });
 
   const total_charges = Number(
-    data?.total_pnl?.total_charges || 0
+    (data?.total_pnl?.total_charges || 0) + (data?.total_pnl?.total_stt || 0)
   ).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -99,7 +99,7 @@ export const generatePnLExcelWithExcelJS = async (
   worksheet.getCell("A13").value = `Summary`;
   worksheet.getCell("A13").font = { bold: true };
 
-  worksheet.getCell("A14").value = `Charges :    ${total_charges}`;
+  worksheet.getCell("A14").value = `Charges & Taxes :    ${total_charges}`;
   worksheet.getCell("A15").value = `Other Credit & Debit :    ${0.0}`;
 
   worksheet.getCell("A16").value = `Realized P&L :    ${realized}`;
@@ -153,26 +153,20 @@ export const generatePnLExcelWithExcelJS = async (
         getPurchaseAmt(rec.purchase_amt, rec.bf_amt, rec.exc_ass_amt),
         getPurchaseQuantity(rec.purchase_qty, rec.bf_qty, rec.exc_ass_qty),
         Number(getFinalQty(rec))
-      ),
+      )?.toFixed(2),
       sellValue(
         getSellAmt(rec.sell_amt, rec.bf_amt, rec.exc_ass_amt),
         getSellQuantity(rec.sell_qty, rec.bf_qty, rec.exc_ass_qty),
         Number(getFinalQty(rec))
-      ),
+      )?.toFixed(2),
       parseFloat(rec?.realized_pnl || 0).toFixed(2),
-      calcRealizedPercent(
-        parseFloat(rec?.purchase_rate || 0),
-        parseFloat(rec?.sell_rate || 0)
-      ).toFixed(2),
+      calcRealizedPercent(rec).toFixed(2),
       parseFloat(rec?.cl_rate || 0).toFixed(2),
       parseInt(rec?.net_qty || 0),
       parseInt(rec?.open_qty_type || 0),
-      parseInt(rec?.open_value || 0),
+      parseInt(rec?.open_value || 0)?.toFixed(2),
       parseFloat(rec.unrealized_pnl || 0).toFixed(2),
-      calcUnrealizedPercent(
-        parseFloat(rec?.purchase_rate || 0),
-        parseFloat(rec?.cl_rate || 0)
-      ).toFixed(2),
+      calcUnrealizedPercent(rec).toFixed(2),
     ];
     const row = worksheet.addRow(rowData);
 
@@ -186,12 +180,12 @@ export const generatePnLExcelWithExcelJS = async (
         right: { style: "thin" },
       };
     });
+    row.getCell(2).alignment = { horizontal: "left" };
   });
 
   worksheet.columns.forEach((col, i) => {
     col.width = 15;
   });
-
   worksheet.getColumn(2).width = 30;
 
   const buffer = await workbook.xlsx.writeBuffer();
@@ -370,15 +364,16 @@ async function createDefaultTaxSheet(
           getPurchaseAmt(rec.purchase_amt, rec.bf_amt, rec.exc_ass_amt),
           getPurchaseQuantity(rec.purchase_qty, rec.bf_qty, rec.exc_ass_qty),
           Number(getFinalQty(rec))
-        ),
+        )?.toFixed(2),
         sellValue(
           getSellAmt(rec.sell_amt, rec.bf_amt, rec.exc_ass_amt),
           getSellQuantity(rec.sell_qty, rec.bf_qty, rec.exc_ass_qty),
           Number(getFinalQty(rec))
-        ),
+        )?.toFixed(2),
         parseFloat(rec.realized_pnl || 0).toFixed(2),
       ]);
       styleRow(row);
+      row.getCell(2).alignment = { horizontal: "left" };
     });
 
     worksheet.addRow([]);
@@ -388,7 +383,11 @@ async function createDefaultTaxSheet(
 
   addSection("Futures", future_data);
 
-  worksheet.columns.forEach((col: any) => (col.width = 18));
+  worksheet.columns.forEach((col: any, i: number) => {
+    col.width = 18;
+  });
+
+  worksheet.getColumn(2).width = 30;
 }
 
 async function createTaxSheetEquity(

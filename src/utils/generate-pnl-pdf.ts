@@ -64,7 +64,7 @@ export const generatePnLPDF = (
   doc.text("P&L Report", 4, 36);
 
   const total_charges = Number(
-    data?.total_pnl?.total_charges || 0
+    (data?.total_pnl?.total_charges || 0) + (data?.total_pnl?.total_stt || 0)
   ).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -95,7 +95,7 @@ export const generatePnLPDF = (
   doc.text("Summary", 4, 60);
 
   doc.setFont("helvetica", "normal");
-  doc.text(`Charges: ${total_charges}`, 4, 68);
+  doc.text(`Charges & Taxes: ${total_charges}`, 4, 68);
   doc.text(`Other Credit & Debit: 0`, 4, 72);
   doc.text(`Realized P&L: ${realized}`, 4, 76);
   doc.text(`Unrealized P&L: ${unrealized}`, 4, 80);
@@ -135,26 +135,20 @@ export const generatePnLPDF = (
         getPurchaseAmt(rec.purchase_amt, rec.bf_amt, rec.exc_ass_amt),
         getPurchaseQuantity(rec.purchase_qty, rec.bf_qty, rec.exc_ass_qty),
         Number(getFinalQty(rec))
-      ),
+      )?.toFixed(2),
       sell_value: sellValue(
         getSellAmt(rec.sell_amt, rec.bf_amt, rec.exc_ass_amt),
         getSellQuantity(rec.sell_qty, rec.bf_qty, rec.exc_ass_qty),
         Number(getFinalQty(rec))
-      ),
+      )?.toFixed(2),
       realized_pnl: Number(rec.realized_pnl || 0).toFixed(2),
-      realized_pct: calcRealizedPercent(
-        parseFloat(rec?.purchase_rate || 0),
-        parseFloat(rec?.sell_rate || 0)
-      ).toFixed(2),
+      realized_pct: calcRealizedPercent(rec).toFixed(2),
       cl_rate: Number(rec.cl_rate || 0).toFixed(2),
       open_qty: rec.net_qty,
       open_qty_type: rec.open_qty_type || "-",
       open_value: rec.open_value || "0",
       unrealized_pnl: Number(rec.unrealized_pnl || 0).toFixed(2),
-      unrealized_pct: calcUnrealizedPercent(
-        parseFloat(rec?.purchase_rate || 0),
-        parseFloat(rec?.cl_rate || 0)
-      ).toFixed(2),
+      unrealized_pct: calcUnrealizedPercent(rec).toFixed(2),
     };
   });
 
