@@ -1,5 +1,16 @@
 import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
+import {
+  buyValue,
+  calcRealizedPercent,
+  calcUnrealizedPercent,
+  getFinalQty,
+  getPurchaseAmt,
+  getPurchaseQuantity,
+  getSellAmt,
+  getSellQuantity,
+  sellValue,
+} from "./helperFunctions";
 
 async function fetchImageBuffer(url: any) {
   const response = await fetch(url);
@@ -95,20 +106,6 @@ export const generatePnLExcelWithExcelJS = async (
   worksheet.getCell("A17").value = `Unrealized P&L :    ${unrealized}`;
   worksheet.addRow([]);
 
-  const calcRealizedPercent = (purchase_rate: number, sellRate: number) => {
-    if (!purchase_rate || purchase_rate === 0) return 0; // cannot divide by zero
-    if (!sellRate || sellRate === 0) return 0; // no sell → no realized %
-
-    return ((sellRate - purchase_rate) / purchase_rate) * 100;
-  };
-
-  const calcUnrealizedPercent = (purchase_rate: number, cl_rate: number) => {
-    if (!purchase_rate || purchase_rate === 0) return 0; // cannot divide by zero
-    if (!cl_rate || cl_rate === 0) return 0; // no sell → no realized %
-
-    return ((cl_rate - purchase_rate) / purchase_rate) * 100;
-  };
-
   const columns = [
     "S.No",
     "Symbol",
@@ -146,88 +143,21 @@ export const generatePnLExcelWithExcelJS = async (
     };
   });
 
-  const getPurchaseQuantity = (
-    purchase_qty: number,
-    bf_qty: number,
-    exc_ass_qty: number
-  ) => {
-    const valid_bf_qty = bf_qty >= 0 ? bf_qty : 0;
-    const valid_exc_ass_qty = exc_ass_qty >= 0 ? exc_ass_qty : 0;
-
-    const sum = purchase_qty + valid_bf_qty + valid_exc_ass_qty;
-    return sum;
-  };
-
-  const getSellQuantity = (
-    sell_qty: number,
-    bf_qty: number,
-    exc_ass_qty: number
-  ) => {
-    const valid_bf_qty = bf_qty <= 0 ? Math.abs(bf_qty) : 0;
-    const valid_exc_ass_qty = exc_ass_qty <= 0 ? Math.abs(exc_ass_qty) : 0;
-
-    const sum = sell_qty + valid_bf_qty + valid_exc_ass_qty;
-    return sum;
-  };
-
-  const buyValue = (
-    purchase_amt: number,
-    purchase_qty: number,
-    quantity: number
-  ) => {
-    if (purchase_amt == 0) return 0;
-    if (purchase_qty == 0) return 0;
-    return (purchase_amt / purchase_qty) * quantity;
-  };
-
-  const sellValue = (sell_amt: number, sell_qty: number, quantity: number) => {
-    if (sell_amt == 0) return 0;
-    if (sell_qty == 0) return 0;
-    return (sell_amt / sell_qty) * quantity;
-  };
-
   (data.data || []).forEach((rec: any, index: number) => {
     const rowData = [
       index + 1,
       rec?.contractname || "",
       rec?.isin || "",
-      Number(
-        Math.min(
-          getPurchaseQuantity(
-            rec?.purchase_qty,
-            rec?.bf_qty,
-            rec?.exc_ass_qty
-          ) || 0,
-          getSellQuantity(rec?.sell_qty, rec?.bf_qty, rec?.exc_ass_qty) || 0
-        )
-      ),
+      Number(getFinalQty(rec)),
       buyValue(
-        rec?.purchase_amt,
-        rec?.purchase_qty,
-        Number(
-          Math.min(
-            getPurchaseQuantity(
-              rec?.purchase_qty,
-              rec?.bf_qty,
-              rec?.exc_ass_qty
-            ) || 0,
-            getSellQuantity(rec?.sell_qty, rec?.bf_qty, rec?.exc_ass_qty) || 0
-          )
-        )
+        getPurchaseAmt(rec.purchase_amt, rec.bf_amt, rec.exc_ass_amt),
+        getPurchaseQuantity(rec.purchase_qty, rec.bf_qty, rec.exc_ass_qty),
+        Number(getFinalQty(rec))
       ),
       sellValue(
-        rec?.sell_amt,
-        rec?.sell_qty,
-        Number(
-          Math.min(
-            getPurchaseQuantity(
-              rec?.purchase_qty,
-              rec?.bf_qty,
-              rec?.exc_ass_qty
-            ) || 0,
-            getSellQuantity(rec?.sell_qty, rec?.bf_qty, rec?.exc_ass_qty) || 0
-          )
-        )
+        getSellAmt(rec.sell_amt, rec.bf_amt, rec.exc_ass_amt),
+        getSellQuantity(rec.sell_qty, rec.bf_qty, rec.exc_ass_qty),
+        Number(getFinalQty(rec))
       ),
       parseFloat(rec?.realized_pnl || 0).toFixed(2),
       calcRealizedPercent(
@@ -421,45 +351,6 @@ async function createDefaultTaxSheet(
     });
   };
 
-  const getPurchaseQuantity = (
-    purchase_qty: number,
-    bf_qty: number,
-    exc_ass_qty: number
-  ) => {
-    const valid_bf_qty = bf_qty >= 0 ? bf_qty : 0;
-    const valid_exc_ass_qty = exc_ass_qty >= 0 ? exc_ass_qty : 0;
-
-    const sum = purchase_qty + valid_bf_qty + valid_exc_ass_qty;
-    return sum;
-  };
-
-  const getSellQuantity = (
-    sell_qty: number,
-    bf_qty: number,
-    exc_ass_qty: number
-  ) => {
-    const valid_bf_qty = bf_qty <= 0 ? Math.abs(bf_qty) : 0;
-    const valid_exc_ass_qty = exc_ass_qty <= 0 ? Math.abs(exc_ass_qty) : 0;
-
-    const sum = sell_qty + valid_bf_qty + valid_exc_ass_qty;
-    return sum;
-  };
-
-  const buyValue = (
-    purchase_amt: number,
-    purchase_qty: number,
-    quantity: number
-  ) => {
-    if (purchase_amt == 0) return 0;
-    if (purchase_qty == 0) return 0;
-    return (purchase_amt / purchase_qty) * quantity;
-  };
-  const sellValue = (sell_amt: number, sell_qty: number, quantity: number) => {
-    if (sell_amt == 0) return 0;
-    if (sell_qty == 0) return 0;
-    return (sell_amt / sell_qty) * quantity;
-  };
-
   const addSection = (title: string, rows: any[]) => {
     const tRow = worksheet.addRow([title]);
     tRow.font = { bold: true };
@@ -474,43 +365,16 @@ async function createDefaultTaxSheet(
       const row = worksheet.addRow([
         index + 1,
         rec.contractname || "",
-        Number(
-          Math.min(
-            getPurchaseQuantity(
-              rec?.purchase_qty,
-              rec?.bf_qty,
-              rec?.exc_ass_qty
-            ) || 0,
-            getSellQuantity(rec?.sell_qty, rec?.bf_qty, rec?.exc_ass_qty) || 0
-          )
-        ),
+        Number(getFinalQty(rec)),
         buyValue(
-          rec?.purchase_amt,
-          rec?.purchase_qty,
-          Number(
-            Math.min(
-              getPurchaseQuantity(
-                rec?.purchase_qty,
-                rec?.bf_qty,
-                rec?.exc_ass_qty
-              ) || 0,
-              getSellQuantity(rec?.sell_qty, rec?.bf_qty, rec?.exc_ass_qty) || 0
-            )
-          )
+          getPurchaseAmt(rec.purchase_amt, rec.bf_amt, rec.exc_ass_amt),
+          getPurchaseQuantity(rec.purchase_qty, rec.bf_qty, rec.exc_ass_qty),
+          Number(getFinalQty(rec))
         ),
         sellValue(
-          rec?.sell_amt,
-          rec?.sell_qty,
-          Number(
-            Math.min(
-              getPurchaseQuantity(
-                rec?.purchase_qty,
-                rec?.bf_qty,
-                rec?.exc_ass_qty
-              ) || 0,
-              getSellQuantity(rec?.sell_qty, rec?.bf_qty, rec?.exc_ass_qty) || 0
-            )
-          )
+          getSellAmt(rec.sell_amt, rec.bf_amt, rec.exc_ass_amt),
+          getSellQuantity(rec.sell_qty, rec.bf_qty, rec.exc_ass_qty),
+          Number(getFinalQty(rec))
         ),
         parseFloat(rec.realized_pnl || 0).toFixed(2),
       ]);

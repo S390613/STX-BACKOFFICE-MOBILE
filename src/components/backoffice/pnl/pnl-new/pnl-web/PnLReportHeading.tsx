@@ -7,12 +7,16 @@ interface PnLReportHeadingsProps {
 
 export default function PnLReportHeading({ data }: PnLReportHeadingsProps) {
   const theme = useTheme();
+  const finalCharges = (data?.total_charges ?? 0) + (data?.total_stt ?? 0);
   const pnlHeadings = [
     { label: "Realized P&L", value: data?.total_realized_pnl ?? 0 },
-    { label: "Charges & Taxes", value: data?.total_charges ?? 0 },
+    {
+      label: "Charges & Taxes",
+      value: finalCharges,
+    },
     {
       label: "Net Realized P&L",
-      value: (data?.total_realized_pnl ?? 0) - (data?.total_charges ?? 0),
+      value: (data?.total_realized_pnl ?? 0) - finalCharges,
     },
     { label: "Unrealized P&L", value: data?.total_unrealized_pnl ?? 0 },
   ];
