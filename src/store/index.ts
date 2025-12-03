@@ -11,12 +11,14 @@ import { portfolioService } from "services/portfolio";
 import { solrService } from "services/search";
 import { appSlice } from "./app.slice";
 import { authSlice } from "./auth.slice";
+import { ledgerService } from "services/ledger";
 
 const reducer = combineReducers({
   [portfolioService.reducerPath]: portfolioService.reducer,
   [backofficeService.reducerPath]: backofficeService.reducer,
   [pAndLService.reducerPath]: pAndLService.reducer,
   [feedService.reducerPath]: feedService.reducer,
+  [ledgerService.reducerPath]: ledgerService.reducer,
   [solrService.reducerPath]: solrService.reducer,
   [appSlice.name]: appSlice.reducer,
   [authSlice.name]: authSlice.reducer,
@@ -31,6 +33,7 @@ export const store = configureStore({
       feedService.middleware,
       solrService.middleware,
       pAndLService.middleware,
+      ledgerService.middleware,
     ]);
   },
 });

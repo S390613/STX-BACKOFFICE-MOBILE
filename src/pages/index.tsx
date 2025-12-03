@@ -161,7 +161,9 @@ export default function Home({
       }
     }
     return () => {
-      if (timeout) clearTimeout(timeout);
+      if (timeout) {
+        clearTimeout(timeout);
+      }
     };
   }, [router.isReady, session, SecureToken, OdinSessionToken]);
 
