@@ -154,7 +154,7 @@ export const TaxReportWeb = () => {
   const SEGMENT_ENDPOINTS: Record<string, string> = {
     equity: "StxKartBackOffice/BoApi/STCGLTCGReport",
     fo: "/api/portfolio/pnl-fo",
-    currency: "/api/portfolio/nsecurfo/pnl-fo",
+    currency: "/api/portfolio/curfo/pnl-fo",
     mcx_commodity: "/api/portfolio/mcx/pnl-fo",
     ncdex_commodity: "/api/portfolio/ncdx/pnl-fo",
   };

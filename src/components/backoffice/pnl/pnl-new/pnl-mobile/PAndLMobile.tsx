@@ -83,7 +83,7 @@ export const PAndLMobile = () => {
   const SEGMENT_ENDPOINTS: Record<string, string> = {
     Equity: "StxKartBackOffice/BoApi/STCGLTCGRepor",
     "F&O": "/api/portfolio/pnl-fo",
-    Currency: "/api/portfolio/nsecurfo/pnl-fo",
+    Currency: "/api/portfolio/curfo/pnl-fo",
     "MCX Commodity": "/api/portfolio/mcx/pnl-fo",
   };
 
