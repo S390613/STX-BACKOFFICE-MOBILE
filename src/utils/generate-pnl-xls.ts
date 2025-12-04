@@ -150,13 +150,13 @@ export const generatePnLExcelWithExcelJS = async (
       rec?.isin || "",
       Number(getFinalQty(rec)),
       buyValue(
-        getPurchaseAmt(rec.purchase_amt, rec.bf_amt, rec.exc_ass_amt),
-        getPurchaseQuantity(rec.purchase_qty, rec.bf_qty, rec.exc_ass_qty),
+        getPurchaseAmt(rec.purchase_amt, rec.bf_amt, rec.ex_amt),
+        getPurchaseQuantity(rec.purchase_qty, rec.bf_qty, rec.ex_qty),
         Number(getFinalQty(rec))
       )?.toFixed(2),
       sellValue(
-        getSellAmt(rec.sell_amt, rec.bf_amt, rec.exc_ass_amt),
-        getSellQuantity(rec.sell_qty, rec.bf_qty, rec.exc_ass_qty),
+        getSellAmt(rec.sell_amt, rec.bf_amt, rec.ass_amt),
+        getSellQuantity(rec.sell_qty, rec.bf_qty, rec.ass_qty),
         Number(getFinalQty(rec))
       )?.toFixed(2),
       parseFloat(rec?.realized_pnl || 0).toFixed(2),
@@ -361,13 +361,13 @@ async function createDefaultTaxSheet(
         rec.contractname || "",
         Number(getFinalQty(rec)),
         buyValue(
-          getPurchaseAmt(rec.purchase_amt, rec.bf_amt, rec.exc_ass_amt),
-          getPurchaseQuantity(rec.purchase_qty, rec.bf_qty, rec.exc_ass_qty),
+          getPurchaseAmt(rec.purchase_amt, rec.bf_amt, rec.ex_amt),
+          getPurchaseQuantity(rec.purchase_qty, rec.bf_qty, rec.ex_qty),
           Number(getFinalQty(rec))
         )?.toFixed(2),
         sellValue(
-          getSellAmt(rec.sell_amt, rec.bf_amt, rec.exc_ass_amt),
-          getSellQuantity(rec.sell_qty, rec.bf_qty, rec.exc_ass_qty),
+          getSellAmt(rec.sell_amt, rec.bf_amt, rec.ass_amt),
+          getSellQuantity(rec.sell_qty, rec.bf_qty, rec.ass_qty),
           Number(getFinalQty(rec))
         )?.toFixed(2),
         parseFloat(rec.realized_pnl || 0).toFixed(2),
