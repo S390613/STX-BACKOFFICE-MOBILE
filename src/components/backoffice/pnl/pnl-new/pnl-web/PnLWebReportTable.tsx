@@ -100,18 +100,14 @@ export default function PnLWebReportTable({ data }: PAndLApiResponse) {
             const qty = getFinalQty(row);
 
             const buy_value = buyValue(
-              getPurchaseAmt(row.purchase_amt, row.bf_amt, row.exc_ass_amt),
-              getPurchaseQuantity(
-                row.purchase_qty,
-                row.bf_qty,
-                row.exc_ass_qty
-              ),
+              getPurchaseAmt(row.purchase_amt, row.bf_amt, row.ex_amt),
+              getPurchaseQuantity(row.purchase_qty, row.bf_qty, row.ex_qty),
               qty
             );
 
             const sell_value = sellValue(
-              getSellAmt(row.sell_amt, row.bf_amt, row.exc_ass_amt),
-              getSellQuantity(row.sell_qty, row.bf_qty, row.exc_ass_qty),
+              getSellAmt(row.sell_amt, row.bf_amt, row.ass_amt),
+              getSellQuantity(row.sell_qty, row.bf_qty, row.ass_qty),
               qty
             );
 
