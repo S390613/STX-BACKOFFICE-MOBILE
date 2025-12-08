@@ -154,6 +154,11 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
   const isLightTheme = theme.palette.mode === "light";
   const isMobile = useMediaQuery("(max-width:600px)");
 
+  const financialYearArray = dateFilterConfig["Financial Year"];
+
+  const minDateFY = financialYearArray[0]?.[1]?.dateRange?.fromDate;
+  const maxDateFY = financialYearArray[0]?.[0]?.dateRange?.toDate;
+
   const toggleTooltip = () => {
     if (!isVisible) {
       if (wasReset) {
@@ -310,7 +315,7 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                           (filters: any, index: number) => {
                             return (
                               <Stack direction={"row"} gap={2} key={index}>
-                                {filters.map((filter: any, index: number) => {
+                                {filters?.map((filter: any, index: number) => {
                                   return (
                                     <StyledDateFilterOptions
                                       key={index}
@@ -372,6 +377,7 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                           format="dd MMM yyyy"
                           placement="top-start"
                           desktopModeMediaQuery="@media (min-width:0px)"
+                          minDate={makeDateNew(minDateFY, "yyyy-MM-dd")}
                           maxDate={makeDateNew(dateFilter.toDate, "yyyy-MM-dd")}
                           value={makeDateNew(dateFilter.fromDate, "yyyy-MM-dd")}
                           onChange={(value: Date | null) => {
@@ -404,6 +410,7 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                             dateFilter.fromDate,
                             "yyyy-MM-dd"
                           )}
+                          maxDate={makeDateNew(maxDateFY, "yyyy-MM-dd")}
                           onChange={(value: Date | null) => {
                             let newToDate = value
                               ? makeStringNew(value, "yyyy-MM-dd")
@@ -622,7 +629,7 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                           (filters: any, index: number) => {
                             return (
                               <Stack direction={"row"} gap={2} key={index}>
-                                {filters.map((filter: any, index: number) => {
+                                {filters?.map((filter: any, index: number) => {
                                   return (
                                     <StyledDateFilterOptions
                                       key={index}
@@ -685,6 +692,7 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                           format="dd MMM yyyy"
                           placement="top-start"
                           desktopModeMediaQuery="@media (min-width:0px)" // <-- Add this line
+                          minDate={makeDateNew(minDateFY, "yyyy-MM-dd")}
                           maxDate={makeDateNew(dateFilter.toDate, "yyyy-MM-dd")}
                           value={makeDateNew(dateFilter.fromDate, "yyyy-MM-dd")}
                           onChange={(value: Date | null) => {
@@ -717,6 +725,7 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                             dateFilter.fromDate,
                             "yyyy-MM-dd"
                           )}
+                          maxDate={makeDateNew(maxDateFY, "yyyy-MM-dd")}
                           onChange={(value: Date | null) => {
                             let newToDate = value
                               ? makeStringNew(value, "yyyy-MM-dd")
