@@ -114,10 +114,10 @@ export const TaxReportMobile = () => {
 
   const SEGMENT_ENDPOINTS: Record<string, string> = {
     equity: "StxKartBackOffice/BoApi/STCGLTCGReport",
-    fo: "/api/portfolio/pnl-fo",
-    currency: "/api/portfolio/curfo/pnl-fo",
-    mcx_commodity: "/api/portfolio/mcx/pnl-fo",
-    ncdex_commodity: "/api/portfolio/ncdx/pnl-fo",
+    fo: "/api/portfolio/tax/pnl-fo",
+    currency: "/api/portfolio/tax/curfo/pnl-fo",
+    mcx_commodity: "/api/portfolio/tax/mcx/pnl-fo",
+    ncdex_commodity: "/api/portfolio/tax/ncdx/pnl-fo",
   };
 
   async function fetchReportData(
