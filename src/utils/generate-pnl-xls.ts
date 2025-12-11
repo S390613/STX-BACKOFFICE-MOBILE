@@ -2,6 +2,8 @@ import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
 import {
   buyValue,
+  calcPnlEquityRealizedPercent,
+  calcPnlEquityUnrealizedPercent,
   calcRealizedPercent,
   calcUnrealizedPercent,
   getFinalQty,
@@ -16,6 +18,177 @@ async function fetchImageBuffer(url: any) {
   const response = await fetch(url);
   return await response.arrayBuffer();
 }
+
+export const generatePnLEquityExcelWithExcelJS = async (
+  sheetName: string,
+  data: any,
+  fromDate: string,
+  toDate: string,
+  party: string
+) => {
+  const workbook = new ExcelJS.Workbook();
+  const worksheet = workbook.addWorksheet(`${sheetName}` || "P&L");
+
+  const logoUrl = "/stoxkart.png";
+  const imageBuffer = await fetchImageBuffer(logoUrl);
+
+  const imageId = workbook.addImage({
+    buffer: imageBuffer,
+    extension: "png",
+  });
+
+  worksheet.addImage(imageId, {
+    tl: { col: 0, row: 0 },
+    ext: { width: 150, height: 70 },
+  });
+
+  const total_charges = Number(data?.data?.Charges || 0).toLocaleString(
+    "en-IN",
+    {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }
+  );
+  const realized = Number(data?.data?.Realise || 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const unrealized = Number(data?.data?.Unrealise || 0).toLocaleString(
+    "en-IN",
+    {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }
+  );
+
+  // HEADER
+  worksheet.mergeCells("A1:N1");
+  worksheet.getCell("A1").value = "Stoxkart";
+  worksheet.getCell("A1").font = { size: 16, bold: true };
+  worksheet.getCell("A1").alignment = { horizontal: "center" };
+
+  worksheet.mergeCells("A2:N2");
+  worksheet.getCell("A2").value =
+    "11/6B, Shanti Chamber, Pusa Road, New Delhi - 110005";
+  worksheet.getCell("A2").alignment = { horizontal: "center" };
+
+  worksheet.mergeCells("A3:N3");
+  worksheet.getCell("A3").value = "Tel: 1800113331, 011-40820400";
+  worksheet.getCell("A3").alignment = { horizontal: "center" };
+
+  worksheet.mergeCells("A4:N4");
+  worksheet.getCell("A4").value =
+    "Email: contact@stoxkart.com  Website: www.stoxkart.com";
+  worksheet.getCell("A4").alignment = { horizontal: "center" };
+
+  worksheet.mergeCells("A5:N5");
+  worksheet.getCell("A5").value =
+    "SEBI Reg. No. INZ000196835, CIN: U67100DL2009FLC397463";
+  worksheet.getCell("A5").alignment = { horizontal: "center" };
+
+  worksheet.getCell("A7").value = "P&L Report";
+  worksheet.getCell("A7").font = { bold: true };
+
+  worksheet.getCell("A9").value = `Client ID: ${party}`;
+  worksheet.getCell("A9").font = { bold: true };
+
+  worksheet.getCell(
+    "A11"
+  ).value = `P&L Statement for ${sheetName} from ${fromDate} to ${toDate}`;
+  worksheet.getCell("A11").font = { bold: true };
+
+  worksheet.getCell("A13").value = `Summary`;
+  worksheet.getCell("A13").font = { bold: true };
+
+  worksheet.getCell("A14").value = `Charges & Taxes :    ${total_charges}`;
+  worksheet.getCell("A15").value = `Other Credit & Debit :    ${0.0}`;
+
+  worksheet.getCell("A16").value = `Realized P&L :    ${realized}`;
+  worksheet.getCell("A17").value = `Unrealized P&L :    ${unrealized}`;
+  worksheet.addRow([]);
+
+  const columns = [
+    "S.No",
+    "Name",
+    "ISIN",
+    "Quantity",
+    "Buy Value",
+    "Sell Value",
+    "Realised P&L",
+    "Realised P&L (%)",
+    "Previous Closing Price",
+    "Open Qty",
+    "Open Qty Type",
+    "Open Value",
+    "Unrealised P&L",
+    "Unrealised P&L (%)",
+  ];
+
+  const headerRow = worksheet.addRow(columns);
+
+  headerRow.height = 20;
+
+  headerRow.eachCell((cell) => {
+    cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+    cell.fill = {
+      type: "pattern",
+      pattern: "solid",
+      fgColor: { argb: "3AA29F" },
+    };
+    cell.alignment = { horizontal: "center", vertical: "middle" };
+    cell.border = {
+      top: { style: "thin" },
+      left: { style: "thin" },
+      bottom: { style: "thin" },
+      right: { style: "thin" },
+    };
+  });
+
+  (data?.data?.AgeingEntries || []).forEach((rec: any, index: number) => {
+    const rowData = [
+      index + 1,
+      rec?.Name || "",
+      rec?.Isin || "",
+      rec?.BuyQTY || 0,
+      rec?.BuyValue?.toFixed(2),
+      rec?.SellVal?.toFixed(2),
+      rec?.Realise?.toFixed(2),
+      calcPnlEquityRealizedPercent(rec?.Realise, rec?.BuyValue).toFixed(2),
+      parseFloat(rec?.MKTRate || 0).toFixed(2),
+      parseInt(rec?.OPQTY || 0),
+      parseInt(rec?.open_qty_type || 0),
+      parseInt(rec?.OPValue || 0)?.toFixed(2),
+      parseFloat(rec.Unrealise || 0).toFixed(2),
+      calcPnlEquityUnrealizedPercent(rec?.Unrealise, rec?.BuyValue).toFixed(2),
+    ];
+    const row = worksheet.addRow(rowData);
+
+    // Style each cell of the row: center align and border
+    row.eachCell((cell) => {
+      cell.alignment = { horizontal: "center", vertical: "middle" };
+      cell.border = {
+        top: { style: "thin" },
+        left: { style: "thin" },
+        bottom: { style: "thin" },
+        right: { style: "thin" },
+      };
+    });
+    row.getCell(2).alignment = { horizontal: "left" };
+  });
+
+  worksheet.columns.forEach((col, i) => {
+    col.width = 15;
+  });
+  worksheet.getColumn(2).width = 30;
+
+  const buffer = await workbook.xlsx.writeBuffer();
+
+  const blob = new Blob([buffer], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8",
+  });
+
+  saveAs(blob, `P&L_${party}_${fromDate}_to_${toDate}.xlsx`);
+};
 
 export const generatePnLExcelWithExcelJS = async (
   sheetName: string,

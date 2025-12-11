@@ -2,6 +2,8 @@ import autoTable from "jspdf-autotable";
 import jsPDF from "jspdf";
 import {
   buyValue,
+  calcPnlEquityRealizedPercent,
+  calcPnlEquityUnrealizedPercent,
   calcRealizedPercent,
   calcUnrealizedPercent,
   getFinalQty,
@@ -145,10 +147,164 @@ export const generatePnLPDF = (
       realized_pct: calcRealizedPercent(rec).toFixed(2),
       cl_rate: Number(rec.cl_rate || 0).toFixed(2),
       open_qty: rec.net_qty,
-      open_qty_type: rec.open_qty_type || "-",
+      open_qty_type: rec.open_qty_type || "0",
       open_value: rec.open_value || "0",
       unrealized_pnl: Number(rec.unrealized_pnl || 0).toFixed(2),
       unrealized_pct: calcUnrealizedPercent(rec).toFixed(2),
+    };
+  });
+
+  autoTable(doc, {
+    startY: 88,
+    margin: { left: 4 },
+    head: [columns.map((col) => col.header)],
+    body: tableBody.map((row: any) => columns.map((col) => row[col.key])),
+    styles: { fontSize: 7 },
+    headStyles: { fillColor: [58, 162, 159], textColor: [255, 255, 255] },
+    theme: "grid",
+    tableWidth: doc.internal.pageSize.getWidth() * 0.95,
+    bodyStyles: {
+      textColor: [0, 0, 0], // black text
+    },
+  });
+
+  const fileName = `P&LReport_${party}_${fromDate}_to_${toDate}.pdf`;
+  doc.save(fileName);
+};
+
+export const generatePnLEquityPDF = (
+  segment: string,
+  data: any,
+  fromDate: string,
+  toDate: string,
+  party: string
+) => {
+  const doc = new jsPDF({
+    orientation: "landscape",
+    unit: "mm",
+    format: "a4",
+  });
+
+  doc.addImage("/stoxkart.png", "PNG", 5, 5, 30, 10);
+  doc.setFontSize(11);
+  doc.setFont("helvetica", "bold");
+  doc.text("Stoxkart", doc.internal.pageSize.getWidth() / 2, 12, {
+    align: "center",
+  });
+  doc.setFontSize(9);
+  doc.setFont("helvetica", "normal");
+  doc.text(
+    "11/6B, Shanti Chamber, Pusa Road, New Delhi - 110005",
+    doc.internal.pageSize.getWidth() / 2,
+    16,
+    { align: "center" }
+  );
+  doc.text(
+    "Tel: 1800113331, 011-40820400",
+    doc.internal.pageSize.getWidth() / 2,
+    20,
+    { align: "center" }
+  );
+  doc.text(
+    "Email: contact@stoxkart.com  Website: www.stoxkart.com",
+    doc.internal.pageSize.getWidth() / 2,
+    24,
+    { align: "center" }
+  );
+  doc.text(
+    "SEBI Reg. No. INZ000196835, CIN: U67100DL2009FLC397463",
+    doc.internal.pageSize.getWidth() / 2,
+    28,
+    { align: "center" }
+  );
+
+  // 👇 Add report title
+  doc.setFontSize(9);
+  doc.setFont("helvetica", "bold");
+  doc.text("P&L Report", 4, 36);
+
+  const total_charges = Number(data?.data?.Charges || 0).toLocaleString(
+    "en-IN",
+    {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }
+  );
+  const realized = Number(data?.data?.Realise || 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const unrealized = Number(data?.data?.Unrealise || 0).toLocaleString(
+    "en-IN",
+    {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }
+  );
+
+  // 👇 Client details
+  doc.setFontSize(9);
+  doc.setFont("helvetica", "normal");
+  doc.text(`Client ID: ${party}`, 4, 44);
+
+  doc.setFont("helvetica", "bold");
+  doc.text(`P&L Statement for ${segment} from ${fromDate} to ${toDate}`, 4, 52);
+
+  doc.setFont("helvetica", "bold");
+  doc.text("Summary", 4, 60);
+
+  doc.setFont("helvetica", "normal");
+  doc.text(`Charges & Taxes: ${total_charges}`, 4, 68);
+  doc.text(`Other Credit & Debit: 0`, 4, 72);
+  doc.text(`Realized P&L: ${realized}`, 4, 76);
+  doc.text(`Unrealized P&L: ${unrealized}`, 4, 80);
+
+  const records = data?.data?.AgeingEntries || [];
+
+  if (!records.length) {
+    alert("No records available to export.");
+    return;
+  }
+
+  const columns = [
+    { header: "S.No", key: "sno" },
+    { header: "Name", key: "Name" },
+    { header: "ISIN", key: "Isin" },
+    { header: "Quantity", key: "qty" },
+    { header: "Buy Value", key: "buy_value" },
+    { header: "Sell Value", key: "sell_value" },
+    { header: "Realised P&L", key: "realized_pnl" },
+    { header: "Realised P&L (%)", key: "realized_pct" },
+    { header: "Previous Close", key: "cl_rate" },
+    { header: "Open Qty", key: "open_qty" },
+    { header: "Open Qty Type", key: "open_qty_type" },
+    { header: "Open Value", key: "open_value" },
+    { header: "Unrealised P&L", key: "unrealized_pnl" },
+    { header: "Unrealised P&L (%)", key: "unrealized_pct" },
+  ];
+
+  const tableBody = records.map((rec: any, index: number) => {
+    return {
+      sno: index + 1,
+      Name: rec?.Name || "",
+      Isin: rec?.Isin || "",
+      qty: rec?.BuyQTY || 0,
+      buy_value: rec?.BuyValue?.toFixed(2),
+      sell_value: rec?.SellVal?.toFixed(2),
+      realized_pnl: parseFloat(rec?.Realise || 0).toFixed(2),
+      realized_pct: calcPnlEquityRealizedPercent(
+        rec?.Realise,
+        rec?.BuyValue
+      ).toFixed(2),
+      cl_rate: parseFloat(rec?.MKTRate || 0).toFixed(2),
+      open_qty: parseInt(rec?.OPQTY || 0),
+      open_qty_type: parseInt(rec?.open_qty_type || 0),
+      open_value: parseInt(rec?.OPValue || 0)?.toFixed(2),
+      unrealized_pnl: parseFloat(rec.Unrealise || 0).toFixed(2),
+      unrealized_pct: calcPnlEquityUnrealizedPercent(
+        rec?.Unrealise,
+        rec?.BuyValue
+      ).toFixed(2),
     };
   });
 

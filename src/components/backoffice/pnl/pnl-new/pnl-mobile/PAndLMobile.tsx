@@ -23,11 +23,15 @@ import DescriptionIcon from "@mui/icons-material/Description";
 // import { pAndLService } from "services/p&l";
 // import { Loading } from "components/states/Loading";
 // import { Error as ErrorState } from "components/states/Error";
-import { PAndLApiResponse } from "types/backoffice";
+import { PAndLApiResponse, TotalPAndL } from "types/backoffice";
 import { format, sub } from "date-fns";
-import { generatePnLExcelWithExcelJS } from "utils/generate-pnl-xls";
-import { generatePnLPDF } from "utils/generate-pnl-pdf";
+import {
+  generatePnLEquityExcelWithExcelJS,
+  generatePnLExcelWithExcelJS,
+} from "utils/generate-pnl-xls";
+import { generatePnLEquityPDF, generatePnLPDF } from "utils/generate-pnl-pdf";
 import PnLDatePicker from "../pnl-web/PnLDatePicker";
+import { useLongLoadingToast } from "components/backoffice/tax-report/DynamicToast";
 
 const textFieldStyles = {
   "& .MuiOutlinedInput-root": {
@@ -43,13 +47,27 @@ const textFieldStyles = {
   },
 };
 
-const segments = ["Equity", "F&O", "Currency", "MCX Commodity"];
+const segments = [
+  "Equity",
+  "F&O",
+  "Currency",
+  "MCX Commodity",
+  "NCDX Commodity",
+];
 
 const segmentSymbols: Record<string, string> = {
   Equity: "EQ",
   "F&O": "FO",
   Currency: "CUR",
   "MCX Commodity": "MCX",
+  "NCDX Commodity": "NCDX",
+};
+
+type SegmentData = {
+  data?: any[];
+  total_pnl?: TotalPAndL;
+  meta?: any;
+  error?: any;
 };
 
 export const PAndLMobile = () => {
@@ -74,6 +92,8 @@ export const PAndLMobile = () => {
   const formattedFromDate = format(new Date(fromDate), "yyyy-MM-dd");
   const formattedToDate = format(new Date(toDate), "yyyy-MM-dd");
 
+  useLongLoadingToast(loading);
+
   const handleSegmentChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selected = event.target.value;
     setSegment(selected);
@@ -81,10 +101,11 @@ export const PAndLMobile = () => {
   };
 
   const SEGMENT_ENDPOINTS: Record<string, string> = {
-    Equity: "StxKartBackOffice/BoApi/STCGLTCGRepor",
+    Equity: "/StxKartBackOffice/BoApi/AgeingReport",
     "F&O": "/api/portfolio/pnl-fo",
     Currency: "/api/portfolio/curfo/pnl-fo",
     "MCX Commodity": "/api/portfolio/mcx/pnl-fo",
+    "NCDX Commodity": "/api/portfolio/ncdx/pnl-fo",
   };
 
   async function fetchReportData(
@@ -92,7 +113,7 @@ export const PAndLMobile = () => {
     party: string,
     fromDate: string,
     toDate: string
-  ): Promise<PAndLApiResponse> {
+  ): Promise<SegmentData | PAndLApiResponse> {
     const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL;
     const baseUrlEquity = "https://backoffice.smcindiaonline.org/";
 
@@ -112,7 +133,8 @@ export const PAndLMobile = () => {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
-    if (authToken) headers.authtoken = authToken;
+    // if (authToken) headers.authtoken = authToken;
+    if (authToken) headers.authtoken = "a337862e-c422-4c27-8572-c0b41edc7b0b";
     else if (secureToken) headers.securetoken = secureToken;
     if (Platform) headers.platform = Platform;
 
@@ -123,7 +145,7 @@ export const PAndLMobile = () => {
         Party: party,
         FromDate: format(new Date(fromDate), "yyyyMMdd"),
         ToDate: format(new Date(toDate), "yyyyMMdd"),
-        WithSummery: true,
+        WithSummary: true,
       });
     } else {
       body = JSON.stringify({
@@ -174,21 +196,41 @@ export const PAndLMobile = () => {
         return;
       }
       if (type === "pdf") {
-        await generatePnLPDF(
-          segment,
-          data,
-          formattedFromDate,
-          formattedToDate,
-          party
-        );
+        if (segment === "Equity") {
+          await generatePnLEquityPDF(
+            segment,
+            data,
+            formattedFromDate,
+            formattedToDate,
+            party
+          );
+        } else {
+          await generatePnLPDF(
+            segment,
+            data,
+            formattedFromDate,
+            formattedToDate,
+            party
+          );
+        }
       } else {
-        await generatePnLExcelWithExcelJS(
-          segment,
-          data,
-          formattedFromDate,
-          formattedToDate,
-          party
-        );
+        if (segment === "Equity") {
+          await generatePnLEquityExcelWithExcelJS(
+            segment,
+            data,
+            formattedFromDate,
+            formattedToDate,
+            party
+          );
+        } else {
+          await generatePnLExcelWithExcelJS(
+            segment,
+            data,
+            formattedFromDate,
+            formattedToDate,
+            party
+          );
+        }
       }
     } catch (error) {
       toast.error(
