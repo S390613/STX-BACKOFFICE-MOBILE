@@ -16,15 +16,19 @@ import toast from "react-hot-toast";
 import styles from "../../../tax-report/tax-report-mobile/tax-report-mobile.module.css";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
 import DescriptionIcon from "@mui/icons-material/Description";
-import { PAndLApiResponse } from "types/backoffice";
+import { PAndLApiResponse, SegmentData } from "types/backoffice";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { format, sub } from "date-fns";
 import Image from "next/image";
-import { generatePnLExcelWithExcelJS } from "utils/generate-pnl-xls";
-import { generatePnLPDF } from "utils/generate-pnl-pdf";
+import {
+  generatePnLEquityExcelWithExcelJS,
+  generatePnLExcelWithExcelJS,
+} from "utils/generate-pnl-xls";
+import { generatePnLEquityPDF, generatePnLPDF } from "utils/generate-pnl-pdf";
 import PnLDatePicker from "./PnLDatePicker";
 import PnLWebReportTable from "./PnLWebReportTable";
 import PnLReportHeading from "./PnLReportHeading";
+import { useLongLoadingToast } from "components/backoffice/tax-report/DynamicToast";
 
 const textFieldStyles = {
   "& .MuiOutlinedInput-root": {
@@ -43,10 +47,11 @@ const textFieldStyles = {
 
 export const PnLWeb = () => {
   const [segment, setSegment] = useState("Equity");
+  const [newSegment, setNewSegment] = useState("Equity");
   const [symbol, setSymbol] = useState("EQ");
   const [loading, setLoading] = useState(false);
   const [loadingDownloadFile, setLoadingDownloadFile] = useState(false);
-  const [data, setData] = useState<PAndLApiResponse | null>(null);
+  const [data, setData] = useState<SegmentData | PAndLApiResponse | null>(null);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [fromDate, setFromDate] = useState<Date>(
     sub(new Date(), { months: 1 })
@@ -64,6 +69,8 @@ export const PnLWeb = () => {
   const formattedFromDate = format(new Date(fromDate), "yyyy-MM-dd");
   const formattedToDate = format(new Date(toDate), "yyyy-MM-dd");
 
+  useLongLoadingToast(loading);
+
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
   };
@@ -72,13 +79,20 @@ export const PnLWeb = () => {
     setAnchorEl(null);
   };
 
-  const segments = ["Equity", "F&O", "Currency", "MCX Commodity"];
+  const segments = [
+    "Equity",
+    "F&O",
+    "Currency",
+    "MCX Commodity",
+    "NCDX Commodity",
+  ];
 
   const segmentSymbols: Record<string, string> = {
     Equity: "EQ",
     "F&O": "FO",
     Currency: "CUR",
     "MCX Commodity": "MCX",
+    "NCDX Commodity": "NCDX",
   };
 
   const handleSegmentChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -88,10 +102,11 @@ export const PnLWeb = () => {
   };
 
   const SEGMENT_ENDPOINTS: Record<string, string> = {
-    Equity: "StxKartBackOffice/BoApi/STCGLTCGRepor",
+    Equity: "/StxKartBackOffice/BoApi/AgeingReport",
     "F&O": "/api/portfolio/pnl-fo",
     Currency: "/api/portfolio/curfo/pnl-fo",
     "MCX Commodity": "/api/portfolio/mcx/pnl-fo",
+    "NCDX Commodity": "/api/portfolio/ncdx/pnl-fo",
   };
 
   async function fetchReportData(
@@ -99,9 +114,9 @@ export const PnLWeb = () => {
     party: string,
     fromDate: string,
     toDate: string
-  ): Promise<PAndLApiResponse> {
+  ): Promise<SegmentData | PAndLApiResponse> {
     const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL;
-    const baseUrlEquity = "https://backoffice.smcindiaonline.org/";
+    const baseUrlEquity = "https://backoffice.smcindiaonline.org";
 
     const endpoint = SEGMENT_ENDPOINTS[segment];
 
@@ -119,8 +134,9 @@ export const PnLWeb = () => {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
-    // chnage later
-    if (authToken) headers.authtoken = authToken;
+
+    // if (authToken) headers.authtoken = authToken;
+    if (authToken) headers.authtoken = "a337862e-c422-4c27-8572-c0b41edc7b0b";
     else if (secureToken) headers.securetoken = secureToken;
     if (Platform) headers.platform = Platform;
 
@@ -131,7 +147,7 @@ export const PnLWeb = () => {
         Party: party,
         FromDate: format(new Date(fromDate), "yyyyMMdd"),
         ToDate: format(new Date(toDate), "yyyyMMdd"),
-        WithSummery: true,
+        WithSummary: true,
       });
     } else {
       body = JSON.stringify({
@@ -168,13 +184,23 @@ export const PnLWeb = () => {
     }
     setLoadingDownloadFile(true);
     try {
-      await generatePnLExcelWithExcelJS(
-        segment,
-        data,
-        formattedFromDate,
-        formattedToDate,
-        party
-      );
+      if (segment === "Equity") {
+        await generatePnLEquityExcelWithExcelJS(
+          segment,
+          data,
+          formattedFromDate,
+          formattedToDate,
+          party
+        );
+      } else {
+        await generatePnLExcelWithExcelJS(
+          segment,
+          data,
+          formattedFromDate,
+          formattedToDate,
+          party
+        );
+      }
     } catch (error) {
       toast.error("Something went wrong while generating Excel.");
       console.error(error);
@@ -190,13 +216,23 @@ export const PnLWeb = () => {
     }
     setLoadingDownloadFile(true);
     try {
-      await generatePnLPDF(
-        segment,
-        data,
-        formattedFromDate,
-        formattedToDate,
-        party
-      );
+      if (segment === "Equity") {
+        await generatePnLEquityPDF(
+          segment,
+          data,
+          formattedFromDate,
+          formattedToDate,
+          party
+        );
+      } else {
+        await generatePnLPDF(
+          segment,
+          data,
+          formattedFromDate,
+          formattedToDate,
+          party
+        );
+      }
     } catch (error) {
       toast.error("Something went wrong while generating PDF.");
       console.error(error);
@@ -224,9 +260,11 @@ export const PnLWeb = () => {
         );
         setLoading(false);
         setData(data);
+        setNewSegment(segment);
         return;
       } else {
         setData(data);
+        setNewSegment(segment);
       }
     } catch (error) {
       toast.error("Something went wrong.");
@@ -341,10 +379,10 @@ export const PnLWeb = () => {
           <Skeleton sx={{ height: 100, my: 3 }} />
           <Skeleton sx={{ height: 300, my: 3 }} />
         </>
-      ) : data && data?.data && data?.data?.length > 0 ? (
+      ) : data && data?.data ? (
         <>
-          <PnLReportHeading data={data?.total_pnl} />
-          <PnLWebReportTable data={data?.data} />
+          <PnLReportHeading data={data} segment={newSegment} />
+          <PnLWebReportTable data={data?.data} segment={newSegment} />
 
           {/* Button */}
           <Box sx={{ mt: 2, display: "flex", justifyContent: "flex-end" }}>

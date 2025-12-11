@@ -291,3 +291,44 @@ export interface PAndLApiResponse {
   total_pnl?: TotalPAndL;
   error?: any;
 }
+
+export interface AgeingEntries {
+  Secu: string;
+  Name: string;
+  OpDate: string;
+  OPQTY: number;
+  OPAVGRate: number;
+  OPValue: number;
+  BuyDate: string | null;
+  BuyQTY: number;
+  BuyAVGRate: number;
+  BuyValue: number;
+  StrDate: string | null;
+  SellQTY: number;
+  SellAVGRate: number;
+  SellVal: number;
+  Holding: number;
+  AVGRate: number;
+  HoldVal: number;
+  Charges: number;
+  STTPaid: number;
+  MKTRate: number;
+  Specilative: number;
+  SGain: number;
+  LGain: number;
+  Realise: number;
+  Unrealise: number;
+  Days: number;
+  Isin: string;
+}
+
+export type SegmentData = {
+  data?: {
+    AgeingEntries: AgeingEntries[];
+    Charges: number;
+    Realise: number;
+    Unrealise: number;
+  };
+  meta?: any;
+  error?: any;
+};

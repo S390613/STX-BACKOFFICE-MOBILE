@@ -279,3 +279,22 @@ export const calcUnrealizedPercent = (row: any) => {
 
   return (row?.unrealized_pnl / purchaseAmt) * 100;
 };
+
+export const calcPnlEquityRealizedPercent = (realized: any, BuyValue: any) => {
+  if (!realized || realized === 0) return 0;
+
+  if (BuyValue === 0) return 0;
+
+  return (realized / BuyValue) * 100;
+};
+
+export const calcPnlEquityUnrealizedPercent = (
+  Unrealise: any,
+  BuyValue: any
+) => {
+  if (!Unrealise || Unrealise === 0) return 0;
+
+  if (BuyValue === 0) return 0;
+
+  return (Unrealise / BuyValue) * 100;
+};

@@ -8,7 +8,7 @@ import {
   Typography,
   useTheme,
 } from "@mui/material";
-import { PAndLApiResponse } from "types/backoffice";
+import { PAndLApiResponse, SegmentData } from "types/backoffice";
 import {
   buyValue,
   calcUnrealizedPercent,
@@ -20,7 +20,7 @@ import {
   sellValue,
 } from "utils/helperFunctions";
 
-const columns = [
+const defaultColumns = [
   { id: "contractname", label: "Symbol" },
   { id: "quantity", label: "Qty." },
   { id: "buy_avg", label: "Buy average" },
@@ -31,8 +31,34 @@ const columns = [
   { id: "unrealized_pnl", label: "Unrealised P&L" },
 ];
 
-export default function PnLWebReportTable({ data }: PAndLApiResponse) {
+const equityColumns = [
+  { id: "Name", label: "Name" },
+  { id: "BuyQTY", label: "Qty." },
+  { id: "BuyAVGRate", label: "Buy average" },
+  { id: "BuyValue", label: "Buy Value" },
+  { id: "SellAVGRate", label: "Sell average" },
+  { id: "SellVal", label: "Sell value" },
+  { id: "Realise", label: "Realised P&L" },
+  { id: "Unrealise", label: "Unrealised P&L" },
+];
+
+interface PnLWebReportTableProps {
+  data: SegmentData["data"] | PAndLApiResponse["data"] | null;
+  segment: string;
+}
+
+export default function PnLWebReportTable({
+  data,
+  segment,
+}: PnLWebReportTableProps) {
   const theme = useTheme();
+  const pnlData = (data as PAndLApiResponse["data"]) || [];
+  const pnlEquity = (data as SegmentData["data"])?.AgeingEntries || [];
+
+  const columns = segment === "Equity" ? equityColumns : defaultColumns;
+
+  const segmentWiseData =
+    segment === "Equity" ? pnlEquity ?? [] : pnlData ?? [];
 
   return (
     <Box
@@ -96,7 +122,7 @@ export default function PnLWebReportTable({ data }: PAndLApiResponse) {
             },
           }}
         >
-          {data?.map((row: any, rowIndex: number) => {
+          {segmentWiseData?.map((row: any, rowIndex: number) => {
             const qty = getFinalQty(row);
 
             const buy_value = buyValue(
@@ -115,6 +141,38 @@ export default function PnLWebReportTable({ data }: PAndLApiResponse) {
               <TableRow key={rowIndex} hover>
                 {columns.map((column) => {
                   let rawValue = row[column.id];
+
+                  if (column.id === "Name" || column.id === "contractname") {
+                    const fullName = String(rawValue ?? "");
+                    rawValue =
+                      fullName.length > 25
+                        ? fullName.substring(0, 25) + "..."
+                        : fullName;
+
+                    return (
+                      <TableCell
+                        key={column.id}
+                        align="left"
+                        sx={{
+                          fontSize: "14px",
+                          fontWeight: "400 !important",
+                          border: "1px solid #CCCCCC99",
+                          color:
+                            theme.palette.mode === "dark"
+                              ? "#bcbcbcff"
+                              : "#4D5168",
+                          cursor: "pointer",
+                          whiteSpace: "nowrap",
+                          maxWidth: "170px",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                        }}
+                        title={fullName}
+                      >
+                        <Typography component="span">{rawValue}</Typography>
+                      </TableCell>
+                    );
+                  }
 
                   if (column.id === "quantity") {
                     rawValue = qty;

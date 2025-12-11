@@ -1,25 +1,57 @@
 import { Box, Grid, Typography, useTheme } from "@mui/material";
-import { TotalPAndL } from "types/backoffice";
+import { PAndLApiResponse, SegmentData } from "types/backoffice";
 
 interface PnLReportHeadingsProps {
-  data?: TotalPAndL;
+  data?: SegmentData | PAndLApiResponse | null;
+  segment: string;
 }
 
-export default function PnLReportHeading({ data }: PnLReportHeadingsProps) {
+export default function PnLReportHeading({
+  data,
+  segment,
+}: PnLReportHeadingsProps) {
   const theme = useTheme();
-  const finalCharges = (data?.total_charges ?? 0) + (data?.total_stt ?? 0);
+
+  const pnlData = (data as PAndLApiResponse) || {};
+  const pnlEquity = (data as SegmentData) || {};
+
+  const finalCharges =
+    (pnlData?.total_pnl?.total_charges ?? 0) +
+    (pnlData?.total_pnl?.total_stt ?? 0);
+
   const pnlHeadings = [
-    { label: "Realized P&L", value: data?.total_realized_pnl ?? 0 },
+    {
+      label: "Realized P&L",
+      value: pnlData?.total_pnl?.total_realized_pnl ?? 0,
+    },
     {
       label: "Charges & Taxes",
       value: finalCharges,
     },
     {
       label: "Net Realized P&L",
-      value: (data?.total_realized_pnl ?? 0) - finalCharges,
+      value: (pnlData?.total_pnl?.total_realized_pnl ?? 0) - finalCharges,
     },
-    { label: "Unrealized P&L", value: data?.total_unrealized_pnl ?? 0 },
+    {
+      label: "Unrealized P&L",
+      value: pnlData?.total_pnl?.total_unrealized_pnl ?? 0,
+    },
   ];
+
+  const pnlEquityHeadings = [
+    { label: "Realized P&L", value: pnlEquity?.data?.Realise ?? 0 },
+    {
+      label: "Charges & Taxes",
+      value: pnlEquity?.data?.Charges,
+    },
+    {
+      label: "Net Realized P&L",
+      value: pnlEquity?.data?.Realise ?? 0,
+    },
+    { label: "Unrealized P&L", value: pnlEquity?.data?.Unrealise ?? 0 },
+  ];
+
+  const headings = segment === "Equity" ? pnlEquityHeadings : pnlHeadings;
 
   return (
     <Box sx={{ width: "100%", mt: 3 }}>
@@ -35,7 +67,7 @@ export default function PnLReportHeading({ data }: PnLReportHeadingsProps) {
         }}
       >
         <Grid container spacing={4}>
-          {pnlHeadings.map(({ label, value }, index) => (
+          {headings?.map(({ label, value }, index) => (
             <Grid
               item
               xs={12}
