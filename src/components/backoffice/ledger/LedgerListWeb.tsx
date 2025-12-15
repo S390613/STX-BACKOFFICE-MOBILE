@@ -489,11 +489,19 @@ export const LedgerListWeb = () => {
                     selectedReport.category
                   ].downloadOption && (
                     <img
-                      src={`/ledger/xl_icon_light.svg`}
+                      src={`/ledger/xl.svg`}
                       style={{
                         width: "35px",
                         height: "35px",
                         cursor: "pointer",
+                        border: `1px solid ${
+                          theme.palette.mode == "dark" ? "#494958" : "#E3E5EB"
+                        }`,
+                        background: `${
+                          theme.palette.mode == "dark" ? "#1B1B2A" : "#FFF"
+                        }`,
+                        borderRadius: "8px",
+                        padding: "4px",
                       }}
                       onClick={() => handleDownloadReport("xls")}
                     />
