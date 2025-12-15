@@ -17,7 +17,7 @@ import { ledgerService } from "services/ledger";
 import { store, useSelector } from "store";
 import { makeDateNew, makeStringNew } from "utils/date";
 import { sub, add } from "date-fns";
-import { ReportTypes, getColumns } from "../clientLedger/utils";
+import { ReportTypes, downloadReport, getColumns } from "../clientLedger/utils";
 import { InfoButton } from "../clientLedger/infoButton";
 import Dropdown from "components/StyledDropdown";
 import DatePicker from "components/StyledDateRangePicker";
@@ -169,64 +169,23 @@ export const LedgerListWeb = () => {
     setLoading(false);
   }, [data, isError]);
 
-  const handleDownloadReport = () => {
-    downloadReport();
-  };
-
-  const downloadReport = () => {
-    setLoading(true);
-    const url = `${process.env.NEXT_PUBLIC_STX_DOWNLOAD_SERVICE_URL}/StxKartBackOffice/BoApi/LedgerReport`;
-    const platform = store.getState().auth.Platform;
-    const options = {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        ...(authToken
-          ? { authtoken: authToken }
-          : { securetoken: secureToken }),
-        Platform: platform,
-        source,
+  const handleDownloadReport = (format: "pdf" | "xls") => {
+    downloadReport({
+      format,
+      party,
+      authToken,
+      secureToken,
+      setLoading,
+      selectedReport: {
+        type: selectedReport?.type?.replace(/\s+/g, "_").toLowerCase(),
       },
-      body: JSON.stringify({
-        ClientCode: party,
-        ReportType: selectedReport.type,
+      filters: {
         fromDate: filters.fromDate,
         toDate: filters.toDate,
         shortDescription: filters.shortDescription,
         segment: filters.segment,
-      }),
-    };
-    fetch(url, options)
-      .then((response) => {
-        setLoading(false);
-        if (!response.ok) {
-          throw new (Error as any)("Network response was not ok");
-        }
-        const contentType = response.headers.get("content-type");
-        if (
-          contentType &&
-          contentType.toLowerCase().includes("application/octet-stream")
-        ) {
-          return response.blob();
-        } else {
-          throw new (Error as any)("The response does not contain a pdf file");
-        }
-      })
-      .then((blob) => {
-        const fileName = `${selectedReport.type}_${party}_${filters.fromDate}_to_${filters.toDate}.pdf`;
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.setAttribute("download", fileName);
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setLoading(false);
-      })
-      .catch((): void => {
-        console.error("An error occurred while downloading the pdf file");
-        setLoading(false);
-      });
+      },
+    });
   };
 
   return (
@@ -523,7 +482,28 @@ export const LedgerListWeb = () => {
                         height: "35px",
                         cursor: "pointer",
                       }}
-                      onClick={handleDownloadReport}
+                      onClick={() => handleDownloadReport("pdf")}
+                    />
+                  )}
+                  {ReportTypes[selectedReport.type]?.category[
+                    selectedReport.category
+                  ].downloadOption && (
+                    <img
+                      src={`/ledger/xl.svg`}
+                      style={{
+                        width: "35px",
+                        height: "35px",
+                        cursor: "pointer",
+                        border: `1px solid ${
+                          theme.palette.mode == "dark" ? "#494958" : "#E3E5EB"
+                        }`,
+                        background: `${
+                          theme.palette.mode == "dark" ? "#1B1B2A" : "#FFF"
+                        }`,
+                        borderRadius: "8px",
+                        padding: "4px",
+                      }}
+                      onClick={() => handleDownloadReport("xls")}
                     />
                   )}
                   <Stack />
