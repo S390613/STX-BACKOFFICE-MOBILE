@@ -1,5 +1,6 @@
 import toast from "react-hot-toast";
 import { store } from "store";
+const source = store.getState().auth.Source;
 
 export const columnMap: any = {
   normalLedgerColumns: [
@@ -675,6 +676,7 @@ export const downloadReport = async ({
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
     Platform: platform,
+    Source: source,
   };
 
   if (authToken) {
