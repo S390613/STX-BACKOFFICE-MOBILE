@@ -82,11 +82,21 @@ const TaxReportTabs: React.FC<TaxReportTabsProps> = ({
     const raw = seg.data;
 
     if (isEquityData(raw)) {
+      const Intraday_data = raw?.GainEntries?.filter(
+        (x: any) => x.Speculative !== 0
+      );
+
+      const IntradayTurnover = Intraday_data?.reduce(
+        (acc: number, curr: any) => {
+          return acc + (curr.SellVal + curr.Val);
+        },
+        0
+      );
       return [
         { label: "Intraday profit", value: raw.Speculative ?? 0 },
         { label: "Short term realized profit", value: raw.SGain ?? 0 },
         { label: "Long term realized profit", value: raw.LGain ?? 0 },
-        { label: "Intraday turnover", value: raw.Speculative ?? 0 },
+        { label: "Intraday turnover", value: IntradayTurnover ?? 0 },
         { label: "Total charges", value: raw.Charges ?? 0 },
         { label: "Other credits/debits", value: 0 },
       ];
