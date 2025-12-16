@@ -15,7 +15,7 @@ import {
   useTheme,
 } from "@mui/material";
 import Image from "next/image";
-import { useSelector } from "store";
+import { store, useSelector } from "store";
 import toast from "react-hot-toast";
 import styles from "../../../tax-report/tax-report-mobile/tax-report-mobile.module.css";
 import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
@@ -87,6 +87,7 @@ export const PAndLMobile = () => {
   const authToken = useSelector((state) => state.auth.AuthToken);
   const secureToken = useSelector((state) => state.auth.SecureToken);
   const Platform = useSelector((state) => state.auth.Platform);
+  const source = store.getState().auth.Source;
   const theme = useTheme();
 
   const formattedFromDate = format(new Date(fromDate), "yyyy-MM-dd");
@@ -137,7 +138,7 @@ export const PAndLMobile = () => {
     if (authToken) headers.authtoken = "a337862e-c422-4c27-8572-c0b41edc7b0b";
     else if (secureToken) headers.securetoken = secureToken;
     if (Platform) headers.platform = Platform;
-
+    if (source) headers.source = source;
     let body;
 
     if (segment === "Equity") {
