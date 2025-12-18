@@ -23,6 +23,11 @@ export const StyledDatePicker: <TDate>(
             zIndex: "1501 !important",
           },
         },
+        dialog: {
+          sx: {
+            zIndex: "1501 !important",
+          },
+        },
       }}
       disableFuture={true}
       {...props}
