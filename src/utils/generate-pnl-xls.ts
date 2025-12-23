@@ -7,6 +7,7 @@ import {
   calcRealizedPercent,
   calcUnrealizedPercent,
   getFinalQty,
+  getFinalQtyDownload,
   getPurchaseAmt,
   getPurchaseQuantity,
   getSellAmt,
@@ -321,16 +322,16 @@ export const generatePnLExcelWithExcelJS = async (
       index + 1,
       rec?.contractname || "",
       rec?.isin || "",
-      Number(getFinalQty(rec)),
+      Number(getFinalQtyDownload(rec)),
       buyValue(
         getPurchaseAmt(rec.purchase_amt, rec.bf_amt, rec.ex_amt),
         getPurchaseQuantity(rec.purchase_qty, rec.bf_qty, rec.ex_qty),
-        Number(getFinalQty(rec))
+        Number(getFinalQtyDownload(rec))
       )?.toFixed(2),
       sellValue(
         getSellAmt(rec.sell_amt, rec.bf_amt, rec.ass_amt),
         getSellQuantity(rec.sell_qty, rec.bf_qty, rec.ass_qty),
-        Number(getFinalQty(rec))
+        Number(getFinalQtyDownload(rec))
       )?.toFixed(2),
       parseFloat(rec?.realized_pnl || 0).toFixed(2),
       calcRealizedPercent(rec).toFixed(2),
