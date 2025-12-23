@@ -233,6 +233,17 @@ export const getFinalQty = (row: any) => {
   return Math.max(1, finalQty);
 };
 
+export const getFinalQtyDownload = (row: any) => {
+  const purchase = getPurchaseQuantity(
+    row.purchase_qty,
+    row.bf_qty,
+    row.ex_qty
+  );
+  const sell = getSellQuantity(row.sell_qty, row.bf_qty, row.ass_qty);
+  const finalQty = Math.min(purchase, sell);
+  return finalQty;
+};
+
 export const buyValue = (
   purchase_amt: number,
   purchase_qty: number,
