@@ -4,6 +4,8 @@ import {
   BoxProps,
   Container,
   Tab,
+  Tooltip,
+  Typography,
   useMediaQuery,
   useTheme,
 } from "@mui/material";
@@ -39,7 +41,25 @@ export const BackofficeTabs = ({ sx, ...rest }: BoxProps) => {
           >
             <Tab value="clientLedger" label="Client Ledger" />
             <Tab value="outstandingPosition" label="Outstanding Position" />
-            <Tab value="pnlReport" label="P/L Report" />
+            <Tab
+              value="pnlReport"
+              label={
+                <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
+                  <Typography>P/L Report</Typography>
+                  <Tooltip title="(β) Beta Version" arrow>
+                    <Typography
+                      component="span"
+                      sx={{
+                        fontSize: "12px",
+                        cursor: "default",
+                      }}
+                    >
+                      (β)
+                    </Typography>
+                  </Tooltip>
+                </Box>
+              }
+            />
             {/* <Tab value="taxReport" label="Tax Report" /> */}
             <Tab value="stcgLtcgReport" label="STCG/LTCG Report" />
             <Tab value="billHistory" label="Bill History" />
