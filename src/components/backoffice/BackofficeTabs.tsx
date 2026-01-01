@@ -40,7 +40,7 @@ export const BackofficeTabs = ({ sx, ...rest }: BoxProps) => {
             <Tab value="clientLedger" label="Client Ledger" />
             <Tab value="outstandingPosition" label="Outstanding Position" />
             <Tab value="pnlReport" label="P/L Report" />
-            <Tab value="taxReport" label="Tax Report" />
+            {/* <Tab value="taxReport" label="Tax Report" /> */}
             <Tab value="stcgLtcgReport" label="STCG/LTCG Report" />
             <Tab value="billHistory" label="Bill History" />
             <Tab value="tradeConfirmation" label="Trade Confirmation" />

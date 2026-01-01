@@ -229,7 +229,23 @@ export interface PAndLDate {
   sdtcur: string;
 }
 
+interface PAndLLoginResponseData {
+  accessToken?: string;
+  refreshToken?: string;
+  expiresIn?: number;
+}
+
+interface PAndLLoginRequesteData {
+  appId: number;
+  envId: number;
+  apiKey: string;
+}
+
 export type PAndLResponse = Response<PAndLDate[]>;
+
+export type PAndLLoginRequest = PAndLLoginRequesteData;
+
+export type PAndLLoginResponse = PAndLLoginResponseData;
 
 export type PAndLRequest = {
   party?: string;

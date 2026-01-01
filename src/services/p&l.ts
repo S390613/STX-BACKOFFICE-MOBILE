@@ -1,6 +1,11 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { store } from "store";
-import { PAndLRequest, PAndLResponse } from "types/backoffice";
+import {
+  PAndLLoginRequest,
+  PAndLLoginResponse,
+  PAndLRequest,
+  PAndLResponse,
+} from "types/backoffice";
 
 export const pAndLService = createApi({
   reducerPath: "pAndLDate",
@@ -9,7 +14,7 @@ export const pAndLService = createApi({
       // process.env.NEXT_PUBLIC_USE_PROXY_SERVICE === "1"
       //   ? "/api/pAndL"
       //   :
-      process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL,
+      process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL,
     credentials: "include",
     prepareHeaders: (headers) => {
       const AuthToken = store.getState().auth.AuthToken;
@@ -39,6 +44,13 @@ export const pAndLService = createApi({
         query: () => ({
           url: "/api/portfolio/date-ranges",
           method: "GET",
+        }),
+      }),
+      pAndLLogin: build.query<PAndLLoginResponse, PAndLLoginRequest>({
+        query: (body) => ({
+          url: "/api/login",
+          method: "POST",
+          body,
         }),
       }),
     };
