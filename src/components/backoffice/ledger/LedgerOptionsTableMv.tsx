@@ -22,6 +22,7 @@ import { add, sub } from "date-fns";
 import { downloadReport } from "../clientLedger/utils";
 import { useSegment } from "contexts/GlobalState";
 import { Loading } from "components/states/Loading";
+import toast from "react-hot-toast";
 
 const options = [
   { key: "1", label: "Normal Ledger" },
@@ -152,9 +153,14 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
     );
   };
 
-  const handleDownloadReport = () => {
+  const handleDownloadReport = (format: "pdf" | "xls") => {
+    if (!selectedLabel) {
+      toast.error("Please select a report");
+      return;
+    }
+
     downloadReport({
-      url: `${process.env.NEXT_PUBLIC_STX_DOWNLOAD_SERVICE_URL}/StxKartBackOffice/BoApi/LedgerReport`,
+      format,
       party,
       authToken,
       secureToken,
@@ -164,11 +170,9 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
       },
       filters: {
         fromDate: dateRange.fromDate,
-        // toDate: dateRange.toDate ,
-        toDate: makeStringNew(
-          add(makeDateNew(dateRange.toDate, "yyyy-MM-dd"), { days: 0 }),
-          "yyyy-MM-dd"
-        ),
+        toDate: dateRange.toDate,
+        shortDescription: dateRange?.shortDescription,
+        segment: dateRange?.segment,
       },
     });
   };
@@ -428,6 +432,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
                   }`,
                   borderRadius: "8px",
                   padding: "6px",
+                  display: "none",
                 }}
                 onClick={handleEmailSent}
               >
@@ -445,8 +450,9 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
                   padding: "6px",
                   display: "none",
                 }}
+                onClick={() => handleDownloadReport("pdf")}
               >
-                <img src="/ledger/xl.svg" alt="Excel" width={20} height={20} />
+                <img src="/ledger/pdf.svg" alt="PDF" width={20} height={20} />
               </IconButton>
               <IconButton
                 sx={{
@@ -458,10 +464,11 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
                   }`,
                   borderRadius: "8px",
                   padding: "6px",
+                  display: "none",
                 }}
-                onClick={handleDownloadReport}
+                onClick={() => handleDownloadReport("xls")}
               >
-                <img src="/ledger/pdf.svg" alt="PDF" width={20} height={20} />
+                <img src="/ledger/xl.svg" alt="Excel" width={20} height={20} />
               </IconButton>
             </Box>
           )}

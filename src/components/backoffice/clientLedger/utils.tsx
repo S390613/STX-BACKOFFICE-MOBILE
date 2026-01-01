@@ -652,77 +652,98 @@ export const ReportTypes: any = {
   //   },
   // },
 };
-const platform = store.getState().auth.Platform;
 
 export const downloadReport = async ({
-  url,
+  format,
   party,
-  selectedReport,
-  filters,
   authToken,
   secureToken,
   setLoading,
+  selectedReport,
+  filters,
 }: {
-  url: string;
+  format: "pdf" | "xls";
   party: string;
-  selectedReport: { type: string };
-  filters: { fromDate: string; toDate: string };
   authToken?: string;
   secureToken?: string;
   setLoading?: (val: boolean) => void;
+  selectedReport: { type: string };
+  filters: {
+    fromDate: string;
+    toDate: string;
+    shortDescription?: string;
+    segment?: string;
+  };
 }) => {
   if (setLoading) setLoading(true);
-  const source = store.getState().auth.Source;
-
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    Platform: platform,
-    Source: source,
-  };
-
-  if (authToken) {
-    headers["authtoken"] = authToken;
-  }
-  if (secureToken) {
-    headers["securetoken"] = secureToken;
-  }
-
-  const options = {
-    method: "POST",
-    headers,
-    body: JSON.stringify({
-      ClientCode: party,
-      ReportType: selectedReport.type,
-      fromDate: filters.fromDate,
-      toDate: filters.toDate,
-    }),
-  };
   try {
-    const response = await fetch(url, options);
-    if (setLoading) setLoading(false);
+    const url =
+      format === "pdf"
+        ? `${process.env.NEXT_PUBLIC_STX_DOWNLOAD_SERVICE_URL}/StxKartBackOffice/BoApi/LedgerReport`
+        : `${process.env.NEXT_PUBLIC_STX_DOWNLOAD_SERVICE_URL}/StxKartBackOffice/BoApi/LedgerReportXLS`;
+
+    const platform = store.getState().auth.Platform;
+
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      Platform: platform,
+    };
+
+    if (authToken) {
+      headers["authtoken"] = authToken;
+    } else if (secureToken) {
+      headers["securetoken"] = secureToken;
+    }
+
+    const response = await fetch(url, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({
+        ClientCode: party,
+        ReportType: selectedReport.type,
+        fromDate: filters.fromDate,
+        toDate: filters.toDate,
+        shortDescription: filters.shortDescription,
+        segment: filters.segment,
+      }),
+    });
+
     if (!response.ok) {
-      throw new (Error as any)("Network response was not ok");
+      toast.error("Network response was not ok");
+      return;
     }
+
     const contentType = response.headers.get("content-type");
-    if (
-      contentType &&
-      contentType.toLowerCase().includes("application/octet-stream")
-    ) {
-      const blob = await response.blob();
-      const fileName = `${selectedReport.type}_${party}_${filters.fromDate}_to_${filters.toDate}.pdf`;
-      const urlBlob = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = urlBlob;
-      link.setAttribute("download", fileName);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-    } else {
-      throw new Error("The response does not contain a pdf file");
+
+    const isValidFile =
+      format === "pdf"
+        ? contentType?.includes("application/pdf") ||
+          contentType?.includes("application/octet-stream")
+        : contentType?.includes("application/octet-stream");
+
+    if (!isValidFile) {
+      toast.error(`The response does not contain a ${format} file`);
+      return;
     }
-  } catch (e) {
-    if (setLoading) setLoading(false);
-    toast.error("Internal Server Error");
-    console.error("An error occurred while downloading the pdf file");
+
+    const blob = await response.blob();
+
+    const extension = format === "pdf" ? "pdf" : "xls";
+    const fileName = `${selectedReport.type}_${party}_${filters.fromDate}_to_${filters.toDate}.${extension}`;
+
+    const downloadUrl = window.URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(downloadUrl);
+    toast.success(`${format.toUpperCase()} file downloaded successfully`);
+  } catch (error) {
+    console.error(`Error while downloading ${format} file:`, error);
+    toast.error("Something went wrong while downloading the file");
+  } finally {
+    setLoading?.(false);
   }
 };
