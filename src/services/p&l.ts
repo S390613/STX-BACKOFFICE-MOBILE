@@ -3,7 +3,6 @@ import { store } from "store";
 import {
   PAndLLoginRequest,
   PAndLLoginResponse,
-  PAndLRequest,
   PAndLResponse,
 } from "types/backoffice";
 
@@ -40,10 +39,13 @@ export const pAndLService = createApi({
   }),
   endpoints(build) {
     return {
-      pAndLDate: build.query<PAndLResponse, void>({
-        query: () => ({
+      pAndLDate: build.query<PAndLResponse, { accessToken: string }>({
+        query: ({ accessToken }) => ({
           url: "/api/portfolio/date-ranges",
           method: "GET",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
         }),
       }),
       pAndLLogin: build.query<PAndLLoginResponse, PAndLLoginRequest>({

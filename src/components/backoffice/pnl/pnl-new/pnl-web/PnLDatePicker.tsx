@@ -25,6 +25,7 @@ import { Loading } from "components/states/Loading";
 import { Error as ErrorState } from "components/states/Error";
 import toast from "react-hot-toast";
 import { pAndLService } from "services/p&l";
+import { skipToken } from "@reduxjs/toolkit/query";
 
 interface DateRangeDropdownProps {
   fromDate: Date;
@@ -51,11 +52,21 @@ export default function PnLDatePicker({
   const open = Boolean(anchorEl);
   const today = new Date();
 
+  const { data: loginCredentials } = pAndLService.usePAndLLoginQuery({
+    appId: 111119,
+    envId: 6001,
+    apiKey: "b86df50e-a7f2-428c-8b38-47013a64d793",
+  });
+
+  const queryArg = loginCredentials?.accessToken
+    ? { accessToken: loginCredentials.accessToken }
+    : skipToken;
+
   const {
     data: yearListData,
     isLoading,
     isError,
-  } = pAndLService.usePAndLDateQuery();
+  } = pAndLService.usePAndLDateQuery(queryArg);
 
   const financialYears = useMemo(
     () => getFinancialYears(yearListData?.data),
