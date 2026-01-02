@@ -28,6 +28,7 @@ import {
 } from "utils/helperFunctions";
 import { generateTaxExcelWithExcelJS } from "utils/generate-pnl-xls";
 import { format } from "date-fns";
+import { skipToken } from "@reduxjs/toolkit/query";
 
 const quarters = ["Q1", "Q2", "Q3", "Q4"];
 
@@ -89,11 +90,21 @@ export const TaxReportWeb = () => {
 
   useLongLoadingToast(loading);
 
+  const { data: loginCredentials } = pAndLService.usePAndLLoginQuery({
+    appId: 111119,
+    envId: 6001,
+    apiKey: "b86df50e-a7f2-428c-8b38-47013a64d793",
+  });
+
+  const queryArg = loginCredentials?.accessToken
+    ? { accessToken: loginCredentials.accessToken }
+    : skipToken;
+
   const {
     data: yearListData,
     isLoading,
     isError,
-  } = pAndLService.usePAndLDateQuery();
+  } = pAndLService.usePAndLDateQuery(queryArg);
 
   const financialYears = useMemo(
     () => getFinancialYears(yearListData?.data),

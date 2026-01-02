@@ -32,6 +32,7 @@ import {
 import { generatePnLEquityPDF, generatePnLPDF } from "utils/generate-pnl-pdf";
 import PnLDatePicker from "../pnl-web/PnLDatePicker";
 import { useLongLoadingToast } from "components/backoffice/tax-report/DynamicToast";
+import { pAndLService } from "services/p&l";
 
 const textFieldStyles = {
   "& .MuiOutlinedInput-root": {
@@ -48,9 +49,9 @@ const textFieldStyles = {
 };
 
 const segments = [
-  "Equity",
+  // "Equity",
   "F&O",
-  "Currency",
+  // "Currency",
   "MCX Commodity",
   "NCDX Commodity",
 ];
@@ -73,8 +74,8 @@ type SegmentData = {
 export const PAndLMobile = () => {
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
-  const [segment, setSegment] = useState("Equity");
-  const [symbol, setSymbol] = useState("EQ");
+  const [segment, setSegment] = useState("F&O");
+  const [symbol, setSymbol] = useState("FO");
   const [fromDate, setFromDate] = useState<Date>(
     sub(new Date(), { months: 1 })
   );
@@ -94,6 +95,12 @@ export const PAndLMobile = () => {
   const formattedToDate = format(new Date(toDate), "yyyy-MM-dd");
 
   useLongLoadingToast(loading);
+
+  const { data: loginCredentials } = pAndLService.usePAndLLoginQuery({
+    appId: 111119,
+    envId: 6001,
+    apiKey: "b86df50e-a7f2-428c-8b38-47013a64d793",
+  });
 
   const handleSegmentChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selected = event.target.value;
@@ -134,8 +141,10 @@ export const PAndLMobile = () => {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
-    // if (authToken) headers.authtoken = authToken;
-    if (authToken) headers.authtoken = "a337862e-c422-4c27-8572-c0b41edc7b0b";
+    if (loginCredentials) {
+      headers["Authorization"] = `Bearer ${loginCredentials?.accessToken}`;
+    }
+    if (authToken) headers.authtoken = authToken;
     else if (secureToken) headers.securetoken = secureToken;
     if (Platform) headers.platform = Platform;
     if (source) headers.source = source;

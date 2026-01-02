@@ -29,6 +29,7 @@ import PnLDatePicker from "./PnLDatePicker";
 import PnLWebReportTable from "./PnLWebReportTable";
 import PnLReportHeading from "./PnLReportHeading";
 import { useLongLoadingToast } from "components/backoffice/tax-report/DynamicToast";
+import { pAndLService } from "services/p&l";
 
 const textFieldStyles = {
   "& .MuiOutlinedInput-root": {
@@ -46,9 +47,9 @@ const textFieldStyles = {
 };
 
 export const PnLWeb = () => {
-  const [segment, setSegment] = useState("Equity");
-  const [newSegment, setNewSegment] = useState("Equity");
-  const [symbol, setSymbol] = useState("EQ");
+  const [segment, setSegment] = useState("F&O"); // chnage equity to f&o
+  const [newSegment, setNewSegment] = useState("F&O"); // chnage equity to f&o
+  const [symbol, setSymbol] = useState("FO");
   const [loading, setLoading] = useState(false);
   const [loadingDownloadFile, setLoadingDownloadFile] = useState(false);
   const [data, setData] = useState<SegmentData | PAndLApiResponse | null>(null);
@@ -72,6 +73,12 @@ export const PnLWeb = () => {
 
   useLongLoadingToast(loading);
 
+  const { data: loginCredentials } = pAndLService.usePAndLLoginQuery({
+    appId: 111119,
+    envId: 6001,
+    apiKey: "b86df50e-a7f2-428c-8b38-47013a64d793",
+  });
+
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
   };
@@ -81,9 +88,9 @@ export const PnLWeb = () => {
   };
 
   const segments = [
-    "Equity",
+    // "Equity",
     "F&O",
-    "Currency",
+    // "Currency",
     "MCX Commodity",
     "NCDX Commodity",
   ];
@@ -116,7 +123,7 @@ export const PnLWeb = () => {
     fromDate: string,
     toDate: string
   ): Promise<SegmentData | PAndLApiResponse> {
-    const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL;
+    const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL;
     const baseUrlEquity = "https://backoffice.smcindiaonline.org";
 
     const endpoint = SEGMENT_ENDPOINTS[segment];
@@ -135,9 +142,10 @@ export const PnLWeb = () => {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
-
-    // if (authToken) headers.authtoken = authToken;
-    if (authToken) headers.authtoken = "a337862e-c422-4c27-8572-c0b41edc7b0b";
+    if (loginCredentials) {
+      headers["Authorization"] = `Bearer ${loginCredentials?.accessToken}`;
+    }
+    if (authToken) headers.authtoken = authToken;
     else if (secureToken) headers.securetoken = secureToken;
     if (Platform) headers.platform = Platform;
     if (source) headers.source = source;
