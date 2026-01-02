@@ -7,6 +7,7 @@ import {
   calcRealizedPercent,
   calcUnrealizedPercent,
   getFinalQty,
+  getFinalQtyDownload,
   getPurchaseAmt,
   getPurchaseQuantity,
   getSellAmt,
@@ -127,7 +128,7 @@ export const generatePnLPDF = (
   ];
 
   const tableBody = records.map((rec: any, index: number) => {
-    const qty = getFinalQty(rec);
+    const qty = getFinalQtyDownload(rec);
     return {
       sno: index + 1,
       symbol: rec?.contractname || "",
@@ -136,12 +137,12 @@ export const generatePnLPDF = (
       buy_value: buyValue(
         getPurchaseAmt(rec.purchase_amt, rec.bf_amt, rec.ex_amt),
         getPurchaseQuantity(rec.purchase_qty, rec.bf_qty, rec.ex_qty),
-        Number(getFinalQty(rec))
+        Number(getFinalQtyDownload(rec))
       )?.toFixed(2),
       sell_value: sellValue(
         getSellAmt(rec.sell_amt, rec.bf_amt, rec.ass_amt),
         getSellQuantity(rec.sell_qty, rec.bf_qty, rec.ass_qty),
-        Number(getFinalQty(rec))
+        Number(getFinalQtyDownload(rec))
       )?.toFixed(2),
       realized_pnl: Number(rec.realized_pnl || 0).toFixed(2),
       realized_pct: calcRealizedPercent(rec).toFixed(2),
