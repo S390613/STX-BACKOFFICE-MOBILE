@@ -481,7 +481,7 @@ export const LedgerListWeb = () => {
                         width: "35px",
                         height: "35px",
                         cursor: "pointer",
-                        display: "none",
+                        // display: "none",
                       }}
                       onClick={() => handleDownloadReport("pdf")}
                     />
@@ -503,7 +503,7 @@ export const LedgerListWeb = () => {
                         }`,
                         borderRadius: "8px",
                         padding: "4px",
-                        display: "none",
+                        // display: "none",
                       }}
                       onClick={() => handleDownloadReport("xls")}
                     />
