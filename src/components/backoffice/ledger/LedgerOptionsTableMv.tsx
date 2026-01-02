@@ -432,6 +432,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
                   }`,
                   borderRadius: "8px",
                   padding: "6px",
+                  // display: "none",
                 }}
                 onClick={handleEmailSent}
               >
@@ -447,6 +448,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
                   }`,
                   borderRadius: "8px",
                   padding: "6px",
+                  // display: "none",
                 }}
                 onClick={() => handleDownloadReport("pdf")}
               >

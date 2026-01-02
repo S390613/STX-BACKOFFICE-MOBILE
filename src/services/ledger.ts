@@ -49,13 +49,12 @@ export const ledgerService = createApi({
       }
       headers.set("client-version", "android_11.20");
       headers.set("api-version", "V2");
-      headers.set("x-api-secret", "8LPeva3XiipdSTolMZcTPv");
-      headers.set("x-api-key", "Fuhsd2aDllb2vkjD");
+      headers.set("x-api-secret", "arLaVEGwk3wBw9tBbl93Sx");
+      headers.set("x-api-key", "XRCrI2kVdUmTdY0k");
       headers.set("device-id", "gyuguyg7uihiuh");
       headers.set("platform", platform);
-      // headers.set("session", AuthToken); chanage this
-      headers.set("session", "64e5e848-41cb-424d-bb81-1db52bbb9e96");
-      headers.set("x-source", source);
+      headers.set("session", AuthToken);
+      headers.set("source", source);
 
       return headers;
     },
