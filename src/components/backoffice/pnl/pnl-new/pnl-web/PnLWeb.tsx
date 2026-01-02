@@ -9,6 +9,7 @@ import {
   MenuItem,
   Skeleton,
   TextField,
+  Typography,
   useTheme,
 } from "@mui/material";
 import { store, useSelector } from "store";
@@ -47,9 +48,9 @@ const textFieldStyles = {
 };
 
 export const PnLWeb = () => {
-  const [segment, setSegment] = useState("F&O"); // chnage equity to f&o
-  const [newSegment, setNewSegment] = useState("F&O"); // chnage equity to f&o
-  const [symbol, setSymbol] = useState("FO");
+  const [segment, setSegment] = useState("Equity");
+  const [newSegment, setNewSegment] = useState("Equity");
+  const [symbol, setSymbol] = useState("");
   const [loading, setLoading] = useState(false);
   const [loadingDownloadFile, setLoadingDownloadFile] = useState(false);
   const [data, setData] = useState<SegmentData | PAndLApiResponse | null>(null);
@@ -88,11 +89,11 @@ export const PnLWeb = () => {
   };
 
   const segments = [
-    // "Equity",
+    "Equity",
     "F&O",
     // "Currency",
     "MCX Commodity",
-    "NCDX Commodity",
+    // "NCDX Commodity",
   ];
 
   const segmentSymbols: Record<string, string> = {
@@ -106,7 +107,7 @@ export const PnLWeb = () => {
   const handleSegmentChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selected = event.target.value;
     setSegment(selected);
-    setSymbol(segmentSymbols[selected] || "");
+    // setSymbol(segmentSymbols[selected] || "");
   };
 
   const SEGMENT_ENDPOINTS: Record<string, string> = {
@@ -305,84 +306,93 @@ export const PnLWeb = () => {
 
   return (
     <Box pt={1}>
-      <Box sx={{ display: "flex", gap: 3 }}>
-        <TextField
-          variant="outlined"
-          id="outlined-select-segment"
-          select
-          label="Segment"
-          value={segment}
-          onChange={handleSegmentChange}
-          fullWidth
-          size="medium"
-          sx={{
-            ...textFieldStyles,
-            "& .MuiSelect-select": {
-              display: "flex",
-              alignItems: "center",
-            },
-          }}
-        >
-          {segments?.map((segment: any) => (
-            <MenuItem key={segment} value={segment}>
-              {segment}
-            </MenuItem>
-          ))}
-        </TextField>
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+      >
+        <Box sx={{ display: "flex", gap: 3 }}>
+          <TextField
+            variant="outlined"
+            id="outlined-select-segment"
+            select
+            label="Segment"
+            value={segment}
+            onChange={handleSegmentChange}
+            fullWidth
+            size="medium"
+            sx={{
+              ...textFieldStyles,
+              "& .MuiSelect-select": {
+                display: "flex",
+                alignItems: "center",
+              },
+            }}
+          >
+            {segments?.map((segment: any) => (
+              <MenuItem key={segment} value={segment}>
+                {segment}
+              </MenuItem>
+            ))}
+          </TextField>
 
-        <TextField
-          variant="outlined"
-          id="outlined-symbol"
-          label="Symbol"
-          value={symbol}
-          fullWidth
-          size="medium"
-          InputProps={{
-            readOnly: true,
-          }}
-          sx={{
-            ...textFieldStyles,
-            "& .MuiSelect-select": {
-              display: "flex",
-              alignItems: "center",
-            },
-          }}
-        />
+          <TextField
+            variant="outlined"
+            id="outlined-symbol"
+            label="Symbol"
+            value={symbol}
+            fullWidth
+            size="medium"
+            InputProps={{
+              readOnly: true,
+            }}
+            sx={{
+              ...textFieldStyles,
+              "& .MuiSelect-select": {
+                display: "flex",
+                alignItems: "center",
+              },
+            }}
+          />
 
-        <PnLDatePicker
-          fromDate={fromDate}
-          toDate={toDate}
-          setFromDate={setFromDate}
-          setToDate={setToDate}
-        />
-        <Button
-          endIcon={!loading && <ArrowForwardIcon sx={{ ml: 0.5 }} />}
-          variant="contained"
-          sx={{
-            backgroundColor: "#3AA29F",
-            color: "#FFFFFF",
-            textTransform: "capitalize",
-            fontSize: "14px",
-            borderRadius: "8px",
-            minWidth: "120px",
-            "&:hover": {
+          <PnLDatePicker
+            fromDate={fromDate}
+            toDate={toDate}
+            setFromDate={setFromDate}
+            setToDate={setToDate}
+          />
+          <Button
+            endIcon={!loading && <ArrowForwardIcon sx={{ ml: 0.5 }} />}
+            variant="contained"
+            sx={{
               backgroundColor: "#3AA29F",
-            },
-            "&:active": {
-              backgroundColor: "#3AA29F",
-            },
-            "&:focus": {
-              backgroundColor: "#3AA29F",
-            },
-          }}
-          onClick={loading ? () => {} : downloadReport}
-        >
-          {loading ? (
-            <CircularProgress size={20} color="inherit" />
-          ) : (
-            "Continue"
-          )}
-        </Button>
+              color: "#FFFFFF",
+              textTransform: "capitalize",
+              fontSize: "14px",
+              borderRadius: "8px",
+              minWidth: "120px",
+              "&:hover": {
+                backgroundColor: "#3AA29F",
+              },
+              "&:active": {
+                backgroundColor: "#3AA29F",
+              },
+              "&:focus": {
+                backgroundColor: "#3AA29F",
+              },
+            }}
+            onClick={loading ? () => {} : downloadReport}
+          >
+            {loading ? (
+              <CircularProgress size={20} color="inherit" />
+            ) : (
+              "Continue"
+            )}
+          </Button>
+        </Box>
+        <Typography sx={{ fontWeight: "bold" }}> * (β) Beta Version</Typography>
       </Box>
       {loading ? (
         <>

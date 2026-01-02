@@ -41,8 +41,9 @@ export const BackofficeTabs = ({ sx, ...rest }: BoxProps) => {
           >
             <Tab value="clientLedger" label="Client Ledger" />
             <Tab value="outstandingPosition" label="Outstanding Position" />
+            <Tab value="pnlReport" label="P/L Report" />
             <Tab
-              value="pnlReport"
+              value="pnlReportNew"
               label={
                 <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
                   <Typography>P/L Report</Typography>

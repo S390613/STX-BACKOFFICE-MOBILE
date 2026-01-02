@@ -49,11 +49,11 @@ const textFieldStyles = {
 };
 
 const segments = [
-  // "Equity",
+  "Equity",
   "F&O",
   // "Currency",
   "MCX Commodity",
-  "NCDX Commodity",
+  // "NCDX Commodity",
 ];
 
 const segmentSymbols: Record<string, string> = {
@@ -74,8 +74,8 @@ type SegmentData = {
 export const PAndLMobile = () => {
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
-  const [segment, setSegment] = useState("F&O");
-  const [symbol, setSymbol] = useState("FO");
+  const [segment, setSegment] = useState("Equity");
+  const [symbol, setSymbol] = useState("");
   const [fromDate, setFromDate] = useState<Date>(
     sub(new Date(), { months: 1 })
   );
@@ -105,7 +105,7 @@ export const PAndLMobile = () => {
   const handleSegmentChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selected = event.target.value;
     setSegment(selected);
-    setSymbol(segmentSymbols[selected] || "");
+    // setSymbol(segmentSymbols[selected] || "");
   };
 
   const SEGMENT_ENDPOINTS: Record<string, string> = {
