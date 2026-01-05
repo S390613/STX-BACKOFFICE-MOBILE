@@ -728,7 +728,7 @@ export const downloadReport = async ({
 
     const blob = await response.blob();
 
-    const extension = format === "pdf" ? "pdf" : "xls";
+    const extension = format === "pdf" ? "pdf" : "xlsx";
     const fileName = `${selectedReport.type}_${party}_${filters.fromDate}_to_${filters.toDate}.${extension}`;
 
     const downloadUrl = window.URL.createObjectURL(blob);

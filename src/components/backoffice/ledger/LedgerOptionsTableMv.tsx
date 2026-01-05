@@ -430,7 +430,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
                   }`,
                   borderRadius: "8px",
                   padding: "6px",
-                  display: "none",
+                  // display: "none",
                 }}
                 onClick={handleEmailSent}
               >
@@ -446,7 +446,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
                   }`,
                   borderRadius: "8px",
                   padding: "6px",
-                  display: "none",
+                  // display: "none",
                 }}
                 onClick={() => handleDownloadReport("pdf")}
               >
@@ -462,7 +462,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
                   }`,
                   borderRadius: "8px",
                   padding: "6px",
-                  display: "none",
+                  // display: "none",
                 }}
                 onClick={() => handleDownloadReport("xls")}
               >
