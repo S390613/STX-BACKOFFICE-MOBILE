@@ -13,7 +13,7 @@ export const pAndLService = createApi({
       // process.env.NEXT_PUBLIC_USE_PROXY_SERVICE === "1"
       //   ? "/api/pAndL"
       //   :
-      process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL,
+      process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL,
     credentials: "include",
     prepareHeaders: (headers) => {
       const AuthToken = store.getState().auth.AuthToken;
