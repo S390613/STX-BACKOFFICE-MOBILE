@@ -2,9 +2,9 @@ import { TabContext, TabPanel } from "@mui/lab";
 import { Box, Container, useMediaQuery, useTheme } from "@mui/material";
 import { AuthGuard } from "components/auth/AuthGuard";
 import { BackofficeTabs } from "components/backoffice/BackofficeTabs";
-import { BillHistory } from "components/backoffice/bill/BillHistory";
+// import { BillHistory } from "components/backoffice/bill/BillHistory";
 import { MyHoldings } from "components/backoffice/holdings/MyHoldings";
-import { ClientLedger } from "components/backoffice/ledger/ClientLedger";
+// import { ClientLedger } from "components/backoffice/ledger/ClientLedger";
 import LedgerListMv from "components/backoffice/ledger/LedgerListMv";
 import { LedgerListWeb } from "components/backoffice/ledger/LedgerListWeb";
 import { Outstanding } from "components/backoffice/outstanding/Outstanding";
@@ -48,9 +48,9 @@ export default function BackOfficePage() {
           <TabPanel value="pnlReport">
             <PLReport />
           </TabPanel>
-          <TabPanel value="billHistory">
+          {/* <TabPanel value="billHistory">
             <BillHistory />
-          </TabPanel>
+          </TabPanel> */}
         </Container>
       </TabContext>
     </AuthGuard>
