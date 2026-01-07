@@ -30,9 +30,10 @@ import {
   generatePnLExcelWithExcelJS,
 } from "utils/generate-pnl-xls";
 import { generatePnLEquityPDF, generatePnLPDF } from "utils/generate-pnl-pdf";
-import PnLDatePicker from "../pnl-web/PnLDatePicker";
+// import PnLDatePicker from "../pnl-web/PnLDatePicker";
 import { useLongLoadingToast } from "components/backoffice/tax-report/DynamicToast";
 import { pAndLService } from "services/p&l";
+import DateRangePickerNew from "../pnl-web/PnLDatePickerNew";
 
 const textFieldStyles = {
   "& .MuiOutlinedInput-root": {
@@ -323,8 +324,9 @@ export const PAndLMobile = () => {
         <TextField
           variant="outlined"
           id="outlined-symbol"
-          label="Symbol"
+          label="Ex-Infy"
           value={symbol}
+          disabled
           fullWidth
           size="medium"
           InputProps={{
@@ -339,7 +341,13 @@ export const PAndLMobile = () => {
           }}
         />
         <Box sx={{ width: "100%", mt: 1 }}>
-          <PnLDatePicker
+          {/* <PnLDatePicker
+            fromDate={fromDate}
+            toDate={toDate}
+            setFromDate={setFromDate}
+            setToDate={setToDate}
+          /> */}
+          <DateRangePickerNew
             fromDate={fromDate}
             toDate={toDate}
             setFromDate={setFromDate}

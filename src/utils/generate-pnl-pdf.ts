@@ -114,6 +114,8 @@ export const generatePnLPDF = (
     { header: "S.No", key: "sno" },
     { header: "Symbol", key: "symbol" },
     { header: "ISIN", key: "isin" },
+    { header: "B/F Qty", key: "bf_qty" },
+    { header: "B/F Value", key: "bf_amt" },
     { header: "Quantity", key: "qty" },
     { header: "Buy Value", key: "buy_value" },
     { header: "Sell Value", key: "sell_value" },
@@ -131,8 +133,10 @@ export const generatePnLPDF = (
     const qty = getFinalQtyDownload(rec);
     return {
       sno: index + 1,
-      symbol: rec?.contractname || "",
-      isin: rec?.isin || "",
+      symbol: rec?.contractname || "-",
+      isin: rec?.isin || "-",
+      bf_qty: rec?.bf_qty || "-",
+      bf_amt: rec?.bf_amt || "-",
       qty,
       buy_value: buyValue(
         getPurchaseAmt(rec.purchase_amt, rec.bf_amt, rec.ex_amt),

@@ -284,6 +284,8 @@ export const generatePnLExcelWithExcelJS = async (
     "S.No",
     "Symbol",
     "ISIN",
+    "B/F Qty",
+    "B/F Value",
     "Quantity",
     "Buy Value",
     "Sell Value",
@@ -321,7 +323,9 @@ export const generatePnLExcelWithExcelJS = async (
     const rowData = [
       index + 1,
       rec?.contractname || "",
-      rec?.isin || "",
+      rec?.isin || "-",
+      rec?.bf_qty || "-",
+      rec?.bf_amt || "-",
       Number(getFinalQtyDownload(rec)),
       buyValue(
         getPurchaseAmt(rec.purchase_amt, rec.bf_amt, rec.ex_amt),
