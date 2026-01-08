@@ -266,7 +266,15 @@ export const PnLWeb = () => {
         formattedFromDate,
         formattedToDate
       );
-      if (data?.error) {
+      if (segment !== "Equity" && data?.error) {
+        toast.error(
+          data?.error?.message || "No data available for the selected period."
+        );
+        setLoading(false);
+        setData(data);
+        setNewSegment(segment);
+        return;
+      } else if (segment === "Equity" && data?.data === null) {
         toast.error(
           data?.error?.message || "No data available for the selected period."
         );
@@ -306,128 +314,130 @@ export const PnLWeb = () => {
   ];
 
   return (
-    <Box pt={1}>
+    <Box pt={0}>
       <Box
         sx={{
           display: "flex",
-          justifyContent: "space-between",
+          justifyContent: "end",
           alignItems: "center",
+          pb: 1,
         }}
       >
-        <Box sx={{ display: "flex", gap: 3 }}>
-          <TextField
-            variant="outlined"
-            id="outlined-select-segment"
-            select
-            label="Segment"
-            value={segment}
-            onChange={handleSegmentChange}
-            fullWidth
-            size="medium"
-            sx={{
-              ...textFieldStyles,
-              "& .MuiSelect-select": {
-                display: "flex",
-                alignItems: "center",
-              },
-            }}
-          >
-            {segments?.map((segment: any) => (
-              <MenuItem key={segment} value={segment}>
-                <ListItemText
-                  primary={segment}
-                  primaryTypographyProps={{
-                    sx: {
-                      color: theme.palette.mode === "dark" ? "fff" : "#000",
-                    },
-                  }}
-                />
-              </MenuItem>
-            ))}
-          </TextField>
+        <Typography sx={{ fontWeight: "bold" }}> * (β) Beta Version</Typography>
+      </Box>
+      <Box sx={{ display: "flex", gap: 3 }}>
+        <TextField
+          variant="outlined"
+          id="outlined-select-segment"
+          select
+          label="Segment"
+          value={segment}
+          onChange={handleSegmentChange}
+          fullWidth
+          size="medium"
+          sx={{
+            ...textFieldStyles,
+            "& .MuiSelect-select": {
+              display: "flex",
+              alignItems: "center",
+            },
+          }}
+        >
+          {segments?.map((segment: any) => (
+            <MenuItem key={segment} value={segment}>
+              <ListItemText
+                primary={segment}
+                primaryTypographyProps={{
+                  sx: {
+                    color: theme.palette.mode === "dark" ? "fff" : "#000",
+                  },
+                }}
+              />
+            </MenuItem>
+          ))}
+        </TextField>
 
-          <TextField
-            variant="outlined"
-            id="outlined-symbol"
-            label="Ex-Infy"
-            value={symbol}
-            disabled
-            fullWidth
-            size="medium"
-            InputProps={{
-              readOnly: true,
-            }}
-            sx={{
-              ...textFieldStyles,
+        <TextField
+          variant="outlined"
+          id="outlined-symbol"
+          label="Ex-Infy"
+          value={symbol}
+          disabled
+          fullWidth
+          size="medium"
+          InputProps={{
+            readOnly: true,
+          }}
+          sx={{
+            ...textFieldStyles,
 
-              /* Disabled input text */
-              "& .MuiInputBase-input.Mui-disabled": {
-                WebkitTextFillColor:
-                  theme.palette.mode === "dark" ? "#fff" : "#000",
-                color: theme.palette.mode === "dark" ? "#fff" : "#000",
-              },
-
-              /* Disabled outlined border */
-              "& .MuiOutlinedInput-root.Mui-disabled .MuiOutlinedInput-notchedOutline":
-                {
-                  borderColor: theme.palette.mode === "dark" ? "#555" : "#ccc",
-                },
-
-              /* Disabled label */
-              "& .MuiInputLabel-root.Mui-disabled": {
-                color: theme.palette.mode === "dark" ? "#aaa" : "#666",
-              },
+            /* Disabled input text */
+            "& .MuiInputBase-input.Mui-disabled": {
+              WebkitTextFillColor:
+                theme.palette.mode === "dark" ? "#fff" : "#000",
               color: theme.palette.mode === "dark" ? "#fff" : "#000",
-              "& .MuiSelect-select": {
-                display: "flex",
-                alignItems: "center",
-              },
-            }}
-          />
+            },
 
-          {/* <PnLDatePicker
+            /* Disabled outlined border */
+            "& .MuiOutlinedInput-root.Mui-disabled .MuiOutlinedInput-notchedOutline":
+              {
+                borderColor: theme.palette.mode === "dark" ? "#555" : "#ccc",
+              },
+
+            /* Disabled label */
+            "& .MuiInputLabel-root.Mui-disabled": {
+              color: theme.palette.mode === "dark" ? "#aaa" : "#666",
+            },
+            color: theme.palette.mode === "dark" ? "#fff" : "#000",
+            "& .MuiSelect-select": {
+              display: "flex",
+              alignItems: "center",
+            },
+          }}
+        />
+
+        {/* <PnLDatePicker
             fromDate={fromDate}
             toDate={toDate}
             setFromDate={setFromDate}
             setToDate={setToDate}
           /> */}
-          <DateRangePickerNew
-            fromDate={fromDate}
-            toDate={toDate}
-            setFromDate={setFromDate}
-            setToDate={setToDate}
-          />
-          <Button
-            endIcon={!loading && <ArrowForwardIcon sx={{ ml: 0.5 }} />}
-            variant="contained"
-            sx={{
+        <DateRangePickerNew
+          fromDate={fromDate}
+          toDate={toDate}
+          setFromDate={setFromDate}
+          setToDate={setToDate}
+        />
+        <Button
+          endIcon={!loading && <ArrowForwardIcon sx={{ ml: 0.5 }} />}
+          variant="contained"
+          sx={{
+            backgroundColor: "#3AA29F",
+            color: "#FFFFFF",
+            textTransform: "capitalize",
+            fontSize: "14px",
+            borderRadius: "8px",
+            minWidth: "120px",
+            "&:hover": {
               backgroundColor: "#3AA29F",
-              color: "#FFFFFF",
-              textTransform: "capitalize",
-              fontSize: "14px",
-              borderRadius: "8px",
-              minWidth: "120px",
-              "&:hover": {
-                backgroundColor: "#3AA29F",
-              },
-              "&:active": {
-                backgroundColor: "#3AA29F",
-              },
-              "&:focus": {
-                backgroundColor: "#3AA29F",
-              },
-            }}
-            onClick={loading ? () => {} : downloadReport}
-          >
-            {loading ? (
-              <CircularProgress size={20} color="inherit" />
-            ) : (
-              "Continue"
-            )}
-          </Button>
-        </Box>
-        <Typography sx={{ fontWeight: "bold" }}> * (β) Beta Version</Typography>
+            },
+            "&:active": {
+              backgroundColor: "#3AA29F",
+            },
+            "&:focus": {
+              backgroundColor: "#3AA29F",
+            },
+          }}
+          onClick={loading ? () => {} : downloadReport}
+        >
+          {loading ? (
+            <CircularProgress size={20} color="inherit" />
+          ) : (
+            "Continue"
+          )}
+        </Button>
       </Box>
+
       {loading ? (
         <>
           <Skeleton sx={{ height: 100, my: 3 }} />
