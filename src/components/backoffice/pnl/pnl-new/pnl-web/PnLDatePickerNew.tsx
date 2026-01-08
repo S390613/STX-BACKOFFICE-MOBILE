@@ -138,7 +138,7 @@ export default function DateRangePickerNew({
             elevation: 0,
             sx: {
               p: isMobile ? 1 : 1.5,
-              overflow: "visible",
+              overflow: "auto",
               filter:
                 theme.palette.mode === "dark"
                   ? "drop-shadow(0px 2px 8px rgba(255, 255, 255, 0.1))"

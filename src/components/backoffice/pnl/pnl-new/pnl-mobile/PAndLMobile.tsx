@@ -50,7 +50,7 @@ const textFieldStyles = {
 };
 
 const segments = [
-  // "Equity",
+  "Equity",
   "F&O",
   // "Currency",
   // "MCX Commodity",
