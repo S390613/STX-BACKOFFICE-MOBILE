@@ -2,16 +2,16 @@ import { TabContext, TabPanel } from "@mui/lab";
 import { Box, Container, useMediaQuery, useTheme } from "@mui/material";
 import { AuthGuard } from "components/auth/AuthGuard";
 import { BackofficeTabs } from "components/backoffice/BackofficeTabs";
-import { BillHistory } from "components/backoffice/bill/BillHistory";
+// import { BillHistory } from "components/backoffice/bill/BillHistory";
 import { MyHoldings } from "components/backoffice/holdings/MyHoldings";
-import { ClientLedger } from "components/backoffice/ledger/ClientLedger";
+// import { ClientLedger } from "components/backoffice/ledger/ClientLedger";
 import { Outstanding } from "components/backoffice/outstanding/Outstanding";
 import { PLReport } from "components/backoffice/pnl/PLReport";
 import { PAndLMobile } from "components/backoffice/pnl/pnl-new/pnl-mobile/PAndLMobile";
 import { PnLWeb } from "components/backoffice/pnl/pnl-new/pnl-web/PnLWeb";
 import { STCGLTCGReport } from "components/backoffice/stcgltcg/STCGLTCGReport";
-import { TaxReportMobile } from "components/backoffice/tax-report/tax-report-mobile/TaxReportMobile";
-import { TaxReportWeb } from "components/backoffice/tax-report/tax-report-web/TaxReportWeb";
+// import { TaxReportMobile } from "components/backoffice/tax-report/tax-report-mobile/TaxReportMobile";
+// import { TaxReportWeb } from "components/backoffice/tax-report/tax-report-web/TaxReportWeb";
 import LedgerListMv from "components/backoffice/ledger/LedgerListMv";
 import { LedgerListWeb } from "components/backoffice/ledger/LedgerListWeb";
 import { TradeConfirmation } from "components/backoffice/trade/TradeConfirmation";
@@ -55,11 +55,10 @@ export default function BackOfficePage() {
           <TabPanel value="pnlReportNew">
             {isMobile ? <PAndLMobile /> : <PnLWeb />}
           </TabPanel>
-          <TabPanel value="billHistory">
-            <BillHistory />
-          </TabPanel>
           {/* <TabPanel value="taxReport">
             {isMobile ? <TaxReportMobile /> : <TaxReportWeb />}
+          {/* <TabPanel value="billHistory">
+            <BillHistory />
           </TabPanel> */}
         </Container>
       </TabContext>
