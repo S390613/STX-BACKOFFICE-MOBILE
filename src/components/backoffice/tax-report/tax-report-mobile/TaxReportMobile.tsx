@@ -138,7 +138,7 @@ export const TaxReportMobile = () => {
     fromDate: string,
     toDate: string
   ): Promise<PAndLApiResponse> {
-    const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL;
+    const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL;
     const baseUrlEquity = "https://backoffice.smcindiaonline.org/";
 
     const endpoint = SEGMENT_ENDPOINTS[segment];

@@ -50,10 +50,10 @@ const textFieldStyles = {
 };
 
 const segments = [
-  "Equity",
+  // "Equity",
   "F&O",
   // "Currency",
-  "MCX Commodity",
+  // "MCX Commodity",
   // "NCDX Commodity",
 ];
 
@@ -75,7 +75,7 @@ type SegmentData = {
 export const PAndLMobile = () => {
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
-  const [segment, setSegment] = useState("Equity");
+  const [segment, setSegment] = useState("F&O");
   const [symbol, setSymbol] = useState("");
   const [fromDate, setFromDate] = useState<Date>(
     sub(new Date(), { months: 1 })
@@ -123,7 +123,7 @@ export const PAndLMobile = () => {
     fromDate: string,
     toDate: string
   ): Promise<SegmentData | PAndLApiResponse> {
-    const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL;
+    const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL;
     const baseUrlEquity = "https://backoffice.smcindiaonline.org/";
 
     const endpoint = SEGMENT_ENDPOINTS[segment];
@@ -142,10 +142,10 @@ export const PAndLMobile = () => {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
-    if (loginCredentials) {
+    if (segment !== "Equity" && loginCredentials) {
       headers["Authorization"] = `Bearer ${loginCredentials?.accessToken}`;
     }
-    if (authToken) headers.authtoken = authToken;
+    if (segment === "Equity" && authToken) headers.authtoken = authToken;
     else if (secureToken) headers.securetoken = secureToken;
     if (Platform) headers.platform = Platform;
     if (source) headers.source = source;
@@ -334,6 +334,24 @@ export const PAndLMobile = () => {
           }}
           sx={{
             ...textFieldStyles,
+            /* Disabled input text */
+            "& .MuiInputBase-input.Mui-disabled": {
+              WebkitTextFillColor:
+                theme.palette.mode === "dark" ? "#fff" : "#000",
+              color: theme.palette.mode === "dark" ? "#fff" : "#000",
+            },
+
+            /* Disabled outlined border */
+            "& .MuiOutlinedInput-root.Mui-disabled .MuiOutlinedInput-notchedOutline":
+              {
+                borderColor: theme.palette.mode === "dark" ? "#555" : "#ccc",
+              },
+
+            /* Disabled label */
+            "& .MuiInputLabel-root.Mui-disabled": {
+              color: theme.palette.mode === "dark" ? "#aaa" : "#666",
+            },
+            color: theme.palette.mode === "dark" ? "#fff" : "#000",
             "& .MuiSelect-select": {
               display: "flex",
               alignItems: "center",

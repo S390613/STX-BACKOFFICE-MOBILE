@@ -17,11 +17,6 @@ import { dateFilterConfig } from "components/StyledDateRangePicker/utils";
 import { makeDateNew } from "utils/date";
 import { CalendarToday } from "@mui/icons-material";
 
-const quickSelectButtonStyles = {
-  textDecoration: "none !important",
-  color: "#000 !important",
-};
-
 interface DateRangeDropdownProps {
   fromDate: Date;
   toDate: Date;
@@ -39,6 +34,12 @@ export default function DateRangePickerNew({
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
+
+  const quickSelectButtonStyles = {
+    textDecoration: "none !important",
+    color:
+      theme.palette.mode === "dark" ? "#fff !important" : "#000 !important",
+  };
 
   const financialYearArray = dateFilterConfig["Financial Year"];
 
@@ -108,7 +109,11 @@ export default function DateRangePickerNew({
           readOnly: true,
           endAdornment: (
             <InputAdornment position="end">
-              <CalendarMonthIcon sx={{ color: "#6B6F8C" }} />
+              <CalendarMonthIcon
+                sx={{
+                  color: theme.palette.mode === "dark" ? "#fff" : "#6B6F8C",
+                }}
+              />
             </InputAdornment>
           ),
         }}
@@ -134,7 +139,10 @@ export default function DateRangePickerNew({
             sx: {
               p: isMobile ? 1 : 1.5,
               overflow: "visible",
-              filter: "drop-shadow(0px 2px 8px rgba(0,0,0,0.1))",
+              filter:
+                theme.palette.mode === "dark"
+                  ? "drop-shadow(0px 2px 8px rgba(255, 255, 255, 0.1))"
+                  : "drop-shadow(0px 2px 8px rgba(255, 255, 255, 0.1))",
               mt: 1.5,
               "&::before": {
                 content: '""',
@@ -226,7 +234,15 @@ export default function DateRangePickerNew({
                       InputProps: {
                         endAdornment: (
                           <InputAdornment position="end">
-                            <CalendarToday fontSize="small" />
+                            <CalendarToday
+                              fontSize="small"
+                              sx={{
+                                color:
+                                  theme.palette.mode === "dark"
+                                    ? "#fff"
+                                    : "#6B6F8C",
+                              }}
+                            />
                           </InputAdornment>
                         ),
                       },
@@ -234,8 +250,12 @@ export default function DateRangePickerNew({
                     mobilePaper: {
                       sx: {
                         "& .MuiButtonBase-root.MuiButton-root": {
-                          backgroundColor: "#fff",
-                          color: "#000",
+                          backgroundColor:
+                            theme.palette.mode === "dark"
+                              ? "transparent"
+                              : "#fff",
+                          color:
+                            theme.palette.mode === "dark" ? "#fff" : "#000",
                           textDecoration: "none",
                         },
                         /* DAY */
@@ -283,7 +303,15 @@ export default function DateRangePickerNew({
                       InputProps: {
                         endAdornment: (
                           <InputAdornment position="end">
-                            <CalendarToday fontSize="small" />
+                            <CalendarToday
+                              fontSize="small"
+                              sx={{
+                                color:
+                                  theme.palette.mode === "dark"
+                                    ? "#fff"
+                                    : "#6B6F8C",
+                              }}
+                            />
                           </InputAdornment>
                         ),
                       },
@@ -291,8 +319,12 @@ export default function DateRangePickerNew({
                     mobilePaper: {
                       sx: {
                         "& .MuiButtonBase-root.MuiButton-root": {
-                          backgroundColor: "#fff",
-                          color: "#000",
+                          backgroundColor:
+                            theme.palette.mode === "dark"
+                              ? "transparent"
+                              : "#fff",
+                          color:
+                            theme.palette.mode === "dark" ? "#fff" : "#000",
                           textDecoration: "none",
                         },
                         /* DAY */

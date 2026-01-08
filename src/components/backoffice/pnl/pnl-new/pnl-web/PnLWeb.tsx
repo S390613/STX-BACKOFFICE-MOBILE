@@ -49,8 +49,8 @@ const textFieldStyles = {
 };
 
 export const PnLWeb = () => {
-  const [segment, setSegment] = useState("Equity");
-  const [newSegment, setNewSegment] = useState("Equity");
+  const [segment, setSegment] = useState("F&O");
+  const [newSegment, setNewSegment] = useState("F&O");
   const [symbol, setSymbol] = useState("");
   const [loading, setLoading] = useState(false);
   const [loadingDownloadFile, setLoadingDownloadFile] = useState(false);
@@ -90,10 +90,10 @@ export const PnLWeb = () => {
   };
 
   const segments = [
-    "Equity",
+    // "Equity",
     "F&O",
     // "Currency",
-    "MCX Commodity",
+    // "MCX Commodity",
     // "NCDX Commodity",
   ];
 
@@ -125,7 +125,7 @@ export const PnLWeb = () => {
     fromDate: string,
     toDate: string
   ): Promise<SegmentData | PAndLApiResponse> {
-    const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL;
+    const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL;
     const baseUrlEquity = "https://backoffice.smcindiaonline.org";
 
     const endpoint = SEGMENT_ENDPOINTS[segment];
@@ -144,10 +144,10 @@ export const PnLWeb = () => {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
-    if (loginCredentials) {
+    if (segment !== "Equity" && loginCredentials) {
       headers["Authorization"] = `Bearer ${loginCredentials?.accessToken}`;
     }
-    if (authToken) headers.authtoken = authToken;
+    if (segment === "Equity" && authToken) headers.authtoken = authToken;
     else if (secureToken) headers.securetoken = secureToken;
     if (Platform) headers.platform = Platform;
     if (source) headers.source = source;
@@ -334,7 +334,14 @@ export const PnLWeb = () => {
           >
             {segments?.map((segment: any) => (
               <MenuItem key={segment} value={segment}>
-                {segment}
+                <ListItemText
+                  primary={segment}
+                  primaryTypographyProps={{
+                    sx: {
+                      color: theme.palette.mode === "dark" ? "fff" : "#000",
+                    },
+                  }}
+                />
               </MenuItem>
             ))}
           </TextField>
@@ -352,6 +359,25 @@ export const PnLWeb = () => {
             }}
             sx={{
               ...textFieldStyles,
+
+              /* Disabled input text */
+              "& .MuiInputBase-input.Mui-disabled": {
+                WebkitTextFillColor:
+                  theme.palette.mode === "dark" ? "#fff" : "#000",
+                color: theme.palette.mode === "dark" ? "#fff" : "#000",
+              },
+
+              /* Disabled outlined border */
+              "& .MuiOutlinedInput-root.Mui-disabled .MuiOutlinedInput-notchedOutline":
+                {
+                  borderColor: theme.palette.mode === "dark" ? "#555" : "#ccc",
+                },
+
+              /* Disabled label */
+              "& .MuiInputLabel-root.Mui-disabled": {
+                color: theme.palette.mode === "dark" ? "#aaa" : "#666",
+              },
+              color: theme.palette.mode === "dark" ? "#fff" : "#000",
               "& .MuiSelect-select": {
                 display: "flex",
                 alignItems: "center",
@@ -426,7 +452,7 @@ export const PnLWeb = () => {
               }
               sx={{
                 border: "1px solid #A7ACC1",
-                color: "#4D5168",
+                color: theme.palette.mode === "dark" ? "#fff" : "#4D5168",
                 borderRadius: "8px",
                 fontSize: "14px",
                 fontWeight: 500,
@@ -440,13 +466,16 @@ export const PnLWeb = () => {
                   color: theme.palette.mode === "dark" ? "#fff" : "#5a5a5aff",
                 },
                 "&:hover": {
-                  backgroundColor: "#fff",
+                  backgroundColor:
+                    theme.palette.mode === "dark" ? "transparent" : "#fff",
                 },
                 "&:active": {
-                  backgroundColor: "#fff",
+                  backgroundColor:
+                    theme.palette.mode === "dark" ? "transparent" : "#fff",
                 },
                 "&:focus": {
-                  backgroundColor: "#fff",
+                  backgroundColor:
+                    theme.palette.mode === "dark" ? "transparent" : "#fff",
                 },
               }}
             >
