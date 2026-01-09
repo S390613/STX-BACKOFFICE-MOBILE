@@ -93,7 +93,7 @@ export const PnLWeb = () => {
     "Equity",
     "F&O",
     // "Currency",
-    // "MCX Commodity",
+    "MCX Commodity",
     // "NCDX Commodity",
   ];
 

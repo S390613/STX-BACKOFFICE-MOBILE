@@ -53,7 +53,7 @@ const segments = [
   "Equity",
   "F&O",
   // "Currency",
-  // "MCX Commodity",
+  "MCX Commodity",
   // "NCDX Commodity",
 ];
 

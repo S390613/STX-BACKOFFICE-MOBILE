@@ -33,6 +33,10 @@ export default function DateRangePickerNew({
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [currentView, setCurrentView] = useState<"year" | "month" | "day">(
+    "day"
+  );
+
   const open = Boolean(anchorEl);
 
   const quickSelectButtonStyles = {
@@ -66,6 +70,7 @@ export default function DateRangePickerNew({
     start.setDate(today.getDate() - 7);
     setFromDate(start);
     setToDate(today);
+    setAnchorEl(null);
   };
 
   const last30Days = () => {
@@ -74,6 +79,7 @@ export default function DateRangePickerNew({
     start.setDate(today.getDate() - 30);
     setFromDate(start);
     setToDate(today);
+    setAnchorEl(null);
   };
 
   const currentFY = () => {
@@ -82,6 +88,7 @@ export default function DateRangePickerNew({
     setFromDate(new Date(year, 3, 1));
     // setToDate(new Date(year + 1, 2, 31));
     setToDate(now);
+    setAnchorEl(null);
   };
 
   const previousFY = () => {
@@ -90,6 +97,7 @@ export default function DateRangePickerNew({
       now.getMonth() < 3 ? now.getFullYear() - 2 : now.getFullYear() - 1;
     setFromDate(new Date(year, 3, 1));
     setToDate(new Date(year + 1, 2, 31));
+    setAnchorEl(null);
   };
 
   const formattedLabel =
@@ -201,7 +209,7 @@ export default function DateRangePickerNew({
               Current FY
             </Button>
           </Stack>
-          <Divider sx={{ my: "8px !important" }} />
+          <Divider sx={{ mt: "8px !important" }} />
 
           {/* DATE PICKERS */}
           <Stack
@@ -355,7 +363,7 @@ export default function DateRangePickerNew({
             ) : (
               <>
                 <Box sx={{ display: "block" }}>
-                  <Typography
+                  {/* <Typography
                     sx={{
                       textAlign: "center",
                       background: "#3AA29F",
@@ -365,7 +373,7 @@ export default function DateRangePickerNew({
                     }}
                   >
                     From
-                  </Typography>
+                  </Typography> */}
                   <StaticDatePicker
                     displayStaticWrapperAs="desktop"
                     value={fromDate}
@@ -404,7 +412,7 @@ export default function DateRangePickerNew({
                   />
                 </Box>
                 <Box sx={{ display: "block" }}>
-                  <Typography
+                  {/* <Typography
                     sx={{
                       textAlign: "center",
                       background: "#3AA29F",
@@ -414,17 +422,23 @@ export default function DateRangePickerNew({
                     }}
                   >
                     To
-                  </Typography>
+                  </Typography> */}
                   <StaticDatePicker
                     displayStaticWrapperAs="desktop"
                     value={toDate}
-                    onChange={(newValue: any) => setToDate(newValue)}
+                    onViewChange={(view) => setCurrentView(view)}
+                    onChange={(newValue: any) => {
+                      setToDate(newValue);
+                      if (currentView === "day") {
+                        setAnchorEl(null);
+                      }
+                    }}
                     minDate={fromDate || undefined}
                     maxDate={new Date()}
+                    views={["year", "month", "day"]}
                     slotProps={{
                       actionBar: { actions: [] },
                     }}
-                    views={["year", "month", "day"]}
                     sx={{
                       maxHeight: "325px",
                       /* DAY */
@@ -454,7 +468,7 @@ export default function DateRangePickerNew({
               </>
             )}
           </Stack>
-          <Box sx={{ textAlign: "end" }}>
+          {/* <Box sx={{ textAlign: "end" }}>
             <Button
               variant="contained"
               disabled={!fromDate || !toDate}
@@ -472,7 +486,7 @@ export default function DateRangePickerNew({
             >
               Apply
             </Button>
-          </Box>
+          </Box> */}
         </Stack>
       </Menu>
     </Box>
