@@ -24,7 +24,9 @@ interface DateRangeDropdownProps {
   setToDate: (date: Date) => void;
 }
 
-export default function DateRangePickerNew({
+type QuickRange = "LAST_7" | "LAST_30" | "PREV_FY" | "CURR_FY" | null;
+
+export default function PnLDatePickerNew({
   fromDate,
   toDate,
   setFromDate,
@@ -37,13 +39,9 @@ export default function DateRangePickerNew({
     "day"
   );
 
-  const open = Boolean(anchorEl);
+  const [activeQuickRange, setActiveQuickRange] = useState<QuickRange>(null);
 
-  const quickSelectButtonStyles = {
-    textDecoration: "none !important",
-    color:
-      theme.palette.mode === "dark" ? "#fff !important" : "#000 !important",
-  };
+  const open = Boolean(anchorEl);
 
   const financialYearArray = dateFilterConfig["Financial Year"];
 
@@ -70,6 +68,7 @@ export default function DateRangePickerNew({
     start.setDate(today.getDate() - 7);
     setFromDate(start);
     setToDate(today);
+    setActiveQuickRange("LAST_7");
     setAnchorEl(null);
   };
 
@@ -79,6 +78,7 @@ export default function DateRangePickerNew({
     start.setDate(today.getDate() - 30);
     setFromDate(start);
     setToDate(today);
+    setActiveQuickRange("LAST_30");
     setAnchorEl(null);
   };
 
@@ -88,6 +88,8 @@ export default function DateRangePickerNew({
     setFromDate(new Date(year, 3, 1));
     // setToDate(new Date(year + 1, 2, 31));
     setToDate(now);
+    setActiveQuickRange("CURR_FY");
+
     setAnchorEl(null);
   };
 
@@ -97,8 +99,21 @@ export default function DateRangePickerNew({
       now.getMonth() < 3 ? now.getFullYear() - 2 : now.getFullYear() - 1;
     setFromDate(new Date(year, 3, 1));
     setToDate(new Date(year + 1, 2, 31));
+    setActiveQuickRange("PREV_FY");
+
     setAnchorEl(null);
   };
+
+  const getQuickButtonStyles = (key: QuickRange) => ({
+    textDecoration: "none !important",
+    color:
+      activeQuickRange === key
+        ? "#3AA29F"
+        : theme.palette.mode === "dark"
+        ? "#fff"
+        : "#000",
+    fontWeight: activeQuickRange === key ? 600 : 400,
+  });
 
   const formattedLabel =
     fromDate && toDate
@@ -146,14 +161,15 @@ export default function DateRangePickerNew({
             elevation: 0,
             sx: {
               p: isMobile ? 1 : 1.5,
-              overflow: "auto",
+              overflow: "visible",
               filter:
                 theme.palette.mode === "dark"
-                  ? "drop-shadow(0px 2px 8px rgba(255, 255, 255, 0.1))"
-                  : "drop-shadow(0px 2px 8px rgba(255, 255, 255, 0.1))",
+                  ? "drop-shadow(0px 2px 8px rgba(255, 255, 255, 0.2))"
+                  : "drop-shadow(0px 2px 8px rgba(0,0,0,0.15))",
               mt: 1.5,
               "&::before": {
                 content: '""',
+                display: "block",
                 position: "absolute",
                 top: 0,
                 left: 20,
@@ -176,7 +192,7 @@ export default function DateRangePickerNew({
             <Button
               size="small"
               variant="text"
-              sx={quickSelectButtonStyles}
+              sx={getQuickButtonStyles("LAST_7")}
               onClick={last7Days}
             >
               Last 7 Days
@@ -185,7 +201,7 @@ export default function DateRangePickerNew({
             <Button
               size="small"
               variant="text"
-              sx={quickSelectButtonStyles}
+              sx={getQuickButtonStyles("LAST_30")}
               onClick={last30Days}
             >
               Last 30 Days
@@ -194,7 +210,7 @@ export default function DateRangePickerNew({
             <Button
               size="small"
               variant="text"
-              sx={quickSelectButtonStyles}
+              sx={getQuickButtonStyles("PREV_FY")}
               onClick={previousFY}
             >
               Prev FY
@@ -203,7 +219,7 @@ export default function DateRangePickerNew({
             <Button
               size="small"
               variant="text"
-              sx={quickSelectButtonStyles}
+              sx={getQuickButtonStyles("CURR_FY")}
               onClick={currentFY}
             >
               Current FY

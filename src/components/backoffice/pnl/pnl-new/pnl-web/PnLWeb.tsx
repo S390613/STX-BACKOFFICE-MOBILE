@@ -31,7 +31,7 @@ import PnLWebReportTable from "./PnLWebReportTable";
 import PnLReportHeading from "./PnLReportHeading";
 import { useLongLoadingToast } from "components/backoffice/tax-report/DynamicToast";
 import { pAndLService } from "services/p&l";
-import DateRangePickerNew from "./PnLDatePickerNew";
+import PnLDatePickerNew from "./PnLDatePickerNew";
 
 const textFieldStyles = {
   "& .MuiOutlinedInput-root": {
@@ -370,7 +370,7 @@ export const PnLWeb = () => {
           }}
           sx={{
             ...textFieldStyles,
-
+            display: "none",
             /* Disabled input text */
             "& .MuiInputBase-input.Mui-disabled": {
               WebkitTextFillColor:
@@ -402,7 +402,7 @@ export const PnLWeb = () => {
             setFromDate={setFromDate}
             setToDate={setToDate}
           /> */}
-        <DateRangePickerNew
+        <PnLDatePickerNew
           fromDate={fromDate}
           toDate={toDate}
           setFromDate={setFromDate}

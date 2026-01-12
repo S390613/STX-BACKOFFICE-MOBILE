@@ -283,12 +283,19 @@ export const calcUnrealizedPercent = (row: any) => {
     row?.bf_amt,
     row?.ex_amt || 0
   );
+  const sellAmt = getSellAmt(row?.sell_amt, row?.bf_amt, row?.ass_amt || 0);
 
-  if (!purchaseAmt || purchaseAmt === 0) return 0;
+  let finalAmt;
+
+  if (!purchaseAmt || purchaseAmt === 0) {
+    finalAmt = sellAmt;
+  } else {
+    finalAmt = purchaseAmt;
+  }
 
   if (row?.unrealized_pnl === 0) return 0;
 
-  return (row?.unrealized_pnl / purchaseAmt) * 100;
+  return (row?.unrealized_pnl / finalAmt) * 100;
 };
 
 export const calcPnlEquityRealizedPercent = (realized: any, BuyValue: any) => {

@@ -334,6 +334,7 @@ export const PAndLMobile = () => {
           }}
           sx={{
             ...textFieldStyles,
+            display: "none",
             /* Disabled input text */
             "& .MuiInputBase-input.Mui-disabled": {
               WebkitTextFillColor:
