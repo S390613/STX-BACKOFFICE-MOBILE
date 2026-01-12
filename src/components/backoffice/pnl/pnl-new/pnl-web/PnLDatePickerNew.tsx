@@ -115,10 +115,16 @@ export default function PnLDatePickerNew({
     fontWeight: activeQuickRange === key ? 600 : 400,
   });
 
+  const formatDate = (date: Date) => {
+    const dd = String(date.getDate()).padStart(2, "0");
+    const mm = String(date.getMonth() + 1).padStart(2, "0");
+    const yyyy = date.getFullYear();
+    console.log(fromDate, dd, mm, yyyy);
+    return `${dd}/${mm}/${yyyy}`;
+  };
+
   const formattedLabel =
-    fromDate && toDate
-      ? `${fromDate.toLocaleDateString()} - ${toDate.toLocaleDateString()}`
-      : "";
+    fromDate && toDate ? `${formatDate(fromDate)} - ${formatDate(toDate)}` : "";
 
   return (
     <Box>
