@@ -11,6 +11,7 @@ import {
 import { PAndLApiResponse, SegmentData } from "types/backoffice";
 import {
   buyValue,
+  calcEquityUnrealizedPercent,
   calcUnrealizedPercent,
   getFinalQty,
   getPurchaseAmt,
@@ -210,7 +211,10 @@ export default function PnLWebReportTable({
 
                   let percent: string | null = null;
                   if (isUnrealizedPnL) {
-                    percent = calcUnrealizedPercent(row).toFixed(2) + "%";
+                    percent =
+                      segment === "Equity"
+                        ? calcEquityUnrealizedPercent(row).toFixed(2) + "%"
+                        : calcUnrealizedPercent(row).toFixed(2) + "%";
                   }
 
                   return (
@@ -236,8 +240,8 @@ export default function PnLWebReportTable({
                           <Typography
                             component="span"
                             sx={{
-                              ml: 1,
-                              fontSize: "12px",
+                              ml: 1.5,
+                              fontSize: "11px",
                             }}
                           >
                             {percent}

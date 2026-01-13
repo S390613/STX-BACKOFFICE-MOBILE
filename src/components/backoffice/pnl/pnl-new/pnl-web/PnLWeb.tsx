@@ -49,8 +49,8 @@ const textFieldStyles = {
 };
 
 export const PnLWeb = () => {
-  const [segment, setSegment] = useState("F&O");
-  const [newSegment, setNewSegment] = useState("F&O");
+  const [segment, setSegment] = useState("Equity");
+  const [newSegment, setNewSegment] = useState("Equity");
   const [symbol, setSymbol] = useState("");
   const [loading, setLoading] = useState(false);
   const [loadingDownloadFile, setLoadingDownloadFile] = useState(false);

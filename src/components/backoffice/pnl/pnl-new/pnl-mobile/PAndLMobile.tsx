@@ -75,7 +75,7 @@ type SegmentData = {
 export const PAndLMobile = () => {
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
-  const [segment, setSegment] = useState("F&O");
+  const [segment, setSegment] = useState("Equity");
   const [symbol, setSymbol] = useState("");
   const [fromDate, setFromDate] = useState<Date>(
     sub(new Date(), { months: 1 })

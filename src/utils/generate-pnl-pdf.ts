@@ -2,6 +2,7 @@ import autoTable from "jspdf-autotable";
 import jsPDF from "jspdf";
 import {
   buyValue,
+  calcEquityUnrealizedPercent,
   calcPnlEquityRealizedPercent,
   calcPnlEquityUnrealizedPercent,
   calcRealizedPercent,
@@ -306,10 +307,7 @@ export const generatePnLEquityPDF = (
       // open_qty_type: parseInt(rec?.open_qty_type || 0),
       open_value: parseInt(rec?.OPValue || 0)?.toFixed(2),
       unrealized_pnl: parseFloat(rec.Unrealise || 0).toFixed(2),
-      unrealized_pct: calcPnlEquityUnrealizedPercent(
-        rec?.Unrealise,
-        rec?.BuyValue
-      ).toFixed(2),
+      unrealized_pct: calcEquityUnrealizedPercent(rec).toFixed(2),
     };
   });
 

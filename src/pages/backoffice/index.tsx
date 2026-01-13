@@ -40,9 +40,9 @@ export default function BackOfficePage() {
           <TabPanel value="myHoldings">
             <MyHoldings />
           </TabPanel>
-          <TabPanel value="outstandingPosition">
+          {/* <TabPanel value="outstandingPosition">
             <Outstanding />
-          </TabPanel>
+          </TabPanel> */}
           <TabPanel value="tradeConfirmation">
             <TradeConfirmation />
           </TabPanel>

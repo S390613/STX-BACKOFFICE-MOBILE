@@ -2,6 +2,7 @@ import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
 import {
   buyValue,
+  calcEquityUnrealizedPercent,
   calcPnlEquityRealizedPercent,
   calcPnlEquityUnrealizedPercent,
   calcRealizedPercent,
@@ -160,7 +161,7 @@ export const generatePnLEquityExcelWithExcelJS = async (
       // parseInt(rec?.open_qty_type || 0),
       parseInt(rec?.OPValue || 0)?.toFixed(2),
       parseFloat(rec.Unrealise || 0).toFixed(2),
-      calcPnlEquityUnrealizedPercent(rec?.Unrealise, rec?.BuyValue).toFixed(2),
+      calcEquityUnrealizedPercent(rec).toFixed(2),
     ];
     const row = worksheet.addRow(rowData);
 

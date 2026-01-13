@@ -277,6 +277,11 @@ export const calcRealizedPercent = (row: any) => {
   return (row?.realized_pnl / purchaseAmt) * 100;
 };
 
+export const calcEquityUnrealizedPercent = (row: any) => {
+  if (!row?.Unrealise || !row?.HoldVal) return 0;
+  return (row.Unrealise / row.HoldVal) * 100;
+};
+
 export const calcUnrealizedPercent = (row: any) => {
   const purchaseAmt = getPurchaseAmt(
     row?.purchase_amt,
