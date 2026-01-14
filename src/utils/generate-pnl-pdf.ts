@@ -297,16 +297,16 @@ export const generatePnLEquityPDF = (
       qty: rec?.BuyQTY || 0,
       buy_value: rec?.BuyValue?.toFixed(2),
       sell_value: rec?.SellVal?.toFixed(2),
-      realized_pnl: parseFloat(rec?.Realise || 0).toFixed(2),
+      realized_pnl: Number(rec?.Realise || 0).toFixed(2),
       realized_pct: calcPnlEquityRealizedPercent(
         rec?.Realise,
         rec?.BuyValue
       ).toFixed(2),
-      cl_rate: parseFloat(rec?.MKTRate || 0).toFixed(2),
-      open_qty: parseInt(rec?.OPQTY || 0),
-      // open_qty_type: parseInt(rec?.open_qty_type || 0),
-      open_value: parseInt(rec?.OPValue || 0)?.toFixed(2),
-      unrealized_pnl: parseFloat(rec.Unrealise || 0).toFixed(2),
+      cl_rate: Number(rec?.MKTRate || 0).toFixed(2),
+      open_qty: Number(rec?.OPQTY || 0),
+      // open_qty_type: Number(rec?.open_qty_type || 0),
+      open_value: Number(rec?.OPValue || 0)?.toFixed(2),
+      unrealized_pnl: Number(rec.Unrealise || 0).toFixed(2),
       unrealized_pct: calcEquityUnrealizedPercent(rec).toFixed(2),
     };
   });

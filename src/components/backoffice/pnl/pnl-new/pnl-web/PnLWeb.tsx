@@ -92,7 +92,7 @@ export const PnLWeb = () => {
   const segments = [
     "Equity",
     "F&O",
-    // "Currency",
+    "Currency",
     "MCX Commodity",
     // "NCDX Commodity",
   ];

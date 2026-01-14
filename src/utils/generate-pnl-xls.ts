@@ -156,11 +156,11 @@ export const generatePnLEquityExcelWithExcelJS = async (
       rec?.SellVal?.toFixed(2),
       rec?.Realise?.toFixed(2),
       calcPnlEquityRealizedPercent(rec?.Realise, rec?.BuyValue).toFixed(2),
-      parseFloat(rec?.MKTRate || 0).toFixed(2),
-      parseInt(rec?.OPQTY || 0),
-      // parseInt(rec?.open_qty_type || 0),
-      parseInt(rec?.OPValue || 0)?.toFixed(2),
-      parseFloat(rec.Unrealise || 0).toFixed(2),
+      Number(rec?.MKTRate || 0).toFixed(2),
+      Number(rec?.OPQTY || 0),
+      // Number(rec?.open_qty_type || 0),
+      Number(rec?.OPValue || 0)?.toFixed(2),
+      Number(rec.Unrealise || 0).toFixed(2),
       calcEquityUnrealizedPercent(rec).toFixed(2),
     ];
     const row = worksheet.addRow(rowData);
@@ -338,13 +338,13 @@ export const generatePnLExcelWithExcelJS = async (
         getSellQuantity(rec.sell_qty, rec.bf_qty, rec.ass_qty),
         Number(getFinalQtyDownload(rec))
       )?.toFixed(2),
-      parseFloat(rec?.realized_pnl || 0).toFixed(2),
+      Number(rec?.realized_pnl || 0).toFixed(2),
       calcRealizedPercent(rec).toFixed(2),
-      parseFloat(rec?.cl_rate || 0).toFixed(2),
-      parseInt(rec?.net_qty || 0),
-      // parseInt(rec?.open_qty_type || 0),
-      parseInt(rec?.open_value || 0)?.toFixed(2),
-      parseFloat(rec.unrealized_pnl || 0).toFixed(2),
+      Number(rec?.cl_rate || 0).toFixed(2),
+      Number(rec?.net_qty || 0),
+      // Number(rec?.open_qty_type || 0),
+      Number(rec?.open_value || 0)?.toFixed(2),
+      Number(rec.unrealized_pnl || 0).toFixed(2),
       calcUnrealizedPercent(rec).toFixed(2),
     ];
     const row = worksheet.addRow(rowData);
@@ -549,7 +549,7 @@ async function createDefaultTaxSheet(
           getSellQuantity(rec.sell_qty, rec.bf_qty, rec.ass_qty),
           Number(getFinalQty(rec))
         )?.toFixed(2),
-        parseFloat(rec.realized_pnl || 0).toFixed(2),
+        Number(rec.realized_pnl || 0).toFixed(2),
       ]);
       styleRow(row);
       row.getCell(2).alignment = { horizontal: "left" };
@@ -713,9 +713,9 @@ async function createDefaultTaxSheet(
 //       const row = worksheet.addRow([
 //         index + 1,
 //         rec.Symbol || "",
-//         parseInt(rec.BuyQTY || 0),
-//         parseFloat(rec.Val || 0).toFixed(2),
-//         parseFloat(rec.SellVal || 0).toFixed(2),
+//         Number(rec.BuyQTY || 0),
+//         Number(rec.Val || 0).toFixed(2),
+//         Number(rec.SellVal || 0).toFixed(2),
 //         Number(pnlValue).toFixed(2),
 //       ]);
 //       styleRow(row);
@@ -908,9 +908,9 @@ async function createTaxSheetEquity(
         rec?.Isin || "",
         rec?.TRDate || "",
         rec?.StrDate || "",
-        parseInt(rec.BuyQTY || 0),
-        parseFloat(rec.Val || 0).toFixed(2),
-        parseFloat(rec.SellVal || 0).toFixed(2),
+        Number(rec.BuyQTY || 0),
+        Number(rec.Val || 0).toFixed(2),
+        Number(rec.SellVal || 0).toFixed(2),
         Number(pnlValue).toFixed(2),
         diffInDays || 1,
         Number(fairMktValue).toFixed(2) || "",
