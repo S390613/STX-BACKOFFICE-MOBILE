@@ -420,14 +420,14 @@ async function createDefaultTaxSheet(
     maximumFractionDigits: 2,
   });
 
-  const filtered_qty_data = data.data.filter(
+  const filtered_qty_data = data?.data?.filter(
     (x: any) => x.purchase_qty !== 0 && x.sell_qty !== 0
   );
 
-  const option_data = filtered_qty_data.filter((x: any) =>
+  const option_data = filtered_qty_data?.filter((x: any) =>
     x.inst_type?.startsWith("OPT")
   );
-  const future_data = filtered_qty_data.filter((x: any) =>
+  const future_data = filtered_qty_data?.filter((x: any) =>
     x.inst_type?.startsWith("FUT")
   );
 
@@ -534,7 +534,7 @@ async function createDefaultTaxSheet(
     const headerRow = worksheet.addRow(columns);
     styleHeader(headerRow);
 
-    rows.forEach((rec: any, index: number) => {
+    rows?.forEach((rec: any, index: number) => {
       const row = worksheet.addRow([
         index + 1,
         rec.contractname || "",
@@ -747,17 +747,17 @@ async function createTaxSheetEquity(
     ext: { width: 120, height: 50 },
   });
 
-  const Intraday_data = data.data.GainEntries.filter(
+  const Intraday_data = data?.data?.GainEntries?.filter(
     (x: any) => x.Speculative !== 0
   );
-  const short_term_data = data.data.GainEntries.filter(
+  const short_term_data = data?.data?.GainEntries?.filter(
     (x: any) => x.SGain !== 0
   );
-  const long_term_data = data.data.GainEntries.filter(
+  const long_term_data = data?.data?.GainEntries?.filter(
     (x: any) => x.LGain !== 0
   );
 
-  const IntradayTurnover = Intraday_data.reduce((acc: number, curr: any) => {
+  const IntradayTurnover = Intraday_data?.reduce((acc: number, curr: any) => {
     return acc + (curr.SellVal + curr.Val);
   }, 0);
 
@@ -877,7 +877,7 @@ async function createTaxSheetEquity(
     const headerRow = worksheet.addRow(columns);
     styleHeader(headerRow);
 
-    rows.forEach((rec: any, index: number) => {
+    rows?.forEach((rec: any, index: number) => {
       let pnlValue = 0;
 
       if (title === "Intraday") {
