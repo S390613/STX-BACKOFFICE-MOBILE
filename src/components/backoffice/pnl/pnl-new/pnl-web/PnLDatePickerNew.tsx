@@ -316,6 +316,7 @@ export default function PnLDatePickerNew({
                   format="dd-MM-yyyy"
                   value={toDate}
                   onChange={(newValue: any) => setToDate(newValue)}
+                  onAccept={() => setAnchorEl(null)}
                   minDate={fromDate || undefined}
                   maxDate={new Date()}
                   views={["year", "month", "day"]}

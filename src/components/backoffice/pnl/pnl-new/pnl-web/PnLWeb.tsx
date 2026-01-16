@@ -315,16 +315,6 @@ export const PnLWeb = () => {
 
   return (
     <Box pt={0}>
-      <Box
-        sx={{
-          display: "flex",
-          justifyContent: "end",
-          alignItems: "center",
-          pb: 1,
-        }}
-      >
-        <Typography sx={{ fontWeight: "bold" }}> * (β) Beta Version</Typography>
-      </Box>
       <Box sx={{ display: "flex", gap: 3 }}>
         <TextField
           variant="outlined"

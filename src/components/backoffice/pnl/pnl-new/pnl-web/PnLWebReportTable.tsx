@@ -178,6 +178,18 @@ export default function PnLWebReportTable({
                   if (column.id === "quantity") {
                     rawValue = qty;
                   }
+                  if (column.id === "BuyQTY") {
+                    rawValue = row?.BuyQTY + row?.OPQTY || 0;
+                  }
+                  if (column.id === "BuyValue") {
+                    rawValue = (row?.BuyValue + row?.OPValue)?.toFixed(2);
+                  }
+                  if (column.id === "BuyAVGRate") {
+                    // rawValue = (row?.BuyAVGRate + row?.OPAVGRate)?.toFixed(2);
+                    rawValue =
+                      (row?.BuyValue + row?.OPValue) /
+                      (row?.BuyQTY + row?.OPQTY || 1);
+                  }
                   if (column.id === "buy_avg") {
                     rawValue = qty === 0 ? 0 : buy_value / qty;
                   }
