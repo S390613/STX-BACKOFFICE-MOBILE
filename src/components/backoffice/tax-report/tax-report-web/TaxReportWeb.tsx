@@ -164,7 +164,7 @@ export const TaxReportWeb = () => {
   }, [fromQuarter, financialYear]);
 
   const SEGMENT_ENDPOINTS: Record<string, string> = {
-    equity: "StxKartBackOffice/BoApi/STCGLTCGReport",
+    equity: "/StxKartBackOffice/BoApi/STCGLTCGReport",
     fo: "/api/portfolio/tax/pnl-fo",
     currency: "/api/portfolio/tax/curfo/pnl-fo",
     mcx_commodity: "/api/portfolio/tax/mcx/pnl-fo",
@@ -178,7 +178,7 @@ export const TaxReportWeb = () => {
     toDate: string
   ): Promise<PAndLApiResponse> {
     const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL;
-    const baseUrlEquity = "https://backoffice.smcindiaonline.org/";
+    const baseUrlEquity = "https://backoffice.smcindiaonline.org";
 
     const endpoint = SEGMENT_ENDPOINTS[segment];
 
@@ -195,7 +195,10 @@ export const TaxReportWeb = () => {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
-    if (authToken) headers.authtoken = "a337862e-c422-4c27-8572-c0b41edc7b0b";
+    if (segment !== "equity" && loginCredentials) {
+      headers["Authorization"] = `Bearer ${loginCredentials?.accessToken}`;
+    }
+    if (segment === "equity" && authToken) headers.authtoken = authToken;
     else if (secureToken) headers.securetoken = secureToken;
     if (Platform) headers.platform = Platform;
     if (source) headers.source = source;
@@ -311,7 +314,7 @@ export const TaxReportWeb = () => {
   };
 
   return (
-    <Box pt={1}>
+    <Box pt={0}>
       <Box sx={{ display: "flex", gap: 3 }}>
         <TextField
           variant="outlined"

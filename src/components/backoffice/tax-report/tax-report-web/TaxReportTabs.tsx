@@ -224,7 +224,7 @@ const TaxReportTabs: React.FC<TaxReportTabsProps> = ({
               <Grid
                 item
                 xs={12}
-                sm={6}
+                sm={4}
                 md={4}
                 key={index}
                 sx={{ textAlign: "left" }}

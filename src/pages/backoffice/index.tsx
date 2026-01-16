@@ -10,8 +10,8 @@ import { PLReport } from "components/backoffice/pnl/PLReport";
 import { PAndLMobile } from "components/backoffice/pnl/pnl-new/pnl-mobile/PAndLMobile";
 import { PnLWeb } from "components/backoffice/pnl/pnl-new/pnl-web/PnLWeb";
 import { STCGLTCGReport } from "components/backoffice/stcgltcg/STCGLTCGReport";
-// import { TaxReportMobile } from "components/backoffice/tax-report/tax-report-mobile/TaxReportMobile";
-// import { TaxReportWeb } from "components/backoffice/tax-report/tax-report-web/TaxReportWeb";
+import { TaxReportMobile } from "components/backoffice/tax-report/tax-report-mobile/TaxReportMobile";
+import { TaxReportWeb } from "components/backoffice/tax-report/tax-report-web/TaxReportWeb";
 import LedgerListMv from "components/backoffice/ledger/LedgerListMv";
 import { LedgerListWeb } from "components/backoffice/ledger/LedgerListWeb";
 import { TradeConfirmation } from "components/backoffice/trade/TradeConfirmation";
@@ -55,8 +55,9 @@ export default function BackOfficePage() {
           <TabPanel value="pnlReportNew">
             {isMobile ? <PAndLMobile /> : <PnLWeb />}
           </TabPanel>
-          {/* <TabPanel value="taxReport">
+          <TabPanel value="taxReport">
             {isMobile ? <TaxReportMobile /> : <TaxReportWeb />}
+          </TabPanel>
           {/* <TabPanel value="billHistory">
             <BillHistory />
           </TabPanel> */}
