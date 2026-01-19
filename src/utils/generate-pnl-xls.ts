@@ -26,7 +26,7 @@ export const generatePnLEquityExcelWithExcelJS = async (
   data: any,
   fromDate: string,
   toDate: string,
-  party: string
+  party: string,
 ) => {
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet(`${sheetName}` || "P&L");
@@ -49,7 +49,7 @@ export const generatePnLEquityExcelWithExcelJS = async (
     {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
-    }
+    },
   );
   const realized = Number(data?.data?.Realise || 0).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
@@ -60,7 +60,7 @@ export const generatePnLEquityExcelWithExcelJS = async (
     {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
-    }
+    },
   );
 
   // HEADER
@@ -94,9 +94,8 @@ export const generatePnLEquityExcelWithExcelJS = async (
   worksheet.getCell("A9").value = `Client ID: ${party}`;
   worksheet.getCell("A9").font = { bold: true };
 
-  worksheet.getCell(
-    "A11"
-  ).value = `P&L Statement for ${sheetName} from ${fromDate} to ${toDate}`;
+  worksheet.getCell("A11").value =
+    `P&L Statement for ${sheetName} from ${fromDate} to ${toDate}`;
   worksheet.getCell("A11").font = { bold: true };
 
   worksheet.getCell("A13").value = `Summary`;
@@ -155,7 +154,10 @@ export const generatePnLEquityExcelWithExcelJS = async (
       (rec?.BuyValue + rec?.OPValue)?.toFixed(2),
       rec?.SellVal?.toFixed(2),
       rec?.Realise?.toFixed(2),
-      calcPnlEquityRealizedPercent(rec?.Realise, rec?.BuyValue).toFixed(2),
+      calcPnlEquityRealizedPercent(
+        rec?.Realise,
+        rec?.BuyValue + rec?.OPValue,
+      ).toFixed(2),
       Number(rec?.MKTRate || 0).toFixed(2),
       Number(rec?.Holding || 0),
       // Number(rec?.open_qty_type || 0),
@@ -197,7 +199,7 @@ export const generatePnLExcelWithExcelJS = async (
   data: any,
   fromDate: string,
   toDate: string,
-  party: string
+  party: string,
 ) => {
   const workbook = new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet(`${sheetName}` || "P&L");
@@ -216,20 +218,20 @@ export const generatePnLExcelWithExcelJS = async (
   });
 
   const total_charges = Number(
-    (data?.total_pnl?.total_charges || 0) + (data?.total_pnl?.total_stt || 0)
+    (data?.total_pnl?.total_charges || 0) + (data?.total_pnl?.total_stt || 0),
   ).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
 
   const realized = Number(
-    data?.total_pnl?.total_realized_pnl || 0
+    data?.total_pnl?.total_realized_pnl || 0,
   ).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
   const unrealized = Number(
-    data?.total_pnl?.total_unrealized_pnl || 0
+    data?.total_pnl?.total_unrealized_pnl || 0,
   ).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -266,9 +268,8 @@ export const generatePnLExcelWithExcelJS = async (
   worksheet.getCell("A9").value = `Client ID: ${party}`;
   worksheet.getCell("A9").font = { bold: true };
 
-  worksheet.getCell(
-    "A11"
-  ).value = `P&L Statement for ${sheetName} from ${fromDate} to ${toDate}`;
+  worksheet.getCell("A11").value =
+    `P&L Statement for ${sheetName} from ${fromDate} to ${toDate}`;
   worksheet.getCell("A11").font = { bold: true };
 
   worksheet.getCell("A13").value = `Summary`;
@@ -323,28 +324,28 @@ export const generatePnLExcelWithExcelJS = async (
   (data.data || []).forEach((rec: any, index: number) => {
     const rowData = [
       index + 1,
-      rec?.contractname || "",
-      rec?.isin || "-",
-      rec?.bf_qty || "-",
-      rec?.bf_amt || "-",
+      rec?.contractname ?? "",
+      rec?.isin ?? "-",
+      rec?.bf_qty ?? "-",
+      rec?.bf_amt ?? "-",
       Number(getFinalQtyDownload(rec)),
       buyValue(
         getPurchaseAmt(rec.purchase_amt, rec.bf_amt, rec.ex_amt),
         getPurchaseQuantity(rec.purchase_qty, rec.bf_qty, rec.ex_qty),
-        Number(getFinalQtyDownload(rec))
+        Number(getFinalQtyDownload(rec)),
       )?.toFixed(2),
       sellValue(
         getSellAmt(rec.sell_amt, rec.bf_amt, rec.ass_amt),
         getSellQuantity(rec.sell_qty, rec.bf_qty, rec.ass_qty),
-        Number(getFinalQtyDownload(rec))
+        Number(getFinalQtyDownload(rec)),
       )?.toFixed(2),
-      Number(rec?.realized_pnl || 0).toFixed(2),
+      Number(rec?.realized_pnl ?? 0).toFixed(2),
       calcRealizedPercent(rec).toFixed(2),
-      Number(rec?.cl_rate || 0).toFixed(2),
-      Number(rec?.net_qty || 0),
-      // Number(rec?.open_qty_type || 0),
-      Number(rec?.open_value || 0)?.toFixed(2),
-      Number(rec.unrealized_pnl || 0).toFixed(2),
+      Number(rec?.cl_rate ?? 0).toFixed(2),
+      Number(rec?.net_qty ?? 0),
+      // Number(rec?.open_qty_type ?? 0),
+      Number(rec?.open_value ?? 0)?.toFixed(2),
+      Number(rec.unrealized_pnl ?? 0).toFixed(2),
       calcUnrealizedPercent(rec).toFixed(2),
     ];
     const row = worksheet.addRow(rowData);
@@ -383,7 +384,7 @@ async function createDefaultTaxSheet(
   imageId: any,
   fromDate: string,
   toDate: string,
-  party: string
+  party: string,
 ) {
   const worksheet = workbook.addWorksheet(sheetName || "Sheet");
 
@@ -393,42 +394,42 @@ async function createDefaultTaxSheet(
   });
 
   const option_profit = Number(
-    data?.total_pnl?.option_profit || 0
+    data?.total_pnl?.option_profit || 0,
   ).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
 
   const future_profit = Number(
-    data?.total_pnl?.future_profit || 0
+    data?.total_pnl?.future_profit || 0,
   ).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
 
   const option_turnover = Number(
-    data?.total_pnl?.option_turnover || 0
+    data?.total_pnl?.option_turnover || 0,
   ).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
 
   const future_turnover = Number(
-    data?.total_pnl?.future_turnover || 0
+    data?.total_pnl?.future_turnover || 0,
   ).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
 
   const filtered_qty_data = data?.data?.filter(
-    (x: any) => x.purchase_qty !== 0 && x.sell_qty !== 0
+    (x: any) => x.purchase_qty !== 0 && x.sell_qty !== 0,
   );
 
   const option_data = filtered_qty_data?.filter((x: any) =>
-    x.inst_type?.startsWith("OPT")
+    x.inst_type?.startsWith("OPT"),
   );
   const future_data = filtered_qty_data?.filter((x: any) =>
-    x.inst_type?.startsWith("FUT")
+    x.inst_type?.startsWith("FUT"),
   );
 
   // HEADER
@@ -462,20 +463,17 @@ async function createDefaultTaxSheet(
   worksheet.getCell("A9").value = `Client ID: ${party}`;
   worksheet.getCell("A9").font = { bold: true };
 
-  worksheet.getCell(
-    "A11"
-  ).value = `Taxpnl Statement for ${sheetName} from ${fromDate} to ${toDate}`;
+  worksheet.getCell("A11").value =
+    `Taxpnl Statement for ${sheetName} from ${fromDate} to ${toDate}`;
   worksheet.getCell("A11").font = { bold: true };
 
   worksheet.getCell("A13").value = `Realized Profit Breakdown`;
   worksheet.getCell("A13").font = { bold: true };
 
-  worksheet.getCell(
-    "A14"
-  ).value = `Options Realized Profit :    ${option_profit}`;
-  worksheet.getCell(
-    "A15"
-  ).value = `Futures Realized Profit :    ${future_profit}`;
+  worksheet.getCell("A14").value =
+    `Options Realized Profit :    ${option_profit}`;
+  worksheet.getCell("A15").value =
+    `Futures Realized Profit :    ${future_profit}`;
 
   worksheet.getCell("A17").value = `Turnover Breakdown`;
   worksheet.getCell("A17").font = { bold: true };
@@ -542,12 +540,12 @@ async function createDefaultTaxSheet(
         buyValue(
           getPurchaseAmt(rec.purchase_amt, rec.bf_amt, rec.ex_amt),
           getPurchaseQuantity(rec.purchase_qty, rec.bf_qty, rec.ex_qty),
-          Number(getFinalQty(rec))
+          Number(getFinalQty(rec)),
         )?.toFixed(2),
         sellValue(
           getSellAmt(rec.sell_amt, rec.bf_amt, rec.ass_amt),
           getSellQuantity(rec.sell_qty, rec.bf_qty, rec.ass_qty),
-          Number(getFinalQty(rec))
+          Number(getFinalQty(rec)),
         )?.toFixed(2),
         Number(rec.realized_pnl || 0).toFixed(2),
       ]);
@@ -738,7 +736,7 @@ async function createTaxSheetEquity(
   imageId: any,
   fromDate: string,
   toDate: string,
-  party: string
+  party: string,
 ) {
   const worksheet = workbook.addWorksheet(sheetName || "Sheet");
 
@@ -748,13 +746,13 @@ async function createTaxSheetEquity(
   });
 
   const Intraday_data = data?.data?.GainEntries?.filter(
-    (x: any) => x.Speculative !== 0
+    (x: any) => x.Speculative !== 0,
   );
   const short_term_data = data?.data?.GainEntries?.filter(
-    (x: any) => x.SGain !== 0
+    (x: any) => x.SGain !== 0,
   );
   const long_term_data = data?.data?.GainEntries?.filter(
-    (x: any) => x.LGain !== 0
+    (x: any) => x.LGain !== 0,
   );
 
   const IntradayTurnover = Intraday_data?.reduce((acc: number, curr: any) => {
@@ -792,29 +790,23 @@ async function createTaxSheetEquity(
   worksheet.getCell("A9").value = `Client ID: ${party}`;
   worksheet.getCell("A9").font = { bold: true };
 
-  worksheet.getCell(
-    "A11"
-  ).value = `Taxpnl Statement for ${sheetName} from ${fromDate} to ${toDate}`;
+  worksheet.getCell("A11").value =
+    `Taxpnl Statement for ${sheetName} from ${fromDate} to ${toDate}`;
   worksheet.getCell("A11").font = { bold: true };
 
   worksheet.getCell("A13").value = `Realized Profit Breakdown`;
   worksheet.getCell("A13").font = { bold: true };
 
-  worksheet.getCell(
-    "A14"
-  ).value = `Intraday/Speculative profit :    ${data?.data?.Speculative}`;
-  worksheet.getCell(
-    "A15"
-  ).value = `Short Term profit :    ${data?.data?.SGain}`;
-  worksheet.getCell("A16").value = `Long Term profit :    ${data?.data?.LGain}`;
-
+  worksheet.getCell("A14").value =
+    `Intraday/Speculative profit :    ${data?.data?.Speculative || 0.0}`;
+  worksheet.getCell("A15").value =
+    `Short Term profit :    ${data?.data?.SGain || 0.0}`;
+  worksheet.getCell("A16").value =
+    `Long Term profit :    ${data?.data?.LGain || 0.0}`;
   worksheet.getCell("A18").value = `Turnover Breakdown`;
   worksheet.getCell("A18").font = { bold: true };
-  worksheet.getCell(
-    "A20"
-  ).value = `Intraday/Speculative turnover :    ${IntradayTurnover?.toFixed(
-    2
-  )}`;
+  worksheet.getCell("A20").value =
+    `Intraday/Speculative turnover :    ${IntradayTurnover?.toFixed(2) || 0.0}`;
 
   worksheet.addRow([]);
 
@@ -941,7 +933,7 @@ export const generateTaxExcelWithExcelJS = async (
   data: any,
   fromDate: string,
   toDate: string,
-  party: string
+  party: string,
 ) => {
   const workbook = new ExcelJS.Workbook();
 
@@ -967,7 +959,7 @@ export const generateTaxExcelWithExcelJS = async (
         imageId,
         fromDate,
         toDate,
-        party
+        party,
       );
       continue;
     }
@@ -980,7 +972,7 @@ export const generateTaxExcelWithExcelJS = async (
       imageId,
       fromDate,
       toDate,
-      party
+      party,
     );
   }
 
@@ -989,6 +981,6 @@ export const generateTaxExcelWithExcelJS = async (
     new Blob([buffer], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     }),
-    `TaxPnl_${party}_${fromDate}_to_${toDate}.xlsx`
+    `TaxPnl_${party}_${fromDate}_to_${toDate}.xlsx`,
   );
 };
