@@ -51,13 +51,13 @@ const textFieldStyles = {
 export const PnLWeb = () => {
   const [segment, setSegment] = useState("Equity");
   const [newSegment, setNewSegment] = useState("Equity");
-  const [symbol, setSymbol] = useState("");
+  // const [symbol, setSymbol] = useState("");
   const [loading, setLoading] = useState(false);
   const [loadingDownloadFile, setLoadingDownloadFile] = useState(false);
   const [data, setData] = useState<SegmentData | PAndLApiResponse | null>(null);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [fromDate, setFromDate] = useState<Date>(
-    sub(new Date(), { months: 1 })
+    sub(new Date(), { months: 1 }),
   );
   const [toDate, setToDate] = useState<Date>(new Date());
 
@@ -97,13 +97,13 @@ export const PnLWeb = () => {
     // "NCDX Commodity",
   ];
 
-  const segmentSymbols: Record<string, string> = {
-    Equity: "EQ",
-    "F&O": "FO",
-    Currency: "CUR",
-    "MCX Commodity": "MCX",
-    "NCDX Commodity": "NCDX",
-  };
+  // const segmentSymbols: Record<string, string> = {
+  //   Equity: "EQ",
+  //   "F&O": "FO",
+  //   Currency: "CUR",
+  //   "MCX Commodity": "MCX",
+  //   "NCDX Commodity": "NCDX",
+  // };
 
   const handleSegmentChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selected = event.target.value;
@@ -123,7 +123,7 @@ export const PnLWeb = () => {
     segment: string,
     party: string,
     fromDate: string,
-    toDate: string
+    toDate: string,
   ): Promise<SegmentData | PAndLApiResponse> {
     const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL;
     const baseUrlEquity = "https://backoffice.smcindiaonline.org";
@@ -202,7 +202,7 @@ export const PnLWeb = () => {
           data,
           formattedFromDate,
           formattedToDate,
-          party
+          party,
         );
       } else {
         await generatePnLExcelWithExcelJS(
@@ -210,7 +210,7 @@ export const PnLWeb = () => {
           data,
           formattedFromDate,
           formattedToDate,
-          party
+          party,
         );
       }
     } catch (error) {
@@ -234,7 +234,7 @@ export const PnLWeb = () => {
           data,
           formattedFromDate,
           formattedToDate,
-          party
+          party,
         );
       } else {
         await generatePnLPDF(
@@ -242,7 +242,7 @@ export const PnLWeb = () => {
           data,
           formattedFromDate,
           formattedToDate,
-          party
+          party,
         );
       }
     } catch (error) {
@@ -264,11 +264,11 @@ export const PnLWeb = () => {
         segment,
         party,
         formattedFromDate,
-        formattedToDate
+        formattedToDate,
       );
       if (segment !== "Equity" && data?.error) {
         toast.error(
-          data?.error?.message || "No data available for the selected period."
+          data?.error?.message || "No data available for the selected period.",
         );
         setLoading(false);
         setData(data);
@@ -276,7 +276,7 @@ export const PnLWeb = () => {
         return;
       } else if (segment === "Equity" && data?.data === null) {
         toast.error(
-          data?.error?.message || "No data available for the selected period."
+          data?.error?.message || "No data available for the selected period.",
         );
         setLoading(false);
         setData(data);
@@ -347,7 +347,7 @@ export const PnLWeb = () => {
           ))}
         </TextField>
 
-        <TextField
+        {/* <TextField
           variant="outlined"
           id="outlined-symbol"
           label="Ex-Infy"
@@ -361,20 +361,17 @@ export const PnLWeb = () => {
           sx={{
             ...textFieldStyles,
             display: "none",
-            /* Disabled input text */
             "& .MuiInputBase-input.Mui-disabled": {
               WebkitTextFillColor:
                 theme.palette.mode === "dark" ? "#fff" : "#000",
               color: theme.palette.mode === "dark" ? "#fff" : "#000",
             },
 
-            /* Disabled outlined border */
             "& .MuiOutlinedInput-root.Mui-disabled .MuiOutlinedInput-notchedOutline":
               {
                 borderColor: theme.palette.mode === "dark" ? "#555" : "#ccc",
               },
 
-            /* Disabled label */
             "& .MuiInputLabel-root.Mui-disabled": {
               color: theme.palette.mode === "dark" ? "#aaa" : "#666",
             },
@@ -384,7 +381,7 @@ export const PnLWeb = () => {
               alignItems: "center",
             },
           }}
-        />
+        /> */}
 
         {/* <PnLDatePicker
             fromDate={fromDate}

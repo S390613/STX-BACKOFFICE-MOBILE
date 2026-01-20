@@ -49,15 +49,15 @@ export default function BackOfficePage() {
           <TabPanel value="stcgLtcgReport">
             <STCGLTCGReport />
           </TabPanel>
-          <TabPanel value="pnlReport">
+          {/* <TabPanel value="pnlReport">
             <PLReport />
-          </TabPanel>
-          <TabPanel value="pnlReportNew">
+          </TabPanel> */}
+          <TabPanel value="pnlReport">
             {isMobile ? <PAndLMobile /> : <PnLWeb />}
           </TabPanel>
-          <TabPanel value="taxReport">
+          {/* <TabPanel value="taxReport">
             {isMobile ? <TaxReportMobile /> : <TaxReportWeb />}
-          </TabPanel>
+          </TabPanel> */}
           {/* <TabPanel value="billHistory">
             <BillHistory />
           </TabPanel> */}

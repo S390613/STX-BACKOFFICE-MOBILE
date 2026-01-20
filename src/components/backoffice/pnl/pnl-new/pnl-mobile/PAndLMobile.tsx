@@ -57,13 +57,13 @@ const segments = [
   // "NCDX Commodity",
 ];
 
-const segmentSymbols: Record<string, string> = {
-  Equity: "EQ",
-  "F&O": "FO",
-  Currency: "CUR",
-  "MCX Commodity": "MCX",
-  "NCDX Commodity": "NCDX",
-};
+// const segmentSymbols: Record<string, string> = {
+//   Equity: "EQ",
+//   "F&O": "FO",
+//   Currency: "CUR",
+//   "MCX Commodity": "MCX",
+//   "NCDX Commodity": "NCDX",
+// };
 
 type SegmentData = {
   data?: any[];
@@ -76,9 +76,9 @@ export const PAndLMobile = () => {
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const [segment, setSegment] = useState("Equity");
-  const [symbol, setSymbol] = useState("");
+  // const [symbol, setSymbol] = useState("");
   const [fromDate, setFromDate] = useState<Date>(
-    sub(new Date(), { months: 1 })
+    sub(new Date(), { months: 1 }),
   );
   const [toDate, setToDate] = useState<Date>(new Date());
 
@@ -121,7 +121,7 @@ export const PAndLMobile = () => {
     segment: string,
     party: string,
     fromDate: string,
-    toDate: string
+    toDate: string,
   ): Promise<SegmentData | PAndLApiResponse> {
     const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL;
     const baseUrlEquity = "https://backoffice.smcindiaonline.org/";
@@ -197,11 +197,11 @@ export const PAndLMobile = () => {
         segment,
         party,
         formattedFromDate,
-        formattedToDate
+        formattedToDate,
       );
       if (data?.error) {
         toast.error(
-          data?.error?.message || "No data available for the selected period."
+          data?.error?.message || "No data available for the selected period.",
         );
         setLoading(false);
         return;
@@ -213,7 +213,7 @@ export const PAndLMobile = () => {
             data,
             formattedFromDate,
             formattedToDate,
-            party
+            party,
           );
         } else {
           await generatePnLPDF(
@@ -221,7 +221,7 @@ export const PAndLMobile = () => {
             data,
             formattedFromDate,
             formattedToDate,
-            party
+            party,
           );
         }
       } else {
@@ -231,7 +231,7 @@ export const PAndLMobile = () => {
             data,
             formattedFromDate,
             formattedToDate,
-            party
+            party,
           );
         } else {
           await generatePnLExcelWithExcelJS(
@@ -239,7 +239,7 @@ export const PAndLMobile = () => {
             data,
             formattedFromDate,
             formattedToDate,
-            party
+            party,
           );
         }
       }
@@ -247,7 +247,7 @@ export const PAndLMobile = () => {
       toast.error(
         type === "pdf"
           ? "Failed to generate PDF report."
-          : "Failed to generate Excel report."
+          : "Failed to generate Excel report.",
       );
       console.error(error);
     } finally {
@@ -321,7 +321,7 @@ export const PAndLMobile = () => {
             </MenuItem>
           ))}
         </TextField>
-        <TextField
+        {/* <TextField
           variant="outlined"
           id="outlined-symbol"
           label="Ex-Infy"
@@ -335,20 +335,17 @@ export const PAndLMobile = () => {
           sx={{
             ...textFieldStyles,
             display: "none",
-            /* Disabled input text */
             "& .MuiInputBase-input.Mui-disabled": {
               WebkitTextFillColor:
                 theme.palette.mode === "dark" ? "#fff" : "#000",
               color: theme.palette.mode === "dark" ? "#fff" : "#000",
             },
 
-            /* Disabled outlined border */
             "& .MuiOutlinedInput-root.Mui-disabled .MuiOutlinedInput-notchedOutline":
               {
                 borderColor: theme.palette.mode === "dark" ? "#555" : "#ccc",
               },
 
-            /* Disabled label */
             "& .MuiInputLabel-root.Mui-disabled": {
               color: theme.palette.mode === "dark" ? "#aaa" : "#666",
             },
@@ -358,7 +355,7 @@ export const PAndLMobile = () => {
               alignItems: "center",
             },
           }}
-        />
+        /> */}
         <Box sx={{ width: "100%", mt: 1 }}>
           {/* <PnLDatePicker
             fromDate={fromDate}
