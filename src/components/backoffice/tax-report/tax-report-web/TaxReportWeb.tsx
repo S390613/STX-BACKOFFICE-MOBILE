@@ -108,7 +108,7 @@ export const TaxReportWeb = () => {
 
   const financialYears = useMemo(
     () => getFinancialYears(yearListData?.data),
-    [yearListData]
+    [yearListData],
   );
 
   const getCurrentFYQuarterIndex = () => {
@@ -156,7 +156,7 @@ export const TaxReportWeb = () => {
 
   const fromQuarterOptions = useMemo(
     () => getFromQuarterOptionsByCurrentDate(),
-    [financialYear]
+    [financialYear],
   );
   const toQuarterOptions = useMemo(() => {
     if (!fromQuarter) return [];
@@ -175,9 +175,9 @@ export const TaxReportWeb = () => {
     segment: string,
     party: string,
     fromDate: string,
-    toDate: string
+    toDate: string,
   ): Promise<PAndLApiResponse> {
-    const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL;
+    const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL;
     const baseUrlEquity = "https://backoffice.smcindiaonline.org";
 
     const endpoint = SEGMENT_ENDPOINTS[segment];
@@ -266,7 +266,7 @@ export const TaxReportWeb = () => {
         segmentData,
         fromDate,
         toDate,
-        party
+        party,
       );
     } catch (error) {
       toast.error("Something went wrong while generating Excel.");

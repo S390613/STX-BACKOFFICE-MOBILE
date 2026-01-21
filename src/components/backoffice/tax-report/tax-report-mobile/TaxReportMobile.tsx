@@ -78,7 +78,7 @@ export const TaxReportMobile = () => {
 
   const financialYears = useMemo(
     () => getFinancialYears(yearListData?.data),
-    [yearListData]
+    [yearListData],
   );
 
   const getCurrentFYQuarterIndex = () => {
@@ -136,9 +136,9 @@ export const TaxReportMobile = () => {
     segment: string,
     party: string,
     fromDate: string,
-    toDate: string
+    toDate: string,
   ): Promise<PAndLApiResponse> {
-    const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL;
+    const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL;
     const baseUrlEquity = "https://backoffice.smcindiaonline.org";
 
     const endpoint = SEGMENT_ENDPOINTS[segment];
@@ -248,7 +248,7 @@ export const TaxReportMobile = () => {
         data,
         fromDate,
         toDate,
-        party
+        party,
       );
     } catch (error) {
       console.error("Error downloading report", error);
