@@ -83,14 +83,14 @@ const TaxReportTabs: React.FC<TaxReportTabsProps> = ({
 
     if (isEquityData(raw)) {
       const Intraday_data = raw?.GainEntries?.filter(
-        (x: any) => x.Speculative !== 0
+        (x: any) => x.Speculative !== 0,
       );
 
       const IntradayTurnover = Intraday_data?.reduce(
         (acc: number, curr: any) => {
           return acc + (curr.SellVal + curr.Val);
         },
-        0
+        0,
       );
       return [
         { label: "Intraday profit", value: raw.Speculative ?? 0 },
@@ -137,7 +137,7 @@ const TaxReportTabs: React.FC<TaxReportTabsProps> = ({
             textTransform: "none",
             fontWeight: 400,
             color: theme.palette.mode === "dark" ? "#fff" : "#707070",
-            minHeight: "39px",
+            minHeight: "35px",
             fontSize: "14px",
             paddingY: 1,
             paddingX: 0,
@@ -187,7 +187,7 @@ const TaxReportTabs: React.FC<TaxReportTabsProps> = ({
         <Tab disableRipple label="Currency" />
         <Tab disableRipple label="F&O" />
         <Tab disableRipple label="MCX Commodity" />
-        <Tab disableRipple label="NCDEX Commodity" />
+        {/* <Tab disableRipple label="NCDEX Commodity" /> */}
       </Tabs>
 
       {/* Data Grid */}
