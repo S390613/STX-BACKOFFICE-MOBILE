@@ -69,7 +69,7 @@ export const TaxReportWeb = () => {
     currency: false,
     fo: false,
     mcx_commodity: false,
-    ncdex_commodity: false,
+    // ncdex_commodity: false,
   });
   const [currentTabKey, setCurrentTabKey] = useState<string>("equity");
   const theme = useTheme();
@@ -100,6 +100,7 @@ export const TaxReportWeb = () => {
   } = pAndLService.usePAndLDateQuery(queryArg);
 
   const hasAnyData = useMemo(() => {
+    if (loading) return false;
     const segmentData = data?.[currentTabKey]?.data;
 
     if (currentTabKey === "equity") {
@@ -171,6 +172,7 @@ export const TaxReportWeb = () => {
       toast.error("Please select valid financial year and quarters.");
       return;
     }
+    setCurrentTabKey("equity");
     setLoading(true);
     const fromDate = getQuarterStartDate(financialYear, fromQuarter);
     const toDate = getQuarterEndDate(financialYear, toQuarter);

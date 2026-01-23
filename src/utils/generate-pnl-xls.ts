@@ -420,6 +420,21 @@ async function createDefaultTaxSheet(
     maximumFractionDigits: 2,
   });
 
+  const total_charges = Number(
+    data?.total_pnl?.total_charges || 0,
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+  const total_stt = Number(data?.total_pnl?.total_stt || 0).toLocaleString(
+    "en-IN",
+    {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    },
+  );
+
   // const filtered_qty_data = data?.data?.filter(
   //   (x: any) => x.purchase_qty !== 0 || x.sell_qty !== 0 || x.bf_qty !== 0,
   // );
@@ -478,6 +493,11 @@ async function createDefaultTaxSheet(
   worksheet.getCell("A17").font = { bold: true };
   worksheet.getCell("A18").value = `Options Turnover :    ${option_turnover}`;
   worksheet.getCell("A19").value = `Futures Turnover :    ${future_turnover}`;
+
+  worksheet.getCell("A21").value = `Charges`;
+  worksheet.getCell("A21").font = { bold: true };
+  worksheet.getCell("A22").value = `Total Charges :    ${total_charges}`;
+  worksheet.getCell("A23").value = `Total Stt :    ${total_stt}`;
   worksheet.addRow([]);
 
   // HEADER COLUMNS
@@ -640,10 +660,18 @@ async function createTaxSheetEquity(
     `Short Term profit :    ${data?.data?.SGain || 0.0}`;
   worksheet.getCell("A16").value =
     `Long Term profit :    ${data?.data?.LGain || 0.0}`;
+
   worksheet.getCell("A18").value = `Turnover Breakdown`;
   worksheet.getCell("A18").font = { bold: true };
-  worksheet.getCell("A20").value =
+  worksheet.getCell("A19").value =
     `Intraday/Speculative turnover :    ${IntradayTurnover?.toFixed(2) || 0.0}`;
+
+  worksheet.getCell("A21").value = `Charges`;
+  worksheet.getCell("A21").font = { bold: true };
+  worksheet.getCell("A22").value =
+    `Total Charges :    ${data?.data?.Charges?.toFixed(2) || 0.0}`;
+  worksheet.getCell("A23").value =
+    `Total STT :    ${data?.data?.STT?.toFixed(2) || 0.0}`;
 
   worksheet.addRow([]);
 
@@ -733,20 +761,20 @@ async function createTaxSheetEquity(
 
       const row = worksheet.addRow([
         index + 1,
-        rec?.Name || "",
-        rec?.Isin || "",
-        rec?.TRDate || "",
-        rec?.StrDate || "",
-        Number(rec.BuyQTY || 0),
-        Number(rec.Val || 0).toFixed(2),
-        Number(rec.SellVal || 0).toFixed(2),
+        rec?.Name ?? "-",
+        rec?.Isin ?? "-",
+        rec?.TRDate ?? "-",
+        rec?.StrDate ?? "-",
+        Number(rec.BuyQTY ?? 0.0),
+        Number(rec.Val ?? 0.0).toFixed(2),
+        Number(rec.SellVal ?? 0.0).toFixed(2),
+        Number(pnlValue ?? 0.0).toFixed(2),
+        diffInDays ?? 0,
+        Number(fairMktValue).toFixed(2) ?? 0.0,
         Number(pnlValue).toFixed(2),
-        diffInDays || 1,
-        Number(fairMktValue).toFixed(2) || "",
-        Number(pnlValue).toFixed(2),
-        Number(turnover).toFixed(2) || "",
-        rec?.Charges || "",
-        rec?.STT || "",
+        Number(turnover).toFixed(2) ?? 0.0,
+        rec?.Charges?.toFixed(2) ?? 0.0,
+        rec?.STT?.toFixed(2) ?? 0.0,
       ]);
       styleRow(row);
     });

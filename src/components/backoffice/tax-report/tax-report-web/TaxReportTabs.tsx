@@ -93,11 +93,11 @@ const TaxReportTabs: React.FC<TaxReportTabsProps> = ({
         0,
       );
       return [
-        { label: "Intraday profit", value: raw.Speculative ?? 0 },
-        { label: "Short term realized profit", value: raw.SGain ?? 0 },
-        { label: "Long term realized profit", value: raw.LGain ?? 0 },
+        { label: "Intraday profit", value: raw?.Speculative ?? 0 },
+        { label: "Short term realized profit", value: raw?.SGain ?? 0 },
+        { label: "Long term realized profit", value: raw?.LGain ?? 0 },
         { label: "Intraday turnover", value: IntradayTurnover ?? 0 },
-        { label: "Total charges", value: raw.Charges ?? 0 },
+        { label: "Total charges", value: raw?.Charges + raw?.STT || 0 },
         { label: "Other credits/debits", value: 0 },
       ];
     }
@@ -105,7 +105,10 @@ const TaxReportTabs: React.FC<TaxReportTabsProps> = ({
     return [
       { label: "Futures profit", value: total?.future_profit ?? 0 },
       { label: "Options profit", value: total?.option_profit ?? 0 },
-      { label: "Total charges", value: total?.total_charges ?? 0 },
+      {
+        label: "Total charges",
+        value: total?.total_charges + total?.total_stt || 0,
+      },
       { label: "Futures turnover", value: total?.future_turnover ?? 0 },
       { label: "Options turnover", value: total?.option_turnover ?? 0 },
       { label: "Other credits/debits", value: 0 },
