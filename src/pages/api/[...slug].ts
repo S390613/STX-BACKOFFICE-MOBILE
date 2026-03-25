@@ -28,7 +28,7 @@ const getServiceUrl = (service: string) => {
 
 export default async function handler(
   request: NextApiRequest,
-  response: NextApiResponse
+  response: NextApiResponse,
 ) {
   try {
     const authToken = request.headers?.["authtoken"] || "";

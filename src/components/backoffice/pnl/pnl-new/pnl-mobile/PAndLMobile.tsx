@@ -100,7 +100,7 @@ export const PAndLMobile = () => {
   const { data: loginCredentials } = pAndLService.usePAndLLoginQuery({
     appId: 111119,
     envId: 6001,
-    apiKey: "b86df50e-a7f2-428c-8b38-47013a64d793",
+    apiKey: process.env.NEXT_PUBLIC_PANDL_LOGIN_KEY ?? "",
   });
 
   const handleSegmentChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -232,6 +232,8 @@ export const PAndLMobile = () => {
             formattedFromDate,
             formattedToDate,
             party,
+            false,
+            null,
           );
         } else {
           await generatePnLExcelWithExcelJS(
@@ -240,6 +242,8 @@ export const PAndLMobile = () => {
             formattedFromDate,
             formattedToDate,
             party,
+            false,
+            null,
           );
         }
       }

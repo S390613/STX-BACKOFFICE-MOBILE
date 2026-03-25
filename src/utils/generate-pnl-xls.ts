@@ -26,8 +26,11 @@ export const generatePnLEquityExcelWithExcelJS = async (
   fromDate: string,
   toDate: string,
   party: string,
+  isCombined: boolean = false,
+  combinedWorkbook: any,
 ) => {
-  const workbook = new ExcelJS.Workbook();
+  const workbook = isCombined ? combinedWorkbook : new ExcelJS.Workbook();
+
   const worksheet = workbook.addWorksheet(`${sheetName}` || "P&L");
 
   const logoUrl = "/stoxkart.png";
@@ -40,7 +43,7 @@ export const generatePnLEquityExcelWithExcelJS = async (
 
   worksheet.addImage(imageId, {
     tl: { col: 0, row: 0 },
-    ext: { width: 150, height: 70 },
+    ext: { width: 150, height: 40 },
   });
 
   const total_charges = Number(data?.data?.Charges || 0).toLocaleString(
@@ -128,7 +131,7 @@ export const generatePnLEquityExcelWithExcelJS = async (
 
   headerRow.height = 20;
 
-  headerRow.eachCell((cell) => {
+  headerRow.eachCell((cell: any) => {
     cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
     cell.fill = {
       type: "pattern",
@@ -167,7 +170,7 @@ export const generatePnLEquityExcelWithExcelJS = async (
     const row = worksheet.addRow(rowData);
 
     // Style each cell of the row: center align and border
-    row.eachCell((cell) => {
+    row.eachCell((cell: any) => {
       cell.alignment = { horizontal: "center", vertical: "middle" };
       cell.border = {
         top: { style: "thin" },
@@ -179,18 +182,20 @@ export const generatePnLEquityExcelWithExcelJS = async (
     row.getCell(2).alignment = { horizontal: "left" };
   });
 
-  worksheet.columns.forEach((col, i) => {
+  worksheet.columns.forEach((col: any, i: number) => {
     col.width = 15;
   });
   worksheet.getColumn(2).width = 30;
 
-  const buffer = await workbook.xlsx.writeBuffer();
+  if (!isCombined) {
+    const buffer = await workbook.xlsx.writeBuffer();
 
-  const blob = new Blob([buffer], {
-    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8",
-  });
+    const blob = new Blob([buffer], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8",
+    });
 
-  saveAs(blob, `P&L_${party}_${fromDate}_to_${toDate}.xlsx`);
+    saveAs(blob, `P&L_${party}_${fromDate}_to_${toDate}.xlsx`);
+  }
 };
 
 export const generatePnLExcelWithExcelJS = async (
@@ -199,8 +204,10 @@ export const generatePnLExcelWithExcelJS = async (
   fromDate: string,
   toDate: string,
   party: string,
+  isCombined: boolean = false,
+  combinedWorkbook: any,
 ) => {
-  const workbook = new ExcelJS.Workbook();
+  const workbook = isCombined ? combinedWorkbook : new ExcelJS.Workbook();
   const worksheet = workbook.addWorksheet(`${sheetName}` || "P&L");
 
   const logoUrl = "/stoxkart.png";
@@ -213,7 +220,7 @@ export const generatePnLExcelWithExcelJS = async (
 
   worksheet.addImage(imageId, {
     tl: { col: 0, row: 0 },
-    ext: { width: 150, height: 70 },
+    ext: { width: 150, height: 40 },
   });
 
   const total_charges = Number(
@@ -304,7 +311,7 @@ export const generatePnLExcelWithExcelJS = async (
 
   headerRow.height = 20;
 
-  headerRow.eachCell((cell) => {
+  headerRow.eachCell((cell: any) => {
     cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
     cell.fill = {
       type: "pattern",
@@ -350,7 +357,7 @@ export const generatePnLExcelWithExcelJS = async (
     const row = worksheet.addRow(rowData);
 
     // Style each cell of the row: center align and border
-    row.eachCell((cell) => {
+    row.eachCell((cell: any) => {
       cell.alignment = { horizontal: "center", vertical: "middle" };
       cell.border = {
         top: { style: "thin" },
@@ -362,18 +369,20 @@ export const generatePnLExcelWithExcelJS = async (
     row.getCell(2).alignment = { horizontal: "left" };
   });
 
-  worksheet.columns.forEach((col, i) => {
+  worksheet.columns.forEach((col: any, i: number) => {
     col.width = 15;
   });
   worksheet.getColumn(2).width = 30;
 
-  const buffer = await workbook.xlsx.writeBuffer();
+  if (!isCombined) {
+    const buffer = await workbook.xlsx.writeBuffer();
 
-  const blob = new Blob([buffer], {
-    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8",
-  });
+    const blob = new Blob([buffer], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8",
+    });
 
-  saveAs(blob, `P&L_${party}_${fromDate}_to_${toDate}.xlsx`);
+    saveAs(blob, `P&L_${party}_${fromDate}_to_${toDate}.xlsx`);
+  }
 };
 
 async function createDefaultTaxSheet(
@@ -389,7 +398,7 @@ async function createDefaultTaxSheet(
 
   worksheet.addImage(imageId, {
     tl: { col: 0, row: 0 },
-    ext: { width: 120, height: 50 },
+    ext: { width: 120, height: 40 },
   });
 
   const option_profit = Number(
@@ -599,7 +608,7 @@ async function createTaxSheetEquity(
 
   worksheet.addImage(imageId, {
     tl: { col: 0, row: 0 },
-    ext: { width: 120, height: 50 },
+    ext: { width: 120, height: 40 },
   });
 
   const Intraday_data = data?.data?.GainEntries?.filter(
@@ -850,164 +859,52 @@ export const generateTaxExcelWithExcelJS = async (
   );
 };
 
-// async function createTaxSheetEquity(
-//   workbook: any,
-//   sheetName: string,
-//   data: any,
-//   imageId: any,
-//   fromDate: string,
-//   toDate: string,
-//   party: string
-// ) {
-//   const worksheet = workbook.addWorksheet(sheetName || "Sheet");
+export const downloadPnLAllSegmentsExcel = async (
+  segmentsData: any,
+  fromDate: string,
+  toDate: string,
+  party: string,
+) => {
+  const combinedWorkbook = new ExcelJS.Workbook();
+  const isCombined = true;
 
-//   worksheet.addImage(imageId, {
-//     tl: { col: 0, row: 0 },
-//     ext: { width: 120, height: 50 },
-//   });
+  const segmentOrder = ["equity", "fo", "mcx_commodity", "currency"];
 
-//   const Intraday_data = data.data.GainEntries.filter(
-//     (x: any) => x.Speculative !== 0
-//   );
-//   const short_term_data = data.data.GainEntries.filter(
-//     (x: any) => x.SGain !== 0
-//   );
-//   const long_term_data = data.data.GainEntries.filter(
-//     (x: any) => x.LGain !== 0
-//   );
+  for (const key of segmentOrder) {
+    const segment = segmentsData[key];
 
-//   // HEADER
-//   worksheet.mergeCells("A1:F1");
-//   worksheet.getCell("A1").value = "Stoxkart";
-//   worksheet.getCell("A1").font = { size: 16, bold: true };
-//   worksheet.getCell("A1").alignment = { horizontal: "center" };
+    if (!segment) continue;
+    const name = key.toLowerCase();
 
-//   worksheet.mergeCells("A2:F2");
-//   worksheet.getCell("A2").value =
-//     "11/6B, Shanti Chamber, Pusa Road, New Delhi - 110005";
-//   worksheet.getCell("A2").alignment = { horizontal: "center" };
+    if (key === "equity") {
+      await generatePnLEquityExcelWithExcelJS(
+        name,
+        segment,
+        fromDate,
+        toDate,
+        party,
+        isCombined,
+        combinedWorkbook,
+      );
+    } else {
+      await generatePnLExcelWithExcelJS(
+        name,
+        segment,
+        fromDate,
+        toDate,
+        party,
+        isCombined,
+        combinedWorkbook,
+      );
+    }
+  }
 
-//   worksheet.mergeCells("A3:F3");
-//   worksheet.getCell("A3").value = "Tel: 1800113331, 011-40820400";
-//   worksheet.getCell("A3").alignment = { horizontal: "center" };
+  const buffer = await combinedWorkbook.xlsx.writeBuffer();
 
-//   worksheet.mergeCells("A4:F4");
-//   worksheet.getCell("A4").value =
-//     "Email: contact@stoxkart.com  Website: www.stoxkart.com";
-//   worksheet.getCell("A4").alignment = { horizontal: "center" };
-
-//   worksheet.mergeCells("A5:F5");
-//   worksheet.getCell("A5").value =
-//     "SEBI Reg. No. INZ000196835, CIN: U67100DL2009FLC397463";
-//   worksheet.getCell("A5").alignment = { horizontal: "center" };
-
-//   worksheet.getCell("A7").value = "Tax P&L Report";
-//   worksheet.getCell("A7").font = { bold: true };
-
-//   worksheet.getCell("A9").value = `Client ID: ${party}`;
-//   worksheet.getCell("A9").font = { bold: true };
-
-//   worksheet.getCell(
-//     "A11"
-//   ).value = `Taxpnl Statement for ${sheetName} from ${fromDate} to ${toDate}`;
-//   worksheet.getCell("A11").font = { bold: true };
-
-//   worksheet.getCell("A13").value = `Realized Profit Breakdown`;
-//   worksheet.getCell("A13").font = { bold: true };
-
-//   worksheet.getCell(
-//     "A14"
-//   ).value = `Intraday/Speculative profit :    ${data?.data?.Speculative}`;
-//   worksheet.getCell(
-//     "A15"
-//   ).value = `Short Term profit :    ${data?.data?.SGain}`;
-//   worksheet.getCell("A16").value = `Long Term profit :    ${data?.data?.LGain}`;
-
-//   worksheet.getCell("A18").value = `Turnover Breakdown`;
-//   worksheet.getCell("A18").font = { bold: true };
-//   worksheet.getCell(
-//     "A20"
-//   ).value = `Intraday/Speculative turnover :    ${data?.data?.Speculative}`;
-//   worksheet.addRow([]);
-
-//   const columns = [
-//     "S.No",
-//     "Symbol",
-//     "Quantity",
-//     "Buy Value",
-//     "Sell Value",
-//     "Realised P&L",
-//   ];
-
-//   const styleHeader = (row: any) => {
-//     row.height = 20;
-//     row.eachCell((cell: any) => {
-//       cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
-//       cell.fill = {
-//         type: "pattern",
-//         pattern: "solid",
-//         fgColor: { argb: "3AA29F" },
-//       };
-//       cell.alignment = { horizontal: "center" };
-//       cell.border = {
-//         top: { style: "thin" },
-//         left: { style: "thin" },
-//         bottom: { style: "thin" },
-//         right: { style: "thin" },
-//       };
-//     });
-//   };
-
-//   const styleRow = (row: any) => {
-//     row.eachCell((cell: any) => {
-//       cell.alignment = { horizontal: "center" };
-//       cell.border = {
-//         top: { style: "thin" },
-//         left: { style: "thin" },
-//         bottom: { style: "thin" },
-//         right: { style: "thin" },
-//       };
-//     });
-//   };
-
-//   const addSection = (title: string, rows: any[]) => {
-//     const tRow = worksheet.addRow([title]);
-//     tRow.font = { bold: true };
-//     tRow.alignment = { vertical: "middle" };
-
-//     worksheet.addRow([]);
-
-//     const headerRow = worksheet.addRow(columns);
-//     styleHeader(headerRow);
-
-//     rows.forEach((rec: any, index: number) => {
-//       let pnlValue = 0;
-
-//       if (title === "Intraday") {
-//         pnlValue = rec.Speculative || 0;
-//       } else if (title === "Short Term Trades") {
-//         pnlValue = rec.SGain || 0;
-//       } else if (title === "Long Term Trades") {
-//         pnlValue = rec.LGain || 0;
-//       }
-
-//       const row = worksheet.addRow([
-//         index + 1,
-//         rec.Symbol || "",
-//         Number(rec.BuyQTY || 0),
-//         Number(rec.Val || 0).toFixed(2),
-//         Number(rec.SellVal || 0).toFixed(2),
-//         Number(pnlValue).toFixed(2),
-//       ]);
-//       styleRow(row);
-//     });
-
-//     worksheet.addRow([]);
-//   };
-
-//   addSection("Intraday", Intraday_data);
-//   addSection("Short Term Trades", short_term_data);
-//   addSection("Long Term Trades", long_term_data);
-
-//   worksheet.columns.forEach((col: any) => (col.width = 18));
-// }
+  saveAs(
+    new Blob([buffer], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    }),
+    `P&L_${party}_${fromDate}_to_${toDate}.xlsx`,
+  );
+};

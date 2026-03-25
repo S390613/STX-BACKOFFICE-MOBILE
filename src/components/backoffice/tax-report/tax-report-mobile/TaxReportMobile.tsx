@@ -33,6 +33,7 @@ import {
   quarters,
   segments,
 } from "../utils.tax-report";
+import { BackofficeTabButton } from "components/backoffice/BackofficeTabButton";
 
 const textFieldStyles = {
   "& .MuiOutlinedInput-root": {
@@ -69,7 +70,7 @@ export const TaxReportMobile = () => {
   const { data: loginCredentials } = pAndLService.usePAndLLoginQuery({
     appId: 111119,
     envId: 6001,
-    apiKey: "b86df50e-a7f2-428c-8b38-47013a64d793",
+    apiKey: process.env.NEXT_PUBLIC_PANDL_LOGIN_KEY ?? "",
   });
 
   const queryArg = loginCredentials?.accessToken
@@ -124,6 +125,8 @@ export const TaxReportMobile = () => {
       const toDate = getQuarterEndDate(financialYear, toQuarter);
 
       const data: Record<string, SegmentData | PAndLApiResponse> = {};
+      const tab = "tax";
+
       const promises = segments.map(async (segment) => {
         try {
           const res = await fetchReportData(
@@ -136,6 +139,7 @@ export const TaxReportMobile = () => {
             secureToken,
             platform,
             source,
+            tab,
           );
           if (res) {
             if (res?.data) {
@@ -188,166 +192,170 @@ export const TaxReportMobile = () => {
   }, [fromQuarter]);
 
   return (
-    <Box sx={{ width: "100%", p: 0 }}>
-      <Box>
-        <Typography
-          variant="body1"
-          sx={{
-            fontSize: "18px",
-            fontWeight: 600,
-            color: theme.palette.mode === "dark" ? "#fff" : "#282A36",
-            mb: 1,
-          }}
-        >
-          Download Tax Report
-        </Typography>
-        <Typography
-          variant="body2"
-          sx={{
-            fontSize: "14px",
-            fontWeight: 400,
-            color: theme.palette.mode === "dark" ? "#fff" : "#707070",
-          }}
-        >
-          Select the financial year and quarter range to download your report.
-        </Typography>
-      </Box>
+    <>
+      <BackofficeTabButton title="Tax Report" />
 
-      <Box sx={{ mt: 1 }}>
-        <TextField
-          variant="outlined"
-          id="outlined-select-year"
-          select
-          label="Financial Year"
-          value={financialYear}
-          onChange={(e) => handleFinancialYearChange(e.target.value)}
-          fullWidth
-          size="medium"
-          sx={{
-            ...textFieldStyles,
-            "& .MuiSelect-select": {
-              display: "flex",
-              alignItems: "center",
-            },
-            mt: 2,
-          }}
-        >
-          {isError ? (
-            <ErrorState />
-          ) : isLoading ? (
-            <Loading />
-          ) : (
-            financialYears?.map((year: any) => (
-              <MenuItem key={year} value={year}>
-                {year}
-              </MenuItem>
-            ))
-          )}
-        </TextField>
-
-        <Box sx={{ display: "flex", gap: 2, mt: 2, mb: 2 }}>
-          <TextField
-            variant="outlined"
-            id="outlined-select-q1"
-            select
-            label="From Quarter"
-            value={fromQuarter}
-            onChange={(e) => setFromQuarter(e.target.value)}
-            fullWidth
-            size="medium"
+      <Box sx={{ width: "100%", p: 0 }}>
+        <Box>
+          <Typography
+            variant="body1"
             sx={{
-              ...textFieldStyles,
-              "& .MuiSelect-select": {
-                display: "flex",
-                alignItems: "center",
-              },
+              fontSize: "18px",
+              fontWeight: 600,
+              color: theme.palette.mode === "dark" ? "#fff" : "#282A36",
+              mb: 1,
             }}
           >
-            {fromQuarterOptions?.map((q) => (
-              <MenuItem key={q} value={q}>
-                {getQuarterStartDateLabel(q, financialYear, theme)}
-              </MenuItem>
-            ))}
-          </TextField>
-
-          <TextField
-            variant="outlined"
-            id="outlined-select-q2"
-            select
-            label="To Quarter"
-            value={toQuarter}
-            onChange={(e) => setToQuarter(e.target.value)}
-            fullWidth
-            size="medium"
+            Download Tax Report
+          </Typography>
+          <Typography
+            variant="body2"
             sx={{
-              ...textFieldStyles,
-              "& .MuiSelect-select": {
-                display: "flex",
-                alignItems: "center",
-              },
+              fontSize: "14px",
+              fontWeight: 400,
+              color: theme.palette.mode === "dark" ? "#fff" : "#707070",
             }}
           >
-            {toQuarterOptions.map((q) => (
-              <MenuItem key={q} value={q}>
-                {getQuarterEndDateLabel(q, financialYear, theme)}
-              </MenuItem>
-            ))}
-          </TextField>
+            Select the financial year and quarter range to download your report.
+          </Typography>
         </Box>
-      </Box>
-      <Box sx={{ display: "flex", justifyContent: "center", my: 10 }}>
-        <Image
-          src="/tax-report/download.svg"
-          alt="Tax Report"
-          width={500}
-          height={500}
-          style={{ width: "180px", height: "auto" }}
-        />
-      </Box>
 
-      <Button
-        variant="contained"
-        fullWidth
-        onClick={downloadReport}
-        disabled={!financialYear || !fromQuarter || !toQuarter || loading}
-        sx={{
-          position: "fixed",
-          bottom: 16,
-          left: 16,
-          right: 16,
-          width: "-webkit-fill-available",
-          height: 44,
-          background: "#3AA29F",
-          color: "#fff",
-          borderRadius: "8px",
-          fontSize: "16px",
-          fontWeight: 500,
-          textTransform: "none",
-          "&.Mui-disabled": {
-            backgroundColor:
-              theme.palette.mode === "dark" ? "#5a5a5aff" : "#bcbdbeff",
-            color: theme.palette.mode === "dark" ? "#fff" : "#5a5a5aff",
-          },
-          "&:hover": {
-            backgroundColor: "#3AA29F",
-          },
-          "&:active": {
-            backgroundColor: "#3AA29F",
-          },
-          "&:focus": {
-            backgroundColor: "#3AA29F",
-          },
-        }}
-      >
-        {loading ? (
-          <span style={{ display: "inline-flex", alignItems: "center" }}>
-            Generating
-            <span className={styles.dots} />
-          </span>
-        ) : (
-          "Download Tax Report"
-        )}
-      </Button>
-    </Box>
+        <Box sx={{ mt: 1 }}>
+          <TextField
+            variant="outlined"
+            id="outlined-select-year"
+            select
+            label="Financial Year"
+            value={financialYear}
+            onChange={(e) => handleFinancialYearChange(e.target.value)}
+            fullWidth
+            size="medium"
+            sx={{
+              ...textFieldStyles,
+              "& .MuiSelect-select": {
+                display: "flex",
+                alignItems: "center",
+              },
+              mt: 2,
+            }}
+          >
+            {isError ? (
+              <ErrorState />
+            ) : isLoading ? (
+              <Loading />
+            ) : (
+              financialYears?.map((year: any) => (
+                <MenuItem key={year} value={year}>
+                  {year}
+                </MenuItem>
+              ))
+            )}
+          </TextField>
+
+          <Box sx={{ display: "flex", gap: 2, mt: 2, mb: 2 }}>
+            <TextField
+              variant="outlined"
+              id="outlined-select-q1"
+              select
+              label="From Quarter"
+              value={fromQuarter}
+              onChange={(e) => setFromQuarter(e.target.value)}
+              fullWidth
+              size="medium"
+              sx={{
+                ...textFieldStyles,
+                "& .MuiSelect-select": {
+                  display: "flex",
+                  alignItems: "center",
+                },
+              }}
+            >
+              {fromQuarterOptions?.map((q) => (
+                <MenuItem key={q} value={q}>
+                  {getQuarterStartDateLabel(q, financialYear, theme)}
+                </MenuItem>
+              ))}
+            </TextField>
+
+            <TextField
+              variant="outlined"
+              id="outlined-select-q2"
+              select
+              label="To Quarter"
+              value={toQuarter}
+              onChange={(e) => setToQuarter(e.target.value)}
+              fullWidth
+              size="medium"
+              sx={{
+                ...textFieldStyles,
+                "& .MuiSelect-select": {
+                  display: "flex",
+                  alignItems: "center",
+                },
+              }}
+            >
+              {toQuarterOptions.map((q) => (
+                <MenuItem key={q} value={q}>
+                  {getQuarterEndDateLabel(q, financialYear, theme)}
+                </MenuItem>
+              ))}
+            </TextField>
+          </Box>
+        </Box>
+        <Box sx={{ display: "flex", justifyContent: "center", my: 10 }}>
+          <Image
+            src="/tax-report/download.svg"
+            alt="Tax Report"
+            width={500}
+            height={500}
+            style={{ width: "180px", height: "auto" }}
+          />
+        </Box>
+
+        <Button
+          variant="contained"
+          fullWidth
+          onClick={downloadReport}
+          disabled={!financialYear || !fromQuarter || !toQuarter || loading}
+          sx={{
+            position: "fixed",
+            bottom: 16,
+            left: 16,
+            right: 16,
+            width: "-webkit-fill-available",
+            height: 44,
+            background: "#3AA29F",
+            color: "#fff",
+            borderRadius: "8px",
+            fontSize: "16px",
+            fontWeight: 500,
+            textTransform: "none",
+            "&.Mui-disabled": {
+              backgroundColor:
+                theme.palette.mode === "dark" ? "#5a5a5aff" : "#bcbdbeff",
+              color: theme.palette.mode === "dark" ? "#fff" : "#5a5a5aff",
+            },
+            "&:hover": {
+              backgroundColor: "#3AA29F",
+            },
+            "&:active": {
+              backgroundColor: "#3AA29F",
+            },
+            "&:focus": {
+              backgroundColor: "#3AA29F",
+            },
+          }}
+        >
+          {loading ? (
+            <span style={{ display: "inline-flex", alignItems: "center" }}>
+              Generating
+              <span className={styles.dots} />
+            </span>
+          ) : (
+            "Download Tax Report"
+          )}
+        </Button>
+      </Box>
+    </>
   );
 };

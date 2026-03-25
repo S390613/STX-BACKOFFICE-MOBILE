@@ -55,7 +55,7 @@ export default function PnLDatePicker({
   const { data: loginCredentials } = pAndLService.usePAndLLoginQuery({
     appId: 111119,
     envId: 6001,
-    apiKey: "b86df50e-a7f2-428c-8b38-47013a64d793",
+    apiKey: process.env.NEXT_PUBLIC_PANDL_LOGIN_KEY ?? "",
   });
 
   const queryArg = loginCredentials?.accessToken
@@ -70,7 +70,7 @@ export default function PnLDatePicker({
 
   const financialYears = useMemo(
     () => getFinancialYears(yearListData?.data),
-    [yearListData]
+    [yearListData],
   );
 
   const clampDate = (date: Date) => {
@@ -169,7 +169,7 @@ export default function PnLDatePicker({
 
   const formattedLabel = `${format(fromDate, "dd-MM-yyyy")} ~ ${format(
     toDate,
-    "dd-MM-yyyy"
+    "dd-MM-yyyy",
   )}`;
 
   return (

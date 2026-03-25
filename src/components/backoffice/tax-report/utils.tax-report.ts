@@ -1,12 +1,20 @@
 import { format } from "date-fns";
 import { PAndLApiResponse, PAndLLoginResponse } from "types/backoffice";
 
-const SEGMENT_ENDPOINTS: Record<string, string> = {
+const TAX_SEGMENT_ENDPOINTS: Record<string, string> = {
   equity: "/StxKartBackOffice/BoApi/STCGLTCGReport",
   fo: "/api/portfolio/tax/pnl-fo",
   currency: "/api/portfolio/tax/curfo/pnl-fo",
   mcx_commodity: "/api/portfolio/tax/mcx/pnl-fo",
   ncdex_commodity: "/api/portfolio/tax/ncdx/pnl-fo",
+};
+
+const PNL_SEGMENT_ENDPOINTS: Record<string, string> = {
+  equity: "/StxKartBackOffice/BoApi/AgeingReport",
+  fo: "/api/portfolio/pnl-fo",
+  currency: "/api/portfolio/curfo/pnl-fo",
+  mcx_commodity: "/api/portfolio/mcx/pnl-fo",
+  ncdex_commodity: "/api/portfolio/ncdx/pnl-fo",
 };
 
 export const quarters = ["Q1", "Q2", "Q3", "Q4"];
@@ -18,6 +26,8 @@ export const segments = [
   "mcx_commodity",
   // "ncdex_commodity",
 ];
+
+export const instrumentTypes = ["All", "equity", "fo", "commodity", "currency"];
 
 export const getCurrentFYQuarterIndex = () => {
   const today = new Date();
@@ -94,11 +104,15 @@ export async function fetchReportData(
   secureToken?: string,
   platform?: string,
   source?: string,
+  tab?: string,
 ): Promise<PAndLApiResponse | any> {
   const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL;
   const baseUrlEquity = "https://backoffice.smcindiaonline.org";
 
-  const endpoint = SEGMENT_ENDPOINTS[segment];
+  const endpoint =
+    tab === "pnl"
+      ? PNL_SEGMENT_ENDPOINTS[segment]
+      : TAX_SEGMENT_ENDPOINTS[segment];
 
   if (!endpoint) {
     throw new Error(`Invalid segment: ${segment}`);
@@ -116,7 +130,8 @@ export async function fetchReportData(
   if (segment !== "equity" && loginCredentials) {
     headers["Authorization"] = `Bearer ${loginCredentials?.accessToken}`;
   }
-  if (segment === "equity" && authToken) headers.authtoken = authToken;
+  if (segment === "equity" && authToken)
+    headers.authtoken = "a337862e-c422-4c27-8572-c0b41edc7b0b";
   else if (secureToken) headers.securetoken = secureToken;
   if (platform) headers.platform = platform;
   if (source) headers.source = source;

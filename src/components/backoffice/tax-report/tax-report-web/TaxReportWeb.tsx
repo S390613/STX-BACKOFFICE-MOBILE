@@ -86,7 +86,7 @@ export const TaxReportWeb = () => {
   const { data: loginCredentials } = pAndLService.usePAndLLoginQuery({
     appId: 111119,
     envId: 6001,
-    apiKey: "b86df50e-a7f2-428c-8b38-47013a64d793",
+    apiKey: process.env.NEXT_PUBLIC_PANDL_LOGIN_KEY ?? "",
   });
 
   const queryArg = loginCredentials?.accessToken
@@ -176,6 +176,7 @@ export const TaxReportWeb = () => {
     setLoading(true);
     const fromDate = getQuarterStartDate(financialYear, fromQuarter);
     const toDate = getQuarterEndDate(financialYear, toQuarter);
+    const tab = "tax";
 
     const promises = segments?.map(async (segment) => {
       try {
@@ -189,6 +190,7 @@ export const TaxReportWeb = () => {
           secureToken,
           platform,
           source,
+          tab,
         );
         if (res) {
           if (res?.data) {

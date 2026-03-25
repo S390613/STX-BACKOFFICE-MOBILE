@@ -78,7 +78,7 @@ export const PnLWeb = () => {
   const { data: loginCredentials } = pAndLService.usePAndLLoginQuery({
     appId: 111119,
     envId: 6001,
-    apiKey: "b86df50e-a7f2-428c-8b38-47013a64d793",
+    apiKey: process.env.NEXT_PUBLIC_PANDL_LOGIN_KEY ?? "",
   });
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -111,7 +111,7 @@ export const PnLWeb = () => {
     // setSymbol(segmentSymbols[selected] || "");
   };
 
-  const SEGMENT_ENDPOINTS: Record<string, string> = {
+  const PNL_SEGMENT_ENDPOINTS: Record<string, string> = {
     Equity: "/StxKartBackOffice/BoApi/AgeingReport",
     "F&O": "/api/portfolio/pnl-fo",
     Currency: "/api/portfolio/curfo/pnl-fo",
@@ -128,7 +128,7 @@ export const PnLWeb = () => {
     const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL;
     const baseUrlEquity = "https://backoffice.smcindiaonline.org";
 
-    const endpoint = SEGMENT_ENDPOINTS[segment];
+    const endpoint = PNL_SEGMENT_ENDPOINTS[segment];
 
     if (!endpoint) {
       throw new Error(`Invalid segment: ${segment}`);
@@ -147,7 +147,8 @@ export const PnLWeb = () => {
     if (segment !== "Equity" && loginCredentials) {
       headers["Authorization"] = `Bearer ${loginCredentials?.accessToken}`;
     }
-    if (segment === "Equity" && authToken) headers.authtoken = authToken;
+    if (segment === "Equity" && authToken)
+      headers.authtoken = "a337862e-c422-4c27-8572-c0b41edc7b0b";
     else if (secureToken) headers.securetoken = secureToken;
     if (Platform) headers.platform = Platform;
     if (source) headers.source = source;
@@ -203,6 +204,8 @@ export const PnLWeb = () => {
           formattedFromDate,
           formattedToDate,
           party,
+          false,
+          null,
         );
       } else {
         await generatePnLExcelWithExcelJS(
@@ -211,6 +214,8 @@ export const PnLWeb = () => {
           formattedFromDate,
           formattedToDate,
           party,
+          false,
+          null,
         );
       }
     } catch (error) {
