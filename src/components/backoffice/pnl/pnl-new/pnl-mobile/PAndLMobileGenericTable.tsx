@@ -173,7 +173,7 @@ export const PAndMobileGenericTable = ({
                       fontWeight: 400,
                     }}
                   >
-                    {row.realized_pnl?.toFixed(0) ?? 0}
+                    {row.realized_pnl?.toFixed(2) ?? 0}
                   </TableCell>
 
                   {/* Unrealised PnL */}
@@ -185,7 +185,7 @@ export const PAndMobileGenericTable = ({
                       fontWeight: 400,
                     }}
                   >
-                    {row.unrealized_pnl?.toFixed(0) ?? 0}
+                    {row.unrealized_pnl?.toFixed(2) ?? 0}
                   </TableCell>
 
                   {/* Total PnL */}
@@ -201,7 +201,7 @@ export const PAndMobileGenericTable = ({
                   >
                     {(
                       (row.realized_pnl || 0) + (row.unrealized_pnl || 0)
-                    ).toFixed(0)}
+                    ).toFixed(2)}
                   </TableCell>
                 </StyledTableRow>
                 <TableRow

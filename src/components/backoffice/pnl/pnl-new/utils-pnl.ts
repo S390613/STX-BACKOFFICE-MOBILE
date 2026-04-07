@@ -11,7 +11,7 @@ export const getDisplayTags = (row: any, flag: string | undefined) => {
   if (flag === "equity") {
     return [
       row?.OpDate ? String(row.OpDate) : "",
-      row?.OPQTY ? `Open Qty: ${row.OPQTY}` : "",
+      row?.Holding ? `Open Qty: ${row.Holding}` : "",
       ...tags,
     ].filter(Boolean);
   }

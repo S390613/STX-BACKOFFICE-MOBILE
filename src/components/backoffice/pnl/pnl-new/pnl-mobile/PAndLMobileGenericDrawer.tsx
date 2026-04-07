@@ -54,7 +54,7 @@ export const PAndLMobileGenericDrawer: React.FC<
 
       acc.qty += segmentFlag
         ? Number(item?.net_qty)
-        : Number(item?.BuyQTY + item?.OPQTY || 0);
+        : Number(item?.BuyQTY + item?.OPQTY || 0); // fix later
       acc.realized_pnl += Number(item?.realized_pnl || 0);
       acc.unrealized_pnl += Number(item?.unrealized_pnl || 0);
       acc.turnover += segmentFlag
@@ -140,6 +140,7 @@ export const PAndLMobileGenericDrawer: React.FC<
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
+                display: "none",
               }}
             >
               <span style={{ color: textColor }}>NSE:</span> ₹
@@ -202,7 +203,10 @@ export const PAndLMobileGenericDrawer: React.FC<
               ₹
               {(
                 mergedData?.realized_pnl + mergedData?.unrealized_pnl
-              )?.toLocaleString("en-IN")}
+              )?.toLocaleString("en-IN", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
             </Typography>
           </Box>
 
@@ -222,7 +226,11 @@ export const PAndLMobileGenericDrawer: React.FC<
                   component="span"
                   sx={{ color: getColor(mergedData?.realized_pnl) }}
                 >
-                  ₹{mergedData?.realized_pnl?.toLocaleString("en-IN")}
+                  ₹
+                  {mergedData?.realized_pnl?.toLocaleString("en-IN", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
                 </Box>
               </Box>
               <Box sx={{ color: textColor, textAlign: "end" }}>
@@ -231,7 +239,11 @@ export const PAndLMobileGenericDrawer: React.FC<
                   component="span"
                   sx={{ color: getColor(mergedData?.unrealized_pnl) }}
                 >
-                  ₹{mergedData?.unrealized_pnl?.toLocaleString("en-IN")}
+                  ₹
+                  {mergedData?.unrealized_pnl?.toLocaleString("en-IN", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
                 </Box>
               </Box>
             </Stack>
@@ -248,13 +260,21 @@ export const PAndLMobileGenericDrawer: React.FC<
                   component="span"
                   sx={{ color: getColor(mergedData?.turnover) }}
                 >
-                  ₹{mergedData?.turnover?.toLocaleString("en-IN")}
+                  ₹
+                  {mergedData?.turnover?.toLocaleString("en-IN", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
                 </Box>
               </Box>
               <Box sx={{ color: textColor, textAlign: "end" }}>
                 Total Charges:&nbsp;
                 <Box component="span" sx={{ color: dark ? "#fff" : "#000" }}>
-                  ₹{mergedData?.total_charges?.toLocaleString("en-IN")}
+                  ₹
+                  {mergedData?.total_charges?.toLocaleString("en-IN", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
                 </Box>
               </Box>
             </Stack>

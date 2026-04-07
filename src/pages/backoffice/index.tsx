@@ -34,11 +34,16 @@ export default function BackOfficePage() {
           sx={{ display: "flex", justifyContent: "end", alignItems: "center" }}
         >
           <Image
-            src="/stoxkart.png"
+            src="/stoxkartlogo.png"
             alt="logo"
             height={100}
             width={100}
-            style={{ height: "40px", width: "auto", paddingRight: "8px" }}
+            style={{
+              height: "40px",
+              width: "auto",
+              marginRight: "8px",
+              marginTop: "8px",
+            }}
           />
         </Box>
       )}

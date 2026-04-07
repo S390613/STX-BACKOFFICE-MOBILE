@@ -17,7 +17,10 @@ export const PAndLMobileOverallHeading = ({
     value > 0 ? "#0AA74F" : value < 0 ? "#F45B38" : dark ? "#fff" : "#000";
 
   const formatCurrency = (val: number) =>
-    val.toLocaleString("en-IN", { maximumFractionDigits: 0 });
+    val.toLocaleString("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
 
   const totals = React.useMemo(() => {
     let realised = 0;
@@ -40,14 +43,14 @@ export const PAndLMobileOverallHeading = ({
       } else {
         realised += toNumber(d.total_realized_pnl);
         unrealised += toNumber(d.total_unrealized_pnl);
-        charges += toNumber(d.total_charges);
+        charges += toNumber((d.total_charges ?? 0) + (d.total_stt ?? 0));
       }
     });
 
     return {
       realisedPnl: realised,
       unrealisedPnl: unrealised,
-      overallPnl: realised + unrealised,
+      overallPnl: realised + unrealised - charges,
       totalCharges: charges,
     };
   }, [data]);
