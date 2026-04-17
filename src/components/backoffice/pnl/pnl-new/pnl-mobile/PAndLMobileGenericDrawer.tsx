@@ -293,6 +293,7 @@ export const PAndLMobileGenericDrawer: React.FC<
             hasError={hasError}
             loading={loading}
             searchValue=""
+            open={open}
           />
         </>
       )}

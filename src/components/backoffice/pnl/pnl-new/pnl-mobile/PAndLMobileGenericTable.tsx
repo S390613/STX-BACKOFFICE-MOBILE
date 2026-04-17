@@ -35,6 +35,7 @@ type PAndMobileGenericTableProps = {
   hasError?: boolean;
   loading: boolean;
   searchValue: string;
+  open: boolean;
 };
 
 export const PAndMobileGenericTable = ({
@@ -46,6 +47,7 @@ export const PAndMobileGenericTable = ({
   hasError,
   loading,
   searchValue,
+  open,
 }: PAndMobileGenericTableProps) => {
   const theme = useTheme();
   const dark = theme.palette.mode === "dark";
@@ -219,7 +221,7 @@ export const PAndMobileGenericTable = ({
                 >
                   <TableCell colSpan={4} sx={{ pt: 0, pb: 1 }}>
                     <Stack direction="row" spacing={0.5}>
-                      {getDisplayTags(row, flag).map(
+                      {getDisplayTags(row, flag, open).map(
                         (tag: string | number, i: number) => (
                           <Box
                             key={`${tag}-${i}`}
@@ -244,15 +246,18 @@ export const PAndMobileGenericTable = ({
                               justifyContent: "start",
                             }}
                           >
-                            {flag !== "equity" && flag !== "All" && i == 0 && (
-                              <Image
-                                src="/pnl-report/pnl-qty-icon.svg"
-                                alt="Icon"
-                                width={10}
-                                height={10}
-                                style={{ marginRight: "4px" }}
-                              />
-                            )}
+                            {flag !== "equity" &&
+                              // flag !== "All" &&
+                              i == 0 &&
+                              open === true && (
+                                <Image
+                                  src="/pnl-report/pnl-qty-icon.svg"
+                                  alt="Icon"
+                                  width={10}
+                                  height={10}
+                                  style={{ marginRight: "4px" }}
+                                />
+                              )}
 
                             {tag}
                           </Box>
