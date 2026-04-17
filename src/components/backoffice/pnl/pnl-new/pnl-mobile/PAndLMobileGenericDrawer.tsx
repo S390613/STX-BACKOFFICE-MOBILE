@@ -8,6 +8,7 @@ import {
 } from "@mui/material";
 import { PAndMobileGenericTable } from "./PAndLMobileGenericTable";
 import { PnLMobileRowType } from "types/backoffice";
+import { getFinalQty } from "utils/helperFunctions";
 
 interface PAndLMobileGenericDrawerProps {
   open: boolean;
@@ -19,6 +20,7 @@ interface PAndLMobileGenericDrawerProps {
   ) => React.ReactNode;
   hasError: boolean;
   loading: boolean;
+  selectedSegment: string;
 }
 
 export const PAndLMobileGenericDrawer: React.FC<
@@ -31,6 +33,7 @@ export const PAndLMobileGenericDrawer: React.FC<
   renderSortIcon,
   hasError,
   loading,
+  selectedSegment,
 }) => {
   const theme = useTheme();
   const dark = theme.palette.mode === "dark";
@@ -48,12 +51,12 @@ export const PAndLMobileGenericDrawer: React.FC<
         (tag) => tag === "Future" || tag === "Option",
       );
       if (index === 0) {
-        acc.symbol = item.symbol;
+        acc.contractname = item.contractname;
         acc.MKTRate = segmentFlag ? item.cl_rate : item.MKTRate;
       }
 
       acc.qty += segmentFlag
-        ? Number(item?.net_qty)
+        ? getFinalQty(item)
         : Number(item?.BuyQTY + item?.OPQTY || 0); // fix later
       acc.realized_pnl += Number(item?.realized_pnl || 0);
       acc.unrealized_pnl += Number(item?.unrealized_pnl || 0);
@@ -69,7 +72,7 @@ export const PAndLMobileGenericDrawer: React.FC<
       return acc;
     },
     {
-      symbol: "",
+      contractname: "",
       qty: 0,
       realized_pnl: 0,
       unrealized_pnl: 0,
@@ -125,7 +128,7 @@ export const PAndLMobileGenericDrawer: React.FC<
               variant="h6"
               sx={{ fontSize: "16px", color: dark ? "#fff" : "#191919" }}
             >
-              {mergedData?.symbol}
+              {mergedData?.contractname}
             </Typography>
             <Typography
               fontWeight={400}
@@ -286,7 +289,7 @@ export const PAndLMobileGenericDrawer: React.FC<
             onRowClick={() => {}}
             handleSort={handleSort}
             renderSortIcon={renderSortIcon}
-            flag="equity"
+            flag={selectedSegment}
             hasError={hasError}
             loading={loading}
             searchValue=""

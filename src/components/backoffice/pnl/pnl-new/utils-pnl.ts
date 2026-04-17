@@ -1,3 +1,5 @@
+import { getFinalQty } from "utils/helperFunctions";
+
 export const getDisplayTags = (row: any, flag: string | undefined) => {
   const tags = row?.tags || [];
 
@@ -11,10 +13,11 @@ export const getDisplayTags = (row: any, flag: string | undefined) => {
   if (flag === "equity") {
     return [
       row?.OpDate ? String(row.OpDate) : "",
-      row?.Holding ? `Open Qty: ${row.Holding}` : "",
+      row?.BuyQTY || row?.OPQTY
+        ? `Open Qty: ${(row.BuyQTY ?? 0) + (row.OPQTY ?? 0)}`
+        : "",
       ...tags,
     ].filter(Boolean);
   }
-
-  return [row?.open_qty ? `${row.open_qty}` : "", ...tags].filter(Boolean);
+  return [getFinalQty(row), ...tags].filter(Boolean);
 };

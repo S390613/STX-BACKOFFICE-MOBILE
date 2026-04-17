@@ -142,7 +142,12 @@ const LedgerListMv = () => {
   };
 
   if (showWithMargin && selectedOption) {
-    return <LedgerOptionsTableMv Selected={selectedOption} />;
+    return (
+      <>
+        <BackofficeTabButton title="Client Ledger" />
+        <LedgerOptionsTableMv Selected={selectedOption} />;
+      </>
+    );
   }
 
   return (

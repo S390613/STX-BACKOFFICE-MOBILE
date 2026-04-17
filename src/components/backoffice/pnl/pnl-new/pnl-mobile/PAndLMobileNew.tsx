@@ -125,7 +125,7 @@ export const PAndLMobileNew = () => {
                     ...item,
                     realized_pnl: item?.Realise ?? 0,
                     unrealized_pnl: item?.Unrealise ?? 0,
-                    symbol: item?.Name ?? "",
+                    contractname: item?.Name ?? "",
                     tags: item?.Specilative !== 0 ? ["Intraday"] : ["Delivery"],
                   })) || [],
               },

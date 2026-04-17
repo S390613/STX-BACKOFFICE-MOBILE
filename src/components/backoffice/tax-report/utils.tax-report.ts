@@ -29,6 +29,14 @@ export const segments = [
 
 export const instrumentTypes = ["All", "equity", "fo", "commodity", "currency"];
 
+export const segmentMap: Record<string, string[]> = {
+  All: segments,
+  equity: ["equity"],
+  fo: ["fo"],
+  commodity: ["mcx_commodity"],
+  currency: ["currency"],
+};
+
 export const getCurrentFYQuarterIndex = () => {
   const today = new Date();
   const month = today.getMonth() + 1; // 1-12

@@ -5,7 +5,7 @@ import { PAndLMobileGenericDrawer } from "./PAndLMobileGenericDrawer";
 import { PAndMobileGenericTable } from "./PAndLMobileGenericTable";
 import {
   instrumentTypes,
-  segments,
+  segmentMap,
 } from "components/backoffice/tax-report/utils.tax-report";
 import { PnLMobileRowType } from "types/backoffice";
 
@@ -67,16 +67,16 @@ export const PAndLMobileTableContainer: React.FC<PnLMobileProps> = ({
   };
 
   const filteredRows = useMemo(() => {
-    return selectedSegment === "All"
-      ? segments.flatMap(getSegmentData)
-      : getSegmentData(selectedSegment);
+    const selectedSegments = segmentMap[selectedSegment] || [];
+
+    return selectedSegments.flatMap((segment) => getSegmentData(segment));
   }, [data, selectedSegment]);
 
   const groupedRows = useMemo(() => {
     return Object.values(
       (filteredRows || []).reduce((acc: PnLMobileRowType, item: any) => {
         const tagKey = (item?.tags || []).sort().join("_");
-        const key = `${item.symbol}_${tagKey}`;
+        const key = `${item.contractname}_${tagKey}`;
         if (!acc[key]) {
           acc[key] = {
             ...item,
@@ -111,7 +111,7 @@ export const PAndLMobileTableContainer: React.FC<PnLMobileProps> = ({
       const search = searchValue.toLowerCase();
 
       data = data.filter((row: any) => {
-        const symbolMatch = String(row.symbol || "")
+        const symbolMatch = String(row.contractname || "")
           .toLowerCase()
           .includes(search);
 
@@ -144,8 +144,8 @@ export const PAndLMobileTableContainer: React.FC<PnLMobileProps> = ({
     return data?.sort((a: PnLMobileRowType, b: PnLMobileRowType) => {
       if (sortBy === "script") {
         return sortAsc
-          ? (a.symbol || "").localeCompare(b.symbol || "")
-          : (b.symbol || "").localeCompare(a.symbol || "");
+          ? (a.contractname || "").localeCompare(b.contractname || "")
+          : (b.contractname || "").localeCompare(a.contractname || "");
       }
 
       const getValue = (row: PnLMobileRowType): number => {
@@ -166,8 +166,8 @@ export const PAndLMobileTableContainer: React.FC<PnLMobileProps> = ({
     return [...drawerData].sort((a, b) => {
       if (drawerSortBy === "script") {
         return drawerSortAsc
-          ? a.symbol.localeCompare(b.symbol)
-          : b.symbol.localeCompare(a.symbol);
+          ? a.contractname.localeCompare(b.contractname)
+          : b.contractname.localeCompare(a.contractname);
       }
       const getValue = (row: PnLMobileRowType): number => {
         const realized = row.realized_pnl ?? 0;
@@ -201,7 +201,7 @@ export const PAndLMobileTableContainer: React.FC<PnLMobileProps> = ({
   };
 
   const getKey = (item: PnLMobileRowType) =>
-    `${item.symbol}_${(item.tags || []).sort().join("_")}`;
+    `${item.contractname}_${(item.tags || []).sort().join("_")}`;
 
   const handleRowClick = (row: PnLMobileRowType) => {
     if (!row) return;
@@ -328,7 +328,7 @@ export const PAndLMobileTableContainer: React.FC<PnLMobileProps> = ({
         onRowClick={handleRowClick}
         handleSort={handleSort}
         renderSortIcon={renderSortIcon}
-        flag="All"
+        flag={selectedSegment}
         hasError={hasError}
         loading={loading}
         searchValue={searchValue}
@@ -345,6 +345,7 @@ export const PAndLMobileTableContainer: React.FC<PnLMobileProps> = ({
         }
         hasError={hasError}
         loading={loading}
+        selectedSegment={selectedSegment}
       />
     </>
   );

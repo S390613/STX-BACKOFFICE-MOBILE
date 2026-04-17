@@ -15,7 +15,7 @@ import {
 } from "@mui/material";
 import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
 import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
-import { useState } from "react";
+import React, { useState } from "react";
 import { DatePicker, StaticDatePicker } from "@mui/x-date-pickers";
 import { dateFilterConfig } from "components/StyledDateRangePicker/utils";
 import { makeDateNew } from "utils/date";
@@ -31,8 +31,6 @@ interface DateRangeDropdownProps {
   setToDate: (date: Date) => void;
 }
 
-type QuickRange = "LAST_7" | "LAST_30" | "PREV_FY" | "CURR_FY" | null;
-
 export default function PnLDatePickerNew({
   fromDate,
   toDate,
@@ -46,96 +44,21 @@ export default function PnLDatePickerNew({
   const [tempFromDate, setTempFromDate] = useState<Date>(new Date());
   const [tempToDate, setTempToDate] = useState<Date>(new Date());
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [activeQuickRange, setActiveQuickRange] = useState<string>("");
   const [currentView, setCurrentView] = useState<"year" | "month" | "day">(
     "day",
   );
-
-  const [activeQuickRange, setActiveQuickRange] = useState<QuickRange>(null);
-
   const open = Boolean(anchorEl);
 
   const financialYearArray = dateFilterConfig["Financial Year"];
   const minDateFY = financialYearArray[0]?.[1]?.dateRange?.fromDate;
 
   const quickSelectSeprator = {
-    marginLeft: isMobile ? "4px" : "8px",
-    marginRight: isMobile ? "4px" : "8px",
+    marginLeft: isMobile ? "4px" : "4px",
+    marginRight: isMobile ? "4px" : "4px",
   };
 
-  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
-    setAnchorEl(event.currentTarget);
-  };
-
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
-
-  const handleApplyMobile = () => {
-    setFromDate(tempFromDate);
-    setToDate(tempToDate);
-    handleClose();
-  };
-
-  const last7Days = () => {
-    const today = new Date();
-    const start = new Date();
-    start.setDate(today.getDate() - 7);
-    if (isMobile) {
-      setTempFromDate(start);
-      setTempToDate(today);
-    } else {
-      setFromDate(start);
-      setToDate(today);
-      handleClose();
-    }
-    setActiveQuickRange("LAST_7");
-  };
-
-  const last30Days = () => {
-    const today = new Date();
-    const start = new Date();
-    start.setDate(today.getDate() - 30);
-    if (isMobile) {
-      setTempFromDate(start);
-      setTempToDate(today);
-    } else {
-      setFromDate(start);
-      setToDate(today);
-      handleClose();
-    }
-    setActiveQuickRange("LAST_30");
-  };
-
-  const currentFY = () => {
-    const now = new Date();
-    const year = now.getMonth() < 3 ? now.getFullYear() - 1 : now.getFullYear();
-    if (isMobile) {
-      setTempFromDate(new Date(year, 3, 1));
-      setTempToDate(now);
-    } else {
-      setFromDate(new Date(year, 3, 1));
-      setToDate(now);
-      handleClose();
-    }
-    setActiveQuickRange("CURR_FY");
-  };
-
-  const previousFY = () => {
-    const now = new Date();
-    const year =
-      now.getMonth() < 3 ? now.getFullYear() - 2 : now.getFullYear() - 1;
-    if (isMobile) {
-      setTempFromDate(new Date(year, 3, 1));
-      setTempToDate(new Date(year + 1, 2, 31));
-    } else {
-      setFromDate(new Date(year, 3, 1));
-      setToDate(new Date(year + 1, 2, 31));
-      handleClose();
-    }
-    setActiveQuickRange("PREV_FY");
-  };
-
-  const getQuickButtonStyles = (key: QuickRange) => ({
+  const getQuickButtonStyles = (key: string) => ({
     textDecoration: "none !important",
     fontSize: isMobile ? "12px" : "13px",
     color:
@@ -168,6 +91,195 @@ export default function PnLDatePickerNew({
   const formattedLabel =
     fromDate && toDate ? `${formatDate(fromDate)} - ${formatDate(toDate)}` : "";
 
+  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+
+  const handleApplyMobile = () => {
+    setFromDate(tempFromDate);
+    setToDate(tempToDate);
+    handleClose();
+  };
+
+  const handleFinancialYear = (fy: any) => () => {
+    const today = new Date();
+    const from = new Date(fy.dateRange.fromDate);
+    let to = new Date(fy.dateRange.toDate);
+
+    if (to > today) {
+      to = today;
+    }
+
+    if (isMobile) {
+      setTempFromDate(from);
+      setTempToDate(to);
+    } else {
+      setFromDate(from);
+      setToDate(to);
+      handleClose();
+    }
+    setActiveQuickRange(fy);
+  };
+
+  const applyDateRange = (start: Date, end: Date, key: string) => {
+    if (isMobile) {
+      setTempFromDate(start);
+      setTempToDate(end);
+    } else {
+      setFromDate(start);
+      setToDate(end);
+      handleClose();
+    }
+
+    setActiveQuickRange(key);
+  };
+
+  const getLastDays = (days: number) => {
+    const today = new Date();
+    const start = new Date();
+    start.setDate(today.getDate() - days);
+    return { start, end: today };
+  };
+
+  const getCurrentFY = () => {
+    const now = new Date();
+    const year = now.getMonth() < 3 ? now.getFullYear() - 1 : now.getFullYear();
+    return {
+      start: new Date(year, 3, 1),
+      end: now,
+    };
+  };
+
+  const getPreviousFY = () => {
+    const now = new Date();
+    const year =
+      now.getMonth() < 3 ? now.getFullYear() - 2 : now.getFullYear() - 1;
+
+    return {
+      start: new Date(year, 3, 1),
+      end: new Date(year + 1, 2, 31),
+    };
+  };
+
+  const quickDaysOptions = [
+    {
+      key: "LAST_7",
+      label: "Week",
+      onClick: () => {
+        const { start, end } = getLastDays(7);
+        applyDateRange(start, end, "LAST_7");
+      },
+    },
+    {
+      key: "LAST_15",
+      label: "15 Days",
+      onClick: () => {
+        const { start, end } = getLastDays(15);
+        applyDateRange(start, end, "LAST_15");
+      },
+    },
+    {
+      key: "LAST_30",
+      label: "1 Month",
+      onClick: () => {
+        const { start, end } = getLastDays(30);
+        applyDateRange(start, end, "LAST_30");
+      },
+    },
+    {
+      key: "PREV_90",
+      label: "3 Month",
+      onClick: () => {
+        const { start, end } = getLastDays(90);
+        applyDateRange(start, end, "PREV_90");
+      },
+    },
+    {
+      key: "PREV_180",
+      label: "6 Month",
+      onClick: () => {
+        const { start, end } = getLastDays(180);
+        applyDateRange(start, end, "PREV_180");
+      },
+    },
+    {
+      key: "PREV_FY",
+      label: "Year",
+      onClick: () => {
+        const { start, end } = getPreviousFY();
+        applyDateRange(start, end, "PREV_FY");
+      },
+    },
+    {
+      key: "CURR_FY",
+      label: "Year Till Date",
+      onClick: () => {
+        const { start, end } = getCurrentFY();
+        applyDateRange(start, end, "CURR_FY");
+      },
+    },
+  ];
+
+  const getFinancialYear = (date = new Date()) => {
+    return date.getMonth() < 3 ? date.getFullYear() - 1 : date.getFullYear();
+  };
+
+  const getQuarterRanges = () => {
+    const fy = getFinancialYear();
+    const today = new Date();
+
+    const currentYear = String(fy % 100).padStart(2, "0");
+    const nextYear = String((fy % 100) + 1).padStart(2, "0");
+
+    const quarters = [
+      {
+        key: "Q1",
+        label: `Q1 FY${currentYear}`,
+        start: new Date(fy, 3, 1),
+        end: new Date(fy, 5, 30),
+      },
+      {
+        key: "Q2",
+        label: `Q2 FY${currentYear}`,
+        start: new Date(fy, 6, 1),
+        end: new Date(fy, 8, 30),
+      },
+      {
+        key: "Q3",
+        label: `Q3 FY${currentYear}`,
+        start: new Date(fy, 9, 1),
+        end: new Date(fy, 11, 31),
+      },
+      {
+        key: "Q4",
+        label: `Q4 FY${nextYear}`,
+        start: new Date(fy + 1, 0, 1),
+        end: new Date(fy + 1, 2, 31),
+      },
+    ];
+
+    return quarters.filter((q) => q.start <= today);
+  };
+
+  const createQuarterHandlers = () => {
+    return getQuarterRanges().map((q) => ({
+      key: q.key,
+      label: q.label,
+      onClick: () => {
+        const today = new Date();
+        const end = q.end > today ? today : q.end;
+
+        applyDateRange(q.start, end, q.key);
+      },
+    }));
+  };
+
+  const quickQuarterOptions = createQuarterHandlers();
+
   /* ----------- SHARED CONTENT ----------- */
 
   const pickerContent = (
@@ -184,7 +296,44 @@ export default function PnLDatePickerNew({
           <Typography
             sx={{
               fontWeight: 500,
-              color: dark ? "#fff" : "#191919",
+              color: dark ? "#fff" : "#000",
+            }}
+          >
+            Financial Year
+          </Typography>
+        </Box>
+      )}
+      {isMobile && (
+        <Stack direction="row" spacing={0} flexWrap="wrap" alignItems="center">
+          {dateFilterConfig?.["Financial Year"][0]?.map(
+            (fy: any, i: number) => (
+              <Button
+                key={i}
+                size="small"
+                variant={"outlined"}
+                sx={getQuickButtonStyles(fy)}
+                onClick={handleFinancialYear(fy)}
+              >
+                {fy.label}
+              </Button>
+            ),
+          )}
+        </Stack>
+      )}
+
+      {isMobile && (
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "start",
+            alignItems: "center",
+          }}
+        >
+          <WatchLaterOutlinedIcon sx={{ fontSize: "18px" }} /> &nbsp;
+          <Typography
+            sx={{
+              fontWeight: 500,
+              color: dark ? "#fff" : "#000",
             }}
           >
             Frequently Used Time Period
@@ -192,50 +341,69 @@ export default function PnLDatePickerNew({
         </Box>
       )}
       <Stack direction="row" spacing={0} flexWrap="wrap" alignItems="center">
-        <Button
-          size="small"
-          variant={isMobile ? "outlined" : "text"}
-          sx={getQuickButtonStyles("LAST_7")}
-          onClick={last7Days}
-        >
-          Last 7 Days
-        </Button>
+        {quickDaysOptions.map((item, index) => (
+          <React.Fragment key={item.key}>
+            <Button
+              size="small"
+              variant={isMobile ? "outlined" : "text"}
+              sx={getQuickButtonStyles(item.key)}
+              onClick={item.onClick}
+            >
+              {item.label}
+            </Button>
 
-        {!isMobile && <span style={quickSelectSeprator}>|</span>}
-
-        <Button
-          size="small"
-          variant={isMobile ? "outlined" : "text"}
-          sx={getQuickButtonStyles("LAST_30")}
-          onClick={last30Days}
-        >
-          Last 30 Days
-        </Button>
-
-        {!isMobile && <span style={quickSelectSeprator}>|</span>}
-
-        <Button
-          size="small"
-          variant={isMobile ? "outlined" : "text"}
-          sx={getQuickButtonStyles("PREV_FY")}
-          onClick={previousFY}
-        >
-          Prev FY
-        </Button>
-
-        {!isMobile && <span style={quickSelectSeprator}>|</span>}
-
-        <Button
-          size="small"
-          variant={isMobile ? "outlined" : "text"}
-          sx={getQuickButtonStyles("CURR_FY")}
-          onClick={currentFY}
-        >
-          Current FY
-        </Button>
+            {/* Separator */}
+            {!isMobile && index !== quickDaysOptions.length - 1 && (
+              <span style={quickSelectSeprator}>|</span>
+            )}
+          </React.Fragment>
+        ))}
       </Stack>
 
-      {!isMobile && <Divider />}
+      {!isMobile && <Divider sx={{ marginTop: "8px !important" }} />}
+
+      {isMobile && (
+        <Box
+          sx={{
+            display: "flex",
+            justifyContent: "start",
+            alignItems: "center",
+          }}
+        >
+          <WatchLaterOutlinedIcon sx={{ fontSize: "18px" }} /> &nbsp;
+          <Typography
+            sx={{
+              fontWeight: 500,
+              color: dark ? "#fff" : "#000",
+            }}
+          >
+            Recent Quarter
+          </Typography>
+        </Box>
+      )}
+      {isMobile && (
+        <Stack direction="row" flexWrap="wrap" alignItems="center">
+          {quickQuarterOptions.map((item, index) => (
+            <React.Fragment key={item.key}>
+              <Button
+                size="small"
+                variant={isMobile ? "outlined" : "text"}
+                sx={getQuickButtonStyles(item.key)}
+                onClick={item.onClick}
+              >
+                {item.label}
+              </Button>
+
+              {!isMobile && index < quickQuarterOptions.length - 1 && (
+                <Box component="span" sx={quickSelectSeprator}>
+                  |
+                </Box>
+              )}
+            </React.Fragment>
+          ))}
+        </Stack>
+      )}
+
       {isMobile && (
         <Box
           sx={{
@@ -255,227 +423,246 @@ export default function PnLDatePickerNew({
           </Typography>
         </Box>
       )}
-      <Stack direction={isMobile ? "column" : "row"}>
+      <Stack
+        direction={isMobile ? "column" : "row"}
+        sx={{ marginTop: "8px !important" }}
+      >
         {isMobile ? (
-          <Stack>
-            <DatePicker
-              label="From Date"
-              format="dd-MM-yyyy"
-              value={tempFromDate}
-              onChange={(newValue: any) => setTempFromDate(newValue)}
-              minDate={makeDateNew(minDateFY, "yyyy-MM-dd")}
-              maxDate={tempToDate}
-              views={["year", "month", "day"]}
+          <>
+            <Box
+              // direction={"row"}
               sx={{
-                mt: 1.5,
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
               }}
-              slotProps={{
-                dialog: {
-                  sx: {
-                    zIndex: "1501 !important",
-                  },
-                },
-                field: {
-                  InputProps: {
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <CalendarToday
-                          fontSize="small"
-                          sx={{
-                            color:
-                              theme.palette.mode === "dark"
-                                ? "#fff"
-                                : isMobile
-                                  ? "#71797E"
-                                  : "#6B6F8C",
-                          }}
-                        />
-                      </InputAdornment>
-                    ),
-                  },
-                },
-                mobilePaper: {
-                  sx: {
-                    /* Remove ripple / transitions (prevents blue flash) */
-                    "& .MuiButtonBase-root": {
-                      transition: "none",
-                    },
-
-                    /* DAY */
-                    "& .MuiPickersDay-root": {
-                      "&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible":
-                        {
-                          backgroundColor: "#0CA750 !important",
-                          color: "#fff !important",
-                        },
-                      "&:focus, &:active": {
-                        backgroundColor: "#0CA750 !important",
-                      },
-                    },
-
-                    /* MONTH */
-                    "& .MuiPickersMonth-monthButton": {
-                      "&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible":
-                        {
-                          backgroundColor: "#0CA750 !important",
-                          color: "#fff !important",
-                        },
-                    },
-
-                    /* YEAR */
-                    "& .MuiPickersYear-yearButton": {
-                      "&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible":
-                        {
-                          backgroundColor: "#0CA750 !important",
-                          color: "#fff !important",
-                        },
-                    },
-
-                    /* Buttons (Apply / Cancel etc.) */
-                    "& .MuiButtonBase-root.MuiButton-root": {
-                      backgroundColor:
-                        theme.palette.mode === "dark" ? "transparent" : "#fff",
-                      color: theme.palette.mode === "dark" ? "#fff" : "#000",
-                      textDecoration: "none",
-                      boxShadow: "none",
-                    },
-                  },
-                },
-              }}
-            />
-            <DatePicker
-              label="To Date"
-              format="dd-MM-yyyy"
-              value={tempToDate}
-              onChange={(newValue: any) => setTempToDate(newValue)}
-              // onAccept={() => (isMobile ? "" : setAnchorEl(null))}
-              minDate={tempFromDate || undefined}
-              maxDate={new Date()}
-              views={["year", "month", "day"]}
-              sx={{
-                mt: 2,
-              }}
-              slotProps={{
-                dialog: {
-                  sx: {
-                    zIndex: "1501 !important",
-                  },
-                },
-                field: {
-                  InputProps: {
-                    endAdornment: (
-                      <InputAdornment position="end">
-                        <CalendarToday
-                          fontSize="small"
-                          sx={{
-                            color:
-                              theme.palette.mode === "dark"
-                                ? "#fff"
-                                : isMobile
-                                  ? "#71797E"
-                                  : "#6B6F8C",
-                          }}
-                        />
-                      </InputAdornment>
-                    ),
-                  },
-                },
-                mobilePaper: {
-                  sx: {
-                    /* Remove ripple / transitions (prevents blue flash) */
-                    "& .MuiButtonBase-root": {
-                      transition: "none",
-                    },
-
-                    /* DAY */
-                    "& .MuiPickersDay-root": {
-                      "&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible":
-                        {
-                          backgroundColor: "#0CA750 !important",
-                          color: "#fff !important",
-                        },
-                      "&:focus, &:active": {
-                        backgroundColor: "#0CA750 !important",
-                      },
-                    },
-
-                    /* MONTH */
-                    "& .MuiPickersMonth-monthButton": {
-                      "&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible":
-                        {
-                          backgroundColor: "#0CA750 !important",
-                          color: "#fff !important",
-                        },
-                    },
-
-                    /* YEAR */
-                    "& .MuiPickersYear-yearButton": {
-                      "&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible":
-                        {
-                          backgroundColor: "#0CA750 !important",
-                          color: "#fff !important",
-                        },
-                    },
-
-                    /* Buttons (Apply / Cancel etc.) */
-                    "& .MuiButtonBase-root.MuiButton-root": {
-                      backgroundColor:
-                        theme.palette.mode === "dark" ? "transparent" : "#fff",
-                      color: theme.palette.mode === "dark" ? "#fff" : "#000",
-                      textDecoration: "none",
-                      boxShadow: "none",
-                    },
-                  },
-                },
-              }}
-            />
-            {isMobile && (
-              <Button
-                variant="contained"
-                sx={{ mt: 2, background: "#0CA750", padding: 1 }}
-                onClick={handleApplyMobile}
-              >
-                Apply
-              </Button>
-            )}
-            {isMobile && (
-              <Button
-                variant="text"
+            >
+              <DatePicker
+                label="From Date"
+                format="dd-MM-yyyy"
+                value={tempFromDate}
+                onChange={(newValue: any) => setTempFromDate(newValue)}
+                minDate={makeDateNew(minDateFY, "yyyy-MM-dd")}
+                maxDate={tempToDate}
+                views={["year", "month", "day"]}
                 sx={{
-                  padding: 1,
-                  color: "#0CA750",
-                  textDecoration: "none",
-                  outline: "none",
-                  border: "none",
-                  "&:focus": {
-                    outline: "none",
-                    textDecoration: "none",
+                  mt: 1.5,
+                }}
+                slotProps={{
+                  dialog: {
+                    sx: {
+                      zIndex: "1501 !important",
+                    },
                   },
-                  "&:active": {
-                    boxShadow: "none",
-                    textDecoration: "none",
+                  field: {
+                    InputProps: {
+                      endAdornment: (
+                        <InputAdornment position="end">
+                          <CalendarToday
+                            fontSize="small"
+                            sx={{
+                              color:
+                                theme.palette.mode === "dark"
+                                  ? "#fff"
+                                  : isMobile
+                                    ? "#71797E"
+                                    : "#6B6F8C",
+                            }}
+                          />
+                        </InputAdornment>
+                      ),
+                    },
                   },
-                  "&:focus-visible": {
-                    outline: "none",
-                    textDecoration: "none",
+                  mobilePaper: {
+                    sx: {
+                      /* Remove ripple / transitions (prevents blue flash) */
+                      "& .MuiButtonBase-root": {
+                        transition: "none",
+                      },
+
+                      /* DAY */
+                      "& .MuiPickersDay-root": {
+                        "&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible":
+                          {
+                            backgroundColor: "#0CA750 !important",
+                            color: "#fff !important",
+                          },
+                        "&:focus, &:active": {
+                          backgroundColor: "#0CA750 !important",
+                        },
+                      },
+
+                      /* MONTH */
+                      "& .MuiPickersMonth-monthButton": {
+                        "&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible":
+                          {
+                            backgroundColor: "#0CA750 !important",
+                            color: "#fff !important",
+                          },
+                      },
+
+                      /* YEAR */
+                      "& .MuiPickersYear-yearButton": {
+                        "&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible":
+                          {
+                            backgroundColor: "#0CA750 !important",
+                            color: "#fff !important",
+                          },
+                      },
+
+                      /* Buttons (Apply / Cancel etc.) */
+                      "& .MuiButtonBase-root.MuiButton-root": {
+                        backgroundColor:
+                          theme.palette.mode === "dark"
+                            ? "transparent"
+                            : "#fff",
+                        color: theme.palette.mode === "dark" ? "#fff" : "#000",
+                        textDecoration: "none",
+                        boxShadow: "none",
+                      },
+                    },
                   },
                 }}
-                onClick={() => {
-                  setFromDate(sub(new Date(), { months: 1 }));
-                  setToDate(new Date());
-                  setTempFromDate(sub(new Date(), { months: 1 }));
-                  setTempToDate(new Date());
-                  setActiveQuickRange(null);
-                  handleClose();
+              />
+              &nbsp; &nbsp;
+              <DatePicker
+                label="To Date"
+                format="dd-MM-yyyy"
+                value={tempToDate}
+                onChange={(newValue: any) => setTempToDate(newValue)}
+                // onAccept={() => (isMobile ? "" : setAnchorEl(null))}
+                minDate={tempFromDate || undefined}
+                maxDate={new Date()}
+                views={["year", "month", "day"]}
+                sx={{
+                  mt: 1.5,
                 }}
-              >
-                Reset
-              </Button>
-            )}
-          </Stack>
+                slotProps={{
+                  dialog: {
+                    sx: {
+                      zIndex: "1501 !important",
+                    },
+                  },
+                  field: {
+                    InputProps: {
+                      endAdornment: (
+                        <InputAdornment position="end">
+                          <CalendarToday
+                            fontSize="small"
+                            sx={{
+                              color:
+                                theme.palette.mode === "dark"
+                                  ? "#fff"
+                                  : isMobile
+                                    ? "#71797E"
+                                    : "#6B6F8C",
+                            }}
+                          />
+                        </InputAdornment>
+                      ),
+                    },
+                  },
+                  mobilePaper: {
+                    sx: {
+                      /* Remove ripple / transitions (prevents blue flash) */
+                      "& .MuiButtonBase-root": {
+                        transition: "none",
+                      },
+
+                      /* DAY */
+                      "& .MuiPickersDay-root": {
+                        "&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible":
+                          {
+                            backgroundColor: "#0CA750 !important",
+                            color: "#fff !important",
+                          },
+                        "&:focus, &:active": {
+                          backgroundColor: "#0CA750 !important",
+                        },
+                      },
+
+                      /* MONTH */
+                      "& .MuiPickersMonth-monthButton": {
+                        "&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible":
+                          {
+                            backgroundColor: "#0CA750 !important",
+                            color: "#fff !important",
+                          },
+                      },
+
+                      /* YEAR */
+                      "& .MuiPickersYear-yearButton": {
+                        "&.Mui-selected, &.Mui-selected:hover, &.Mui-selected.Mui-focusVisible":
+                          {
+                            backgroundColor: "#0CA750 !important",
+                            color: "#fff !important",
+                          },
+                      },
+
+                      /* Buttons (Apply / Cancel etc.) */
+                      "& .MuiButtonBase-root.MuiButton-root": {
+                        backgroundColor:
+                          theme.palette.mode === "dark"
+                            ? "transparent"
+                            : "#fff",
+                        color: theme.palette.mode === "dark" ? "#fff" : "#000",
+                        textDecoration: "none",
+                        boxShadow: "none",
+                      },
+                    },
+                  },
+                }}
+              />
+            </Box>
+            <Stack>
+              {isMobile && (
+                <Button
+                  variant="contained"
+                  sx={{ mt: 2, background: "#0CA750", padding: 1 }}
+                  onClick={handleApplyMobile}
+                >
+                  Apply
+                </Button>
+              )}
+
+              {isMobile && (
+                <Button
+                  variant="text"
+                  sx={{
+                    padding: 1,
+                    color: "#0CA750",
+                    textDecoration: "none",
+                    outline: "none",
+                    border: "none",
+                    "&:focus": {
+                      outline: "none",
+                      textDecoration: "none",
+                    },
+                    "&:active": {
+                      boxShadow: "none",
+                      textDecoration: "none",
+                    },
+                    "&:focus-visible": {
+                      outline: "none",
+                      textDecoration: "none",
+                    },
+                  }}
+                  onClick={() => {
+                    setFromDate(sub(new Date(), { months: 1 }));
+                    setToDate(new Date());
+                    setTempFromDate(sub(new Date(), { months: 1 }));
+                    setTempToDate(new Date());
+                    setActiveQuickRange("");
+                    handleClose();
+                  }}
+                >
+                  Reset
+                </Button>
+              )}
+            </Stack>
+          </>
         ) : (
           <>
-            {" "}
             <Box sx={{ display: "block" }}>
               <StaticDatePicker
                 displayStaticWrapperAs="desktop"
@@ -515,17 +702,6 @@ export default function PnLDatePickerNew({
               />
             </Box>
             <Box sx={{ display: "block" }}>
-              {/* <Typography
-                    sx={{
-                      textAlign: "center",
-                      background: "#3AA29F",
-                      py: 0.5,
-                      color: "#fff",
-                      mx: 2,
-                    }}
-                  >
-                    To
-                  </Typography> */}
               <StaticDatePicker
                 displayStaticWrapperAs="desktop"
                 value={toDate}
@@ -618,7 +794,11 @@ export default function PnLDatePickerNew({
               }}
             >
               <Typography
-                sx={{ color: dark ? "#fff" : "#616161", fontSize: "12px" }}
+                sx={{
+                  color: dark ? "#fff" : "#616161",
+                  fontSize: "12px",
+                  fontWeight: 400,
+                }}
               >
                 Profit & Loss Summary for
               </Typography>

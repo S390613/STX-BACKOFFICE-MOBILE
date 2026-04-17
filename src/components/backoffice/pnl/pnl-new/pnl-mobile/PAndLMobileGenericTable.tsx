@@ -16,6 +16,7 @@ import {
 } from "@mui/material";
 import { getDisplayTags } from "../utils-pnl";
 import { PnLMobileRowType } from "types/backoffice";
+import Image from "next/image";
 
 const StyledTableRow = styled(TableRow)(() => ({
   "& td, & th": {
@@ -156,11 +157,11 @@ export const PAndMobileGenericTable = ({
                         fontSize: 12,
                         color: dark ? "#fff" : "#191919",
                         fontWeight: 400,
-                        maxWidth: "8rem",
-                        minWidth: "3rem",
+                        maxWidth: "15rem",
+                        minWidth: "6rem",
                       }}
                     >
-                      {row?.symbol || ""}
+                      {row?.contractname || ""}
                     </Typography>
                   </TableCell>
 
@@ -238,8 +239,21 @@ export const PAndMobileGenericTable = ({
                               color: dark ? "#fff" : "#1A1A1A",
                               userSelect: "none",
                               textWrap: "nowrap",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "start",
                             }}
                           >
+                            {flag !== "equity" && flag !== "All" && i == 0 && (
+                              <Image
+                                src="/pnl-report/pnl-qty-icon.svg"
+                                alt="Icon"
+                                width={10}
+                                height={10}
+                                style={{ marginRight: "4px" }}
+                              />
+                            )}
+
                             {tag}
                           </Box>
                         ),
