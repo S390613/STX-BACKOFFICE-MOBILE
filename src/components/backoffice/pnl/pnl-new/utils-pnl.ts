@@ -55,11 +55,12 @@ export const getDisplayTags = (row: any, flag?: string, open?: boolean) => {
   const isEquityTag = ["Intraday", "Delivery"].includes(tags[0]);
   const isFoTag = ["Future", "Option"].includes(tags[0]);
 
-  const openQty = (row?.BuyQTY ?? 0) + (row?.OPQTY ?? 0);
+  const openQty = row?.Holding ?? 0;
 
   const openQtyLabel = openQty > 0 ? `Open Qty: ${openQty}` : "";
 
-  const date = row?.OpDate ? String(row.OpDate) : "";
+  // const date = row?.OpDate ? String(row.OpDate) : "";
+  const date = "";
 
   if (!open) {
     if ((flag === "All" || flag === "equity") && isEquityTag) {

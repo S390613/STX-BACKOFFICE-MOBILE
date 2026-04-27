@@ -8,7 +8,7 @@ import {
 } from "@mui/material";
 import { PAndMobileGenericTable } from "./PAndLMobileGenericTable";
 import { PnLMobileRowType } from "types/backoffice";
-import { getFinalQty } from "utils/helperFunctions";
+import { getEquityQty, getFinalQty } from "utils/helperFunctions";
 
 interface PAndLMobileGenericDrawerProps {
   open: boolean;
@@ -55,9 +55,7 @@ export const PAndLMobileGenericDrawer: React.FC<
         acc.MKTRate = segmentFlag ? item.cl_rate : item.MKTRate;
       }
 
-      acc.qty += segmentFlag
-        ? getFinalQty(item)
-        : Number(item?.BuyQTY + item?.OPQTY || 0); // fix later
+      acc.qty += segmentFlag ? getFinalQty(item) : getEquityQty(item);
       acc.realized_pnl += Number(item?.realized_pnl || 0);
       acc.unrealized_pnl += Number(item?.unrealized_pnl || 0);
       acc.turnover += segmentFlag

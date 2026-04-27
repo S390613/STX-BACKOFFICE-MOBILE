@@ -234,6 +234,21 @@ export const getSellQuantity = (
   return sum;
 };
 
+export const getEquityQty = (row: any): number => {
+  const buyQty = Number(row?.BuyQTY || 0) + Number(row?.OPQTY || 0);
+  const sellQty = Number(row?.SellQTY || 0);
+
+  let finalQty;
+
+  if (buyQty > 0 && sellQty > 0) {
+    finalQty = Math.min(buyQty, sellQty);
+  } else {
+    finalQty = buyQty || sellQty;
+  }
+
+  return finalQty;
+};
+
 export const getFinalQty = (row: any) => {
   const purchase = getPurchaseQuantity(
     row.purchase_qty,

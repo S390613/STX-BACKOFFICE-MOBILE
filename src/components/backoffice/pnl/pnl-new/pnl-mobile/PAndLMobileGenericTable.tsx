@@ -248,6 +248,7 @@ export const PAndMobileGenericTable = ({
                           >
                             {flag !== "equity" &&
                               // flag !== "All" &&
+                              !String(tag)?.includes("Open Qty") &&
                               i == 0 &&
                               open === true && (
                                 <Image
