@@ -46,9 +46,9 @@ export default function BackOfficePage() {
           <TabPanel value="tradeConfirmation">
             <TradeConfirmation />
           </TabPanel>
-          <TabPanel value="stcgLtcgReport">
+          {/* <TabPanel value="stcgLtcgReport">
             <STCGLTCGReport />
-          </TabPanel>
+          </TabPanel> */}
           {/* <TabPanel value="pnlReport">
             <PLReport />
           </TabPanel> */}
