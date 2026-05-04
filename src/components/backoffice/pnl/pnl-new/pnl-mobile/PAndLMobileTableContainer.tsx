@@ -76,7 +76,7 @@ export const PAndLMobileTableContainer: React.FC<PnLMobileProps> = ({
     return Object.values(
       (filteredRows || []).reduce((acc: PnLMobileRowType, item: any) => {
         const tagKey = (item?.tags || []).sort().join("_");
-        const key = `${item.contractname}_${tagKey}`;
+        const key = `${item.symbol}_${tagKey}`;
         if (!acc[key]) {
           acc[key] = {
             ...item,
@@ -111,7 +111,7 @@ export const PAndLMobileTableContainer: React.FC<PnLMobileProps> = ({
       const search = searchValue.toLowerCase();
 
       data = data.filter((row: any) => {
-        const symbolMatch = String(row.contractname || "")
+        const symbolMatch = String(row.symbol || "")
           .toLowerCase()
           .includes(search);
 
@@ -144,8 +144,8 @@ export const PAndLMobileTableContainer: React.FC<PnLMobileProps> = ({
     return data?.sort((a: PnLMobileRowType, b: PnLMobileRowType) => {
       if (sortBy === "script") {
         return sortAsc
-          ? (a.contractname || "").localeCompare(b.contractname || "")
-          : (b.contractname || "").localeCompare(a.contractname || "");
+          ? (a.symbol || "").localeCompare(b.symbol || "")
+          : (b.symbol || "").localeCompare(a.symbol || "");
       }
 
       const getValue = (row: PnLMobileRowType): number => {
@@ -166,8 +166,8 @@ export const PAndLMobileTableContainer: React.FC<PnLMobileProps> = ({
     return [...drawerData].sort((a, b) => {
       if (drawerSortBy === "script") {
         return drawerSortAsc
-          ? a.contractname.localeCompare(b.contractname)
-          : b.contractname.localeCompare(a.contractname);
+          ? a.symbol.localeCompare(b.symbol)
+          : b.symbol.localeCompare(a.symbol);
       }
       const getValue = (row: PnLMobileRowType): number => {
         const realized = row.realized_pnl ?? 0;
@@ -201,7 +201,7 @@ export const PAndLMobileTableContainer: React.FC<PnLMobileProps> = ({
   };
 
   const getKey = (item: PnLMobileRowType) =>
-    `${item.contractname}_${(item.tags || []).sort().join("_")}`;
+    `${item.symbol}_${(item.tags || []).sort().join("_")}`;
 
   const handleRowClick = (row: PnLMobileRowType) => {
     if (!row) return;

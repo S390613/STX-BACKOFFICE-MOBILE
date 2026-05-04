@@ -9,6 +9,7 @@ import {
 import { PAndMobileGenericTable } from "./PAndLMobileGenericTable";
 import { PnLMobileRowType } from "types/backoffice";
 import { getEquityQty, getFinalQty } from "utils/helperFunctions";
+import { BuyAndSellButton } from "./BuyAndSellButton";
 
 interface PAndLMobileGenericDrawerProps {
   open: boolean;
@@ -45,13 +46,19 @@ export const PAndLMobileGenericDrawer: React.FC<
     return dark ? "#fff" : "#000";
   };
 
+  const getISIN = drawerData?.[0]?.tags?.some((tag) =>
+    ["Future", "Option"].includes(tag),
+  )
+    ? drawerData?.[0]?.isin
+    : drawerData?.[0]?.Isin || "";
+
   const mergedData = drawerData?.reduce(
     (acc: any, item, index) => {
       const segmentFlag = item?.tags?.some(
         (tag) => tag === "Future" || tag === "Option",
       );
       if (index === 0) {
-        acc.contractname = item.contractname;
+        acc.symbol = item.symbol;
         acc.MKTRate = segmentFlag ? item.cl_rate : item.MKTRate;
       }
 
@@ -70,7 +77,7 @@ export const PAndLMobileGenericDrawer: React.FC<
       return acc;
     },
     {
-      contractname: "",
+      symbol: "",
       qty: 0,
       realized_pnl: 0,
       unrealized_pnl: 0,
@@ -126,7 +133,7 @@ export const PAndLMobileGenericDrawer: React.FC<
               variant="h6"
               sx={{ fontSize: "16px", color: dark ? "#fff" : "#191919" }}
             >
-              {mergedData?.contractname}
+              {mergedData?.symbol}
             </Typography>
             <Typography
               fontWeight={400}
@@ -137,22 +144,16 @@ export const PAndLMobileGenericDrawer: React.FC<
                     : mergedData?.MKTRate < 0
                       ? "#FF5630"
                       : textColor,
-                // textWrap: "nowrap",
                 whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                display: "none",
               }}
             >
               <span style={{ color: textColor }}>NSE:</span> ₹
               {mergedData?.MKTRate?.toFixed(2)}{" "}
-              {mergedData?.MKTRate > 0
+              {mergedData?.DayChangePercentage > 0
                 ? "▲"
-                : mergedData?.MKTRate < 0
+                : mergedData?.DayChangePercentage < 0
                   ? "▼"
-                  : "-"}
-              {/* {mergedData?.MKTRate > 0 ? "▲" : "▼"} */}
-              {/* ({mergedData?.MKTRate} %) */}
+                  : ""}
             </Typography>
           </Box>
 
@@ -172,9 +173,22 @@ export const PAndLMobileGenericDrawer: React.FC<
                 border: dark ? "1px solid #EFEFEF" : "none",
                 borderRadius: "4px",
                 padding: "2px 4px",
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
               }}
             >
               Qty: {mergedData?.qty}
+            </Typography>
+            <Typography
+              fontSize={14}
+              sx={{
+                color: dark ? "#fff" : "#A7ACC1",
+                borderRadius: "4px",
+                padding: "2px 4px",
+              }}
+            >
+              ({mergedData?.DayChangePercentage ?? 0} %)
             </Typography>
           </Box>
 
@@ -293,6 +307,7 @@ export const PAndLMobileGenericDrawer: React.FC<
             searchValue=""
             open={open}
           />
+          <BuyAndSellButton isin={getISIN} />
         </>
       )}
     </SwipeableDrawer>

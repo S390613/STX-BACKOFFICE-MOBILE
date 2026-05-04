@@ -1,16 +1,16 @@
 export enum UserType {
-  Client = 'C',
-  Guest = 'G',
+  Client = "C",
+  Guest = "G",
 }
 
 export enum Source {
-  Website = 'W',
-  mWeb = 'M',
-  Android = 'N',
-  iOS = 'I',
-  Admin = 'A',
-  TWS = 'R',
-  OWS = 'O',
+  Website = "W",
+  mWeb = "M",
+  Android = "N",
+  iOS = "I",
+  Admin = "A",
+  TWS = "R",
+  OWS = "O",
 }
 
 export enum Exchange {
@@ -38,7 +38,7 @@ export interface FeedData {
 }
 
 export interface FeedRequest {
-  RequestCode: '150' | '151' | '152' | '146';
+  RequestCode: "150" | "151" | "152" | "146";
   UserId: string;
   Data: FeedData;
   Count: string;
@@ -79,19 +79,20 @@ export type FeedResponse = {
 
 export type GlobalSearchRequest = Partial<{
   [key in
-    | 'wt'
-    | 'indent'
-    | 'rows'
-    | 'sort'
-    | 'csv.separator'
-    | 'fl'
-    | 'fq'
-    | 'q']: string | string[];
+    | "wt"
+    | "indent"
+    | "rows"
+    | "sort"
+    | "csv.separator"
+    | "fl"
+    | "fq"
+    | "q"]: string | string[];
 }>;
 
 export type GlobalSearchResponse = {
   responseHeader: ResponseHeader;
   response: GlobalSearchData;
+  data: SearchResult[];
 };
 
 export type GlobalSearchData = {

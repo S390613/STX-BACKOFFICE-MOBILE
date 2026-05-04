@@ -163,7 +163,7 @@ export const PAndMobileGenericTable = ({
                         minWidth: "6rem",
                       }}
                     >
-                      {row?.contractname || ""}
+                      {open ? row?.contractname : row?.symbol}
                     </Typography>
                   </TableCell>
 
