@@ -9,6 +9,7 @@ import {
   MenuItem,
   Skeleton,
   TextField,
+  Typography,
   useTheme,
 } from "@mui/material";
 import { store, useSelector } from "store";
@@ -25,11 +26,12 @@ import {
   generatePnLExcelWithExcelJS,
 } from "utils/generate-pnl-xls";
 import { generatePnLEquityPDF, generatePnLPDF } from "utils/generate-pnl-pdf";
-import PnLDatePicker from "./PnLDatePicker";
+// import PnLDatePicker from "./PnLDatePicker";
 import PnLWebReportTable from "./PnLWebReportTable";
 import PnLReportHeading from "./PnLReportHeading";
 import { useLongLoadingToast } from "components/backoffice/tax-report/DynamicToast";
 import { pAndLService } from "services/p&l";
+import PnLDatePickerNew from "./PnLDatePickerNew";
 
 const textFieldStyles = {
   "& .MuiOutlinedInput-root": {
@@ -47,15 +49,15 @@ const textFieldStyles = {
 };
 
 export const PnLWeb = () => {
-  const [segment, setSegment] = useState("F&O"); // chnage equity to f&o
-  const [newSegment, setNewSegment] = useState("F&O"); // chnage equity to f&o
-  const [symbol, setSymbol] = useState("FO");
+  const [segment, setSegment] = useState("Equity");
+  const [newSegment, setNewSegment] = useState("Equity");
+  // const [symbol, setSymbol] = useState("");
   const [loading, setLoading] = useState(false);
   const [loadingDownloadFile, setLoadingDownloadFile] = useState(false);
   const [data, setData] = useState<SegmentData | PAndLApiResponse | null>(null);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [fromDate, setFromDate] = useState<Date>(
-    sub(new Date(), { months: 1 })
+    sub(new Date(), { months: 1 }),
   );
   const [toDate, setToDate] = useState<Date>(new Date());
 
@@ -76,7 +78,7 @@ export const PnLWeb = () => {
   const { data: loginCredentials } = pAndLService.usePAndLLoginQuery({
     appId: 111119,
     envId: 6001,
-    apiKey: "b86df50e-a7f2-428c-8b38-47013a64d793",
+    apiKey: process.env.NEXT_PUBLIC_PANDL_LOGIN_KEY ?? "",
   });
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
@@ -88,28 +90,28 @@ export const PnLWeb = () => {
   };
 
   const segments = [
-    // "Equity",
+    "Equity",
     "F&O",
-    // "Currency",
+    "Currency",
     "MCX Commodity",
-    "NCDX Commodity",
+    // "NCDX Commodity",
   ];
 
-  const segmentSymbols: Record<string, string> = {
-    Equity: "EQ",
-    "F&O": "FO",
-    Currency: "CUR",
-    "MCX Commodity": "MCX",
-    "NCDX Commodity": "NCDX",
-  };
+  // const segmentSymbols: Record<string, string> = {
+  //   Equity: "EQ",
+  //   "F&O": "FO",
+  //   Currency: "CUR",
+  //   "MCX Commodity": "MCX",
+  //   "NCDX Commodity": "NCDX",
+  // };
 
   const handleSegmentChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selected = event.target.value;
     setSegment(selected);
-    setSymbol(segmentSymbols[selected] || "");
+    // setSymbol(segmentSymbols[selected] || "");
   };
 
-  const SEGMENT_ENDPOINTS: Record<string, string> = {
+  const PNL_SEGMENT_ENDPOINTS: Record<string, string> = {
     Equity: "/StxKartBackOffice/BoApi/AgeingReport",
     "F&O": "/api/portfolio/pnl-fo",
     Currency: "/api/portfolio/curfo/pnl-fo",
@@ -121,12 +123,12 @@ export const PnLWeb = () => {
     segment: string,
     party: string,
     fromDate: string,
-    toDate: string
+    toDate: string,
   ): Promise<SegmentData | PAndLApiResponse> {
     const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL;
     const baseUrlEquity = "https://backoffice.smcindiaonline.org";
 
-    const endpoint = SEGMENT_ENDPOINTS[segment];
+    const endpoint = PNL_SEGMENT_ENDPOINTS[segment];
 
     if (!endpoint) {
       throw new Error(`Invalid segment: ${segment}`);
@@ -142,10 +144,11 @@ export const PnLWeb = () => {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
-    if (loginCredentials) {
+    if (segment !== "Equity" && loginCredentials) {
       headers["Authorization"] = `Bearer ${loginCredentials?.accessToken}`;
     }
-    if (authToken) headers.authtoken = authToken;
+    if (segment === "Equity" && authToken)
+      headers.authtoken = "a337862e-c422-4c27-8572-c0b41edc7b0b";
     else if (secureToken) headers.securetoken = secureToken;
     if (Platform) headers.platform = Platform;
     if (source) headers.source = source;
@@ -200,7 +203,9 @@ export const PnLWeb = () => {
           data,
           formattedFromDate,
           formattedToDate,
-          party
+          party,
+          false,
+          null,
         );
       } else {
         await generatePnLExcelWithExcelJS(
@@ -208,7 +213,9 @@ export const PnLWeb = () => {
           data,
           formattedFromDate,
           formattedToDate,
-          party
+          party,
+          false,
+          null,
         );
       }
     } catch (error) {
@@ -232,7 +239,7 @@ export const PnLWeb = () => {
           data,
           formattedFromDate,
           formattedToDate,
-          party
+          party,
         );
       } else {
         await generatePnLPDF(
@@ -240,7 +247,7 @@ export const PnLWeb = () => {
           data,
           formattedFromDate,
           formattedToDate,
-          party
+          party,
         );
       }
     } catch (error) {
@@ -262,11 +269,19 @@ export const PnLWeb = () => {
         segment,
         party,
         formattedFromDate,
-        formattedToDate
+        formattedToDate,
       );
-      if (data?.error) {
+      if (segment !== "Equity" && data?.error) {
         toast.error(
-          data?.error?.message || "No data available for the selected period."
+          data?.error?.message || "No data available for the selected period.",
+        );
+        setLoading(false);
+        setData(data);
+        setNewSegment(segment);
+        return;
+      } else if (segment === "Equity" && data?.data === null) {
+        toast.error(
+          data?.error?.message || "No data available for the selected period.",
         );
         setLoading(false);
         setData(data);
@@ -304,7 +319,7 @@ export const PnLWeb = () => {
   ];
 
   return (
-    <Box pt={1}>
+    <Box pt={0}>
       <Box sx={{ display: "flex", gap: 3 }}>
         <TextField
           variant="outlined"
@@ -325,16 +340,24 @@ export const PnLWeb = () => {
         >
           {segments?.map((segment: any) => (
             <MenuItem key={segment} value={segment}>
-              {segment}
+              <ListItemText
+                primary={segment}
+                primaryTypographyProps={{
+                  sx: {
+                    color: theme.palette.mode === "dark" ? "fff" : "#000",
+                  },
+                }}
+              />
             </MenuItem>
           ))}
         </TextField>
 
-        <TextField
+        {/* <TextField
           variant="outlined"
           id="outlined-symbol"
-          label="Symbol"
+          label="Ex-Infy"
           value={symbol}
+          disabled
           fullWidth
           size="medium"
           InputProps={{
@@ -342,14 +365,36 @@ export const PnLWeb = () => {
           }}
           sx={{
             ...textFieldStyles,
+            display: "none",
+            "& .MuiInputBase-input.Mui-disabled": {
+              WebkitTextFillColor:
+                theme.palette.mode === "dark" ? "#fff" : "#000",
+              color: theme.palette.mode === "dark" ? "#fff" : "#000",
+            },
+
+            "& .MuiOutlinedInput-root.Mui-disabled .MuiOutlinedInput-notchedOutline":
+              {
+                borderColor: theme.palette.mode === "dark" ? "#555" : "#ccc",
+              },
+
+            "& .MuiInputLabel-root.Mui-disabled": {
+              color: theme.palette.mode === "dark" ? "#aaa" : "#666",
+            },
+            color: theme.palette.mode === "dark" ? "#fff" : "#000",
             "& .MuiSelect-select": {
               display: "flex",
               alignItems: "center",
             },
           }}
-        />
+        /> */}
 
-        <PnLDatePicker
+        {/* <PnLDatePicker
+            fromDate={fromDate}
+            toDate={toDate}
+            setFromDate={setFromDate}
+            setToDate={setToDate}
+          /> */}
+        <PnLDatePickerNew
           fromDate={fromDate}
           toDate={toDate}
           setFromDate={setFromDate}
@@ -384,6 +429,7 @@ export const PnLWeb = () => {
           )}
         </Button>
       </Box>
+
       {loading ? (
         <>
           <Skeleton sx={{ height: 100, my: 3 }} />
@@ -408,7 +454,7 @@ export const PnLWeb = () => {
               }
               sx={{
                 border: "1px solid #A7ACC1",
-                color: "#4D5168",
+                color: theme.palette.mode === "dark" ? "#fff" : "#4D5168",
                 borderRadius: "8px",
                 fontSize: "14px",
                 fontWeight: 500,
@@ -422,13 +468,16 @@ export const PnLWeb = () => {
                   color: theme.palette.mode === "dark" ? "#fff" : "#5a5a5aff",
                 },
                 "&:hover": {
-                  backgroundColor: "#fff",
+                  backgroundColor:
+                    theme.palette.mode === "dark" ? "transparent" : "#fff",
                 },
                 "&:active": {
-                  backgroundColor: "#fff",
+                  backgroundColor:
+                    theme.palette.mode === "dark" ? "transparent" : "#fff",
                 },
                 "&:focus": {
-                  backgroundColor: "#fff",
+                  backgroundColor:
+                    theme.palette.mode === "dark" ? "transparent" : "#fff",
                 },
               }}
             >

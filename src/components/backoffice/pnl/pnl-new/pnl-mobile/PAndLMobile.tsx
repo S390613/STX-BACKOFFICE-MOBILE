@@ -30,9 +30,10 @@ import {
   generatePnLExcelWithExcelJS,
 } from "utils/generate-pnl-xls";
 import { generatePnLEquityPDF, generatePnLPDF } from "utils/generate-pnl-pdf";
-import PnLDatePicker from "../pnl-web/PnLDatePicker";
+// import PnLDatePicker from "../pnl-web/PnLDatePicker";
 import { useLongLoadingToast } from "components/backoffice/tax-report/DynamicToast";
 import { pAndLService } from "services/p&l";
+import DateRangePickerNew from "../pnl-web/PnLDatePickerNew";
 
 const textFieldStyles = {
   "& .MuiOutlinedInput-root": {
@@ -49,20 +50,20 @@ const textFieldStyles = {
 };
 
 const segments = [
-  // "Equity",
+  "Equity",
   "F&O",
-  // "Currency",
+  "Currency",
   "MCX Commodity",
-  "NCDX Commodity",
+  // "NCDX Commodity",
 ];
 
-const segmentSymbols: Record<string, string> = {
-  Equity: "EQ",
-  "F&O": "FO",
-  Currency: "CUR",
-  "MCX Commodity": "MCX",
-  "NCDX Commodity": "NCDX",
-};
+// const segmentSymbols: Record<string, string> = {
+//   Equity: "EQ",
+//   "F&O": "FO",
+//   Currency: "CUR",
+//   "MCX Commodity": "MCX",
+//   "NCDX Commodity": "NCDX",
+// };
 
 type SegmentData = {
   data?: any[];
@@ -74,10 +75,10 @@ type SegmentData = {
 export const PAndLMobile = () => {
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
-  const [segment, setSegment] = useState("F&O");
-  const [symbol, setSymbol] = useState("FO");
+  const [segment, setSegment] = useState("Equity");
+  // const [symbol, setSymbol] = useState("");
   const [fromDate, setFromDate] = useState<Date>(
-    sub(new Date(), { months: 1 })
+    sub(new Date(), { months: 1 }),
   );
   const [toDate, setToDate] = useState<Date>(new Date());
 
@@ -99,13 +100,13 @@ export const PAndLMobile = () => {
   const { data: loginCredentials } = pAndLService.usePAndLLoginQuery({
     appId: 111119,
     envId: 6001,
-    apiKey: "b86df50e-a7f2-428c-8b38-47013a64d793",
+    apiKey: process.env.NEXT_PUBLIC_PANDL_LOGIN_KEY ?? "",
   });
 
   const handleSegmentChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const selected = event.target.value;
     setSegment(selected);
-    setSymbol(segmentSymbols[selected] || "");
+    // setSymbol(segmentSymbols[selected] || "");
   };
 
   const SEGMENT_ENDPOINTS: Record<string, string> = {
@@ -120,9 +121,9 @@ export const PAndLMobile = () => {
     segment: string,
     party: string,
     fromDate: string,
-    toDate: string
+    toDate: string,
   ): Promise<SegmentData | PAndLApiResponse> {
-    const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL;
+    const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL;
     const baseUrlEquity = "https://backoffice.smcindiaonline.org/";
 
     const endpoint = SEGMENT_ENDPOINTS[segment];
@@ -141,10 +142,10 @@ export const PAndLMobile = () => {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
     };
-    if (loginCredentials) {
+    if (segment !== "Equity" && loginCredentials) {
       headers["Authorization"] = `Bearer ${loginCredentials?.accessToken}`;
     }
-    if (authToken) headers.authtoken = authToken;
+    if (segment === "Equity" && authToken) headers.authtoken = authToken;
     else if (secureToken) headers.securetoken = secureToken;
     if (Platform) headers.platform = Platform;
     if (source) headers.source = source;
@@ -196,11 +197,11 @@ export const PAndLMobile = () => {
         segment,
         party,
         formattedFromDate,
-        formattedToDate
+        formattedToDate,
       );
       if (data?.error) {
         toast.error(
-          data?.error?.message || "No data available for the selected period."
+          data?.error?.message || "No data available for the selected period.",
         );
         setLoading(false);
         return;
@@ -212,7 +213,7 @@ export const PAndLMobile = () => {
             data,
             formattedFromDate,
             formattedToDate,
-            party
+            party,
           );
         } else {
           await generatePnLPDF(
@@ -220,7 +221,7 @@ export const PAndLMobile = () => {
             data,
             formattedFromDate,
             formattedToDate,
-            party
+            party,
           );
         }
       } else {
@@ -230,7 +231,9 @@ export const PAndLMobile = () => {
             data,
             formattedFromDate,
             formattedToDate,
-            party
+            party,
+            false,
+            null,
           );
         } else {
           await generatePnLExcelWithExcelJS(
@@ -238,7 +241,9 @@ export const PAndLMobile = () => {
             data,
             formattedFromDate,
             formattedToDate,
-            party
+            party,
+            false,
+            null,
           );
         }
       }
@@ -246,7 +251,7 @@ export const PAndLMobile = () => {
       toast.error(
         type === "pdf"
           ? "Failed to generate PDF report."
-          : "Failed to generate Excel report."
+          : "Failed to generate Excel report.",
       );
       console.error(error);
     } finally {
@@ -320,11 +325,12 @@ export const PAndLMobile = () => {
             </MenuItem>
           ))}
         </TextField>
-        <TextField
+        {/* <TextField
           variant="outlined"
           id="outlined-symbol"
-          label="Symbol"
+          label="Ex-Infy"
           value={symbol}
+          disabled
           fullWidth
           size="medium"
           InputProps={{
@@ -332,14 +338,36 @@ export const PAndLMobile = () => {
           }}
           sx={{
             ...textFieldStyles,
+            display: "none",
+            "& .MuiInputBase-input.Mui-disabled": {
+              WebkitTextFillColor:
+                theme.palette.mode === "dark" ? "#fff" : "#000",
+              color: theme.palette.mode === "dark" ? "#fff" : "#000",
+            },
+
+            "& .MuiOutlinedInput-root.Mui-disabled .MuiOutlinedInput-notchedOutline":
+              {
+                borderColor: theme.palette.mode === "dark" ? "#555" : "#ccc",
+              },
+
+            "& .MuiInputLabel-root.Mui-disabled": {
+              color: theme.palette.mode === "dark" ? "#aaa" : "#666",
+            },
+            color: theme.palette.mode === "dark" ? "#fff" : "#000",
             "& .MuiSelect-select": {
               display: "flex",
               alignItems: "center",
             },
           }}
-        />
+        /> */}
         <Box sx={{ width: "100%", mt: 1 }}>
-          <PnLDatePicker
+          {/* <PnLDatePicker
+            fromDate={fromDate}
+            toDate={toDate}
+            setFromDate={setFromDate}
+            setToDate={setToDate}
+          /> */}
+          <DateRangePickerNew
             fromDate={fromDate}
             toDate={toDate}
             setFromDate={setFromDate}

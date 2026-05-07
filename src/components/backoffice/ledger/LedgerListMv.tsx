@@ -7,6 +7,7 @@ import { useSelector } from "store";
 import { makeStringNew } from "utils/date";
 import { add, sub } from "date-fns";
 import { useSegment } from "contexts/GlobalState";
+import { BackofficeTabButton } from "../BackofficeTabButton";
 
 const LedgerCard = ({ title, amount, type, color, onClick }: any) => {
   return (
@@ -114,7 +115,7 @@ const LedgerListMv = () => {
       title: "MTF Ledger Balance",
       amount: mtfLedgerData?.summary
         ? `₹${Math.abs(
-            Number(mtfLedgerData.summary.closing_balance ?? 0)
+            Number(mtfLedgerData.summary.closing_balance ?? 0),
           ).toFixed(2)}`
         : "₹0.00",
       type: mtfLedgerData?.summary
@@ -141,11 +142,17 @@ const LedgerListMv = () => {
   };
 
   if (showWithMargin && selectedOption) {
-    return <LedgerOptionsTableMv Selected={selectedOption} />;
+    return (
+      <>
+        <BackofficeTabButton title="Client Ledger" />
+        <LedgerOptionsTableMv Selected={selectedOption} />;
+      </>
+    );
   }
 
   return (
     <>
+      <BackofficeTabButton title="Client Ledger" />
       <Box sx={{ maxWidth: 580, margin: "auto", py: 0.3, px: 0 }}>
         {ledgerData.map((item, idx) => (
           <LedgerCard

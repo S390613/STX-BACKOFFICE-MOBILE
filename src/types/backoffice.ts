@@ -276,7 +276,7 @@ export interface TotalPAndL {
   total_unrealized_pnl: number;
 }
 
-interface PAndLReportData {
+export interface PAndLReportData {
   symbol?: string;
   expiry_date?: string;
   inst_type?: string;
@@ -347,4 +347,13 @@ export type SegmentData = {
   };
   meta?: any;
   error?: any;
+};
+
+export type PnLMobileRowType = {
+  id?: string | number;
+  symbol: string;
+  realized_pnl?: number;
+  unrealized_pnl?: number;
+  [key: string]: any;
+  tags?: any[];
 };

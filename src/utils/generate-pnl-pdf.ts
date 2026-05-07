@@ -2,6 +2,7 @@ import autoTable from "jspdf-autotable";
 import jsPDF from "jspdf";
 import {
   buyValue,
+  calcEquityUnrealizedPercent,
   calcPnlEquityRealizedPercent,
   calcPnlEquityUnrealizedPercent,
   calcRealizedPercent,
@@ -20,7 +21,7 @@ export const generatePnLPDF = (
   data: any,
   fromDate: string,
   toDate: string,
-  party: string
+  party: string,
 ) => {
   const doc = new jsPDF({
     orientation: "landscape",
@@ -40,25 +41,25 @@ export const generatePnLPDF = (
     "11/6B, Shanti Chamber, Pusa Road, New Delhi - 110005",
     doc.internal.pageSize.getWidth() / 2,
     16,
-    { align: "center" }
+    { align: "center" },
   );
   doc.text(
     "Tel: 1800113331, 011-40820400",
     doc.internal.pageSize.getWidth() / 2,
     20,
-    { align: "center" }
+    { align: "center" },
   );
   doc.text(
     "Email: contact@stoxkart.com  Website: www.stoxkart.com",
     doc.internal.pageSize.getWidth() / 2,
     24,
-    { align: "center" }
+    { align: "center" },
   );
   doc.text(
     "SEBI Reg. No. INZ000196835, CIN: U67100DL2009FLC397463",
     doc.internal.pageSize.getWidth() / 2,
     28,
-    { align: "center" }
+    { align: "center" },
   );
 
   // 👇 Add report title
@@ -67,20 +68,20 @@ export const generatePnLPDF = (
   doc.text("P&L Report", 4, 36);
 
   const total_charges = Number(
-    (data?.total_pnl?.total_charges || 0) + (data?.total_pnl?.total_stt || 0)
+    (data?.total_pnl?.total_charges ?? 0) + (data?.total_pnl?.total_stt ?? 0),
   ).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
 
   const realized = Number(
-    data?.total_pnl?.total_realized_pnl || 0
+    data?.total_pnl?.total_realized_pnl ?? 0,
   ).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
   const unrealized = Number(
-    data?.total_pnl?.total_unrealized_pnl || 0
+    data?.total_pnl?.total_unrealized_pnl ?? 0,
   ).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -114,6 +115,8 @@ export const generatePnLPDF = (
     { header: "S.No", key: "sno" },
     { header: "Symbol", key: "symbol" },
     { header: "ISIN", key: "isin" },
+    { header: "B/F Qty", key: "bf_qty" },
+    { header: "B/F Value", key: "bf_amt" },
     { header: "Quantity", key: "qty" },
     { header: "Buy Value", key: "buy_value" },
     { header: "Sell Value", key: "sell_value" },
@@ -121,7 +124,7 @@ export const generatePnLPDF = (
     { header: "Realised P&L (%)", key: "realized_pct" },
     { header: "Previous Close", key: "cl_rate" },
     { header: "Open Qty", key: "open_qty" },
-    { header: "Open Qty Type", key: "open_qty_type" },
+    // { header: "Open Qty Type", key: "open_qty_type" },
     { header: "Open Value", key: "open_value" },
     { header: "Unrealised P&L", key: "unrealized_pnl" },
     { header: "Unrealised P&L (%)", key: "unrealized_pct" },
@@ -131,26 +134,28 @@ export const generatePnLPDF = (
     const qty = getFinalQtyDownload(rec);
     return {
       sno: index + 1,
-      symbol: rec?.contractname || "",
-      isin: rec?.isin || "",
+      symbol: rec?.contractname ?? "-",
+      isin: rec?.isin ?? "-",
+      bf_qty: rec?.bf_qty ?? "-",
+      bf_amt: rec?.bf_amt ?? "-",
       qty,
       buy_value: buyValue(
         getPurchaseAmt(rec.purchase_amt, rec.bf_amt, rec.ex_amt),
         getPurchaseQuantity(rec.purchase_qty, rec.bf_qty, rec.ex_qty),
-        Number(getFinalQtyDownload(rec))
+        Number(getFinalQtyDownload(rec)),
       )?.toFixed(2),
       sell_value: sellValue(
         getSellAmt(rec.sell_amt, rec.bf_amt, rec.ass_amt),
         getSellQuantity(rec.sell_qty, rec.bf_qty, rec.ass_qty),
-        Number(getFinalQtyDownload(rec))
+        Number(getFinalQtyDownload(rec)),
       )?.toFixed(2),
-      realized_pnl: Number(rec.realized_pnl || 0).toFixed(2),
+      realized_pnl: Number(rec.realized_pnl ?? 0).toFixed(2),
       realized_pct: calcRealizedPercent(rec).toFixed(2),
-      cl_rate: Number(rec.cl_rate || 0).toFixed(2),
+      cl_rate: Number(rec.cl_rate ?? 0).toFixed(2),
       open_qty: rec.net_qty,
-      open_qty_type: rec.open_qty_type || "0",
-      open_value: rec.open_value || "0",
-      unrealized_pnl: Number(rec.unrealized_pnl || 0).toFixed(2),
+      // open_qty_type: rec.open_qty_type ?? "0",
+      open_value: rec.open_value ?? "0",
+      unrealized_pnl: Number(rec.unrealized_pnl ?? 0).toFixed(2),
       unrealized_pct: calcUnrealizedPercent(rec).toFixed(2),
     };
   });
@@ -178,7 +183,7 @@ export const generatePnLEquityPDF = (
   data: any,
   fromDate: string,
   toDate: string,
-  party: string
+  party: string,
 ) => {
   const doc = new jsPDF({
     orientation: "landscape",
@@ -198,25 +203,25 @@ export const generatePnLEquityPDF = (
     "11/6B, Shanti Chamber, Pusa Road, New Delhi - 110005",
     doc.internal.pageSize.getWidth() / 2,
     16,
-    { align: "center" }
+    { align: "center" },
   );
   doc.text(
     "Tel: 1800113331, 011-40820400",
     doc.internal.pageSize.getWidth() / 2,
     20,
-    { align: "center" }
+    { align: "center" },
   );
   doc.text(
     "Email: contact@stoxkart.com  Website: www.stoxkart.com",
     doc.internal.pageSize.getWidth() / 2,
     24,
-    { align: "center" }
+    { align: "center" },
   );
   doc.text(
     "SEBI Reg. No. INZ000196835, CIN: U67100DL2009FLC397463",
     doc.internal.pageSize.getWidth() / 2,
     28,
-    { align: "center" }
+    { align: "center" },
   );
 
   // 👇 Add report title
@@ -224,23 +229,23 @@ export const generatePnLEquityPDF = (
   doc.setFont("helvetica", "bold");
   doc.text("P&L Report", 4, 36);
 
-  const total_charges = Number(data?.data?.Charges || 0).toLocaleString(
+  const total_charges = Number(data?.data?.Charges ?? 0).toLocaleString(
     "en-IN",
     {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
-    }
+    },
   );
-  const realized = Number(data?.data?.Realise || 0).toLocaleString("en-IN", {
+  const realized = Number(data?.data?.Realise ?? 0).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
-  const unrealized = Number(data?.data?.Unrealise || 0).toLocaleString(
+  const unrealized = Number(data?.data?.Unrealise ?? 0).toLocaleString(
     "en-IN",
     {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
-    }
+    },
   );
 
   // 👇 Client details
@@ -278,7 +283,7 @@ export const generatePnLEquityPDF = (
     { header: "Realised P&L (%)", key: "realized_pct" },
     { header: "Previous Close", key: "cl_rate" },
     { header: "Open Qty", key: "open_qty" },
-    { header: "Open Qty Type", key: "open_qty_type" },
+    // { header: "Open Qty Type", key: "open_qty_type" },
     { header: "Open Value", key: "open_value" },
     { header: "Unrealised P&L", key: "unrealized_pnl" },
     { header: "Unrealised P&L (%)", key: "unrealized_pct" },
@@ -287,25 +292,22 @@ export const generatePnLEquityPDF = (
   const tableBody = records.map((rec: any, index: number) => {
     return {
       sno: index + 1,
-      Name: rec?.Name || "",
-      Isin: rec?.Isin || "",
-      qty: rec?.BuyQTY || 0,
-      buy_value: rec?.BuyValue?.toFixed(2),
+      Name: rec?.Name ?? "",
+      Isin: rec?.Isin ?? "",
+      qty: Number(rec?.BuyQTY + rec?.OPQTY) ?? 0,
+      buy_value: (rec?.BuyValue + rec?.OPValue)?.toFixed(2),
       sell_value: rec?.SellVal?.toFixed(2),
-      realized_pnl: parseFloat(rec?.Realise || 0).toFixed(2),
+      realized_pnl: Number(rec?.Realise ?? 0).toFixed(2),
       realized_pct: calcPnlEquityRealizedPercent(
         rec?.Realise,
-        rec?.BuyValue
+        rec?.BuyValue + rec?.OPValue,
       ).toFixed(2),
-      cl_rate: parseFloat(rec?.MKTRate || 0).toFixed(2),
-      open_qty: parseInt(rec?.OPQTY || 0),
-      open_qty_type: parseInt(rec?.open_qty_type || 0),
-      open_value: parseInt(rec?.OPValue || 0)?.toFixed(2),
-      unrealized_pnl: parseFloat(rec.Unrealise || 0).toFixed(2),
-      unrealized_pct: calcPnlEquityUnrealizedPercent(
-        rec?.Unrealise,
-        rec?.BuyValue
-      ).toFixed(2),
+      cl_rate: Number(rec?.MKTRate ?? 0).toFixed(2),
+      open_qty: Number(rec?.Holding ?? 0),
+      // open_qty_type: Number(rec?.open_qty_type ?? 0),
+      open_value: Number(rec?.HoldVal ?? 0)?.toFixed(2),
+      unrealized_pnl: Number(rec.Unrealise ?? 0).toFixed(2),
+      unrealized_pct: calcEquityUnrealizedPercent(rec).toFixed(2),
     };
   });
 

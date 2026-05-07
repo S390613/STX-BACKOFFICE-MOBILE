@@ -188,7 +188,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
     const AuthToken = store.getState().auth.AuthToken;
     const platform = store.getState().auth.Platform;
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_STX_SENT_EMAIL_MOBILE_SERVICE_URL}/NotificationCenterFinled`,
+      `${process.env.NEXT_PUBLIC_STX_SENT_EMAIL_MOBILE_SERVICE_URL}/LedgerReportEmail`,
       {
         method: "POST",
         headers: {
@@ -203,13 +203,10 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
           Source: source,
         },
         body: JSON.stringify({
-          party,
-          fromDate: dateRange.fromDate.replaceAll("-", ""),
-          // toDate: dateRange.toDate.replaceAll("-", ""),
-          toDate: makeStringNew(
-            add(makeDateNew(dateRange.toDate, "yyyy-MM-dd"), { days: 0 }),
-            "yyyyMMdd"
-          ),
+          ClientCode: party,
+          ReportType: selectedLabel.replace(/\s+/g, "_").toLowerCase(),
+          fromDate: dateRange.fromDate,
+          toDate: dateRange.toDate,
         }),
       }
     );

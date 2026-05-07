@@ -33,24 +33,37 @@ export const getQuarterEndDate = (finYear: string, quarter: string) => {
   const startYear = parseInt(startYearStr);
   const endYear = parseInt(endYearStr);
 
+  let quarterEndDate: Date | null = null;
+
   switch (quarter) {
     case "Q1":
-      return `${startYear}-06-30`;
+      quarterEndDate = new Date(startYear, 5, 30); // 30 Jun
+      break;
     case "Q2":
-      return `${startYear}-09-30`;
+      quarterEndDate = new Date(startYear, 8, 30); // 30 Sep
+      break;
     case "Q3":
-      return `${startYear}-12-31`;
+      quarterEndDate = new Date(startYear, 11, 31); // 31 Dec
+      break;
     case "Q4":
-      return `${endYear}-03-31`; // Mar of next calendar year
+      quarterEndDate = new Date(endYear, 2, 31); // 31 Mar
+      break;
     default:
       return "";
   }
+
+  const today = new Date();
+
+  const finalDate = quarterEndDate > today ? today : quarterEndDate;
+
+  // format YYYY-MM-DD
+  return finalDate.toISOString().split("T")[0];
 };
 
 export const getQuarterStartDateLabel = (
   quarter: string,
   finYear: string,
-  theme: any
+  theme: any,
 ) => {
   if (!finYear) return quarter;
   const [startYearStr, endYearStr] = finYear.split("-");
@@ -104,37 +117,43 @@ export const getQuarterStartDateLabel = (
 export const getQuarterEndDateLabel = (
   quarter: string,
   finYear: string,
-  theme: any
+  theme: any,
 ) => {
   if (!finYear) return quarter;
+
   const [startYearStr, endYearStr] = finYear.split("-");
   const startYear = parseInt(startYearStr);
   const endYear = parseInt(endYearStr);
-  //   const theme = useTheme();
 
   let label = "";
-  let date = "";
+  let quarterEndDate: Date | null = null;
 
   switch (quarter) {
     case "Q1":
       label = "Q1";
-      date = `30/06/${startYear}`;
+      quarterEndDate = new Date(startYear, 5, 30); // 30 Jun
       break;
     case "Q2":
       label = "Q2";
-      date = `30/09/${startYear}`;
+      quarterEndDate = new Date(startYear, 8, 30); // 30 Sep
       break;
     case "Q3":
       label = "Q3";
-      date = `31/12/${startYear}`;
+      quarterEndDate = new Date(startYear, 11, 31); // 31 Dec
       break;
     case "Q4":
       label = "Q4";
-      date = `31/03/${endYear}`;
+      quarterEndDate = new Date(endYear, 2, 31); // 31 Mar
       break;
     default:
       return quarter;
   }
+
+  const today = new Date();
+
+  const displayDate = quarterEndDate > today ? today : quarterEndDate;
+
+  const formattedDate = displayDate.toLocaleDateString("en-GB"); // dd/mm/yyyy
 
   return (
     <Box
@@ -149,7 +168,7 @@ export const getQuarterEndDateLabel = (
           fontSize: "12px",
         }}
       >
-        {date}
+        {formattedDate}
       </span>
     </Box>
   );
@@ -158,7 +177,7 @@ export const getQuarterEndDateLabel = (
 export const getPurchaseAmt = (
   purchase_amt: number,
   bf_amt: number,
-  ex_amt: number
+  ex_amt: number,
 ) => {
   const valid_bf_amt = bf_amt >= 0 ? bf_amt : 0;
   // const valid_exc_ass_amt = ex_amt >= 0 ? ex_amt : 0;
@@ -182,7 +201,7 @@ export const getPurchaseAmt = (
 export const getSellAmt = (
   sell_amt: number,
   bf_amt: number,
-  ass_amt: number
+  ass_amt: number,
 ) => {
   const valid_bf_amt = bf_amt <= 0 ? Math.abs(bf_amt) : 0;
   // const valid_exc_ass_amt = ass_amt >= 0 ? Math.abs(ass_amt) : 0;
@@ -194,7 +213,7 @@ export const getSellAmt = (
 export const getPurchaseQuantity = (
   purchase_qty: number,
   bf_qty: number,
-  ex_qty: number
+  ex_qty: number,
 ) => {
   const valid_bf_qty = bf_qty >= 0 ? bf_qty : 0;
   // const valid_exc_ass_qty = ex_qty >= 0 ? ex_qty : 0;
@@ -206,7 +225,7 @@ export const getPurchaseQuantity = (
 export const getSellQuantity = (
   sell_qty: number,
   bf_qty: number,
-  ass_qty: number
+  ass_qty: number,
 ) => {
   const valid_bf_qty = bf_qty <= 0 ? Math.abs(bf_qty) : 0;
   // const valid_exc_ass_qty = exc_ass_qty <= 0 ? Math.abs(exc_ass_qty) : 0;
@@ -215,11 +234,26 @@ export const getSellQuantity = (
   return sum;
 };
 
+export const getEquityQty = (row: any): number => {
+  const buyQty = Number(row?.BuyQTY || 0) + Number(row?.OPQTY || 0);
+  const sellQty = Number(row?.SellQTY || 0);
+
+  let finalQty;
+
+  if (buyQty > 0 && sellQty > 0) {
+    finalQty = Math.min(buyQty, sellQty);
+  } else {
+    finalQty = buyQty || sellQty;
+  }
+
+  return finalQty;
+};
+
 export const getFinalQty = (row: any) => {
   const purchase = getPurchaseQuantity(
     row.purchase_qty,
     row.bf_qty,
-    row.ex_qty
+    row.ex_qty,
   );
   const sell = getSellQuantity(row.sell_qty, row.bf_qty, row.ass_qty);
   let finalQty;
@@ -237,7 +271,7 @@ export const getFinalQtyDownload = (row: any) => {
   const purchase = getPurchaseQuantity(
     row.purchase_qty,
     row.bf_qty,
-    row.ex_qty
+    row.ex_qty,
   );
   const sell = getSellQuantity(row.sell_qty, row.bf_qty, row.ass_qty);
   const finalQty = Math.min(purchase, sell);
@@ -247,7 +281,7 @@ export const getFinalQtyDownload = (row: any) => {
 export const buyValue = (
   purchase_amt: number,
   purchase_qty: number,
-  quantity: number
+  quantity: number,
 ) => {
   if (purchase_amt == 0) return 0;
   if (purchase_qty == 0) return 0;
@@ -257,7 +291,7 @@ export const buyValue = (
 export const sellValue = (
   sell_amt: number,
   sell_qty: number,
-  quantity: number
+  quantity: number,
 ) => {
   if (sell_amt == 0) return 0;
   if (sell_qty == 0) return 0;
@@ -268,7 +302,7 @@ export const calcRealizedPercent = (row: any) => {
   const purchaseAmt = getPurchaseAmt(
     row?.purchase_amt,
     row?.bf_amt,
-    row?.ex_amt || 0
+    row?.ex_amt || 0,
   );
 
   if (!purchaseAmt || purchaseAmt === 0) return 0;
@@ -277,18 +311,30 @@ export const calcRealizedPercent = (row: any) => {
   return (row?.realized_pnl / purchaseAmt) * 100;
 };
 
+export const calcEquityUnrealizedPercent = (row: any) => {
+  if (!row?.Unrealise || !row?.HoldVal) return 0;
+  return (row.Unrealise / row.HoldVal) * 100;
+};
+
 export const calcUnrealizedPercent = (row: any) => {
   const purchaseAmt = getPurchaseAmt(
     row?.purchase_amt,
     row?.bf_amt,
-    row?.ex_amt || 0
+    row?.ex_amt || 0,
   );
+  const sellAmt = getSellAmt(row?.sell_amt, row?.bf_amt, row?.ass_amt || 0);
 
-  if (!purchaseAmt || purchaseAmt === 0) return 0;
+  let finalAmt;
+
+  if (!purchaseAmt || purchaseAmt === 0) {
+    finalAmt = sellAmt;
+  } else {
+    finalAmt = purchaseAmt;
+  }
 
   if (row?.unrealized_pnl === 0) return 0;
 
-  return (row?.unrealized_pnl / purchaseAmt) * 100;
+  return (row?.unrealized_pnl / finalAmt) * 100;
 };
 
 export const calcPnlEquityRealizedPercent = (realized: any, BuyValue: any) => {
@@ -301,7 +347,7 @@ export const calcPnlEquityRealizedPercent = (realized: any, BuyValue: any) => {
 
 export const calcPnlEquityUnrealizedPercent = (
   Unrealise: any,
-  BuyValue: any
+  BuyValue: any,
 ) => {
   if (!Unrealise || Unrealise === 0) return 0;
 

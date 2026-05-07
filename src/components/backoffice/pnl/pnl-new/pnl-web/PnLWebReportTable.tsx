@@ -11,6 +11,7 @@ import {
 import { PAndLApiResponse, SegmentData } from "types/backoffice";
 import {
   buyValue,
+  calcEquityUnrealizedPercent,
   calcUnrealizedPercent,
   getFinalQty,
   getPurchaseAmt,
@@ -177,6 +178,18 @@ export default function PnLWebReportTable({
                   if (column.id === "quantity") {
                     rawValue = qty;
                   }
+                  if (column.id === "BuyQTY") {
+                    rawValue = row?.BuyQTY + row?.OPQTY || 0;
+                  }
+                  if (column.id === "BuyValue") {
+                    rawValue = (row?.BuyValue + row?.OPValue)?.toFixed(2);
+                  }
+                  if (column.id === "BuyAVGRate") {
+                    // rawValue = (row?.BuyAVGRate + row?.OPAVGRate)?.toFixed(2);
+                    rawValue =
+                      (row?.BuyValue + row?.OPValue) /
+                      (row?.BuyQTY + row?.OPQTY || 1);
+                  }
                   if (column.id === "buy_avg") {
                     rawValue = qty === 0 ? 0 : buy_value / qty;
                   }
@@ -210,7 +223,10 @@ export default function PnLWebReportTable({
 
                   let percent: string | null = null;
                   if (isUnrealizedPnL) {
-                    percent = calcUnrealizedPercent(row).toFixed(2) + "%";
+                    percent =
+                      segment === "Equity"
+                        ? calcEquityUnrealizedPercent(row).toFixed(2) + "%"
+                        : calcUnrealizedPercent(row).toFixed(2) + "%";
                   }
 
                   return (
@@ -236,8 +252,8 @@ export default function PnLWebReportTable({
                           <Typography
                             component="span"
                             sx={{
-                              ml: 1,
-                              fontSize: "12px",
+                              ml: 1.5,
+                              fontSize: "11px",
                             }}
                           >
                             {percent}

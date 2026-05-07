@@ -6,7 +6,7 @@ const getServiceUrl = (service: string) => {
     return process.env.NEXT_PUBLIC_MOBILE_SERVICE_URL;
   }
   if (service === "pAndL") {
-    return process.env.NEXT_PUBLIC_PANDL_REPORT_SERVICE_URL;
+    return process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL;
   }
   if (service === "portfolio") {
     return process.env.NEXT_PUBLIC_PORTFOLIO_SERVICE_URL;
@@ -28,7 +28,7 @@ const getServiceUrl = (service: string) => {
 
 export default async function handler(
   request: NextApiRequest,
-  response: NextApiResponse
+  response: NextApiResponse,
 ) {
   try {
     const authToken = request.headers?.["authtoken"] || "";

@@ -83,21 +83,21 @@ const TaxReportTabs: React.FC<TaxReportTabsProps> = ({
 
     if (isEquityData(raw)) {
       const Intraday_data = raw?.GainEntries?.filter(
-        (x: any) => x.Speculative !== 0
+        (x: any) => x.Speculative !== 0,
       );
 
       const IntradayTurnover = Intraday_data?.reduce(
         (acc: number, curr: any) => {
           return acc + (curr.SellVal + curr.Val);
         },
-        0
+        0,
       );
       return [
-        { label: "Intraday profit", value: raw.Speculative ?? 0 },
-        { label: "Short term realized profit", value: raw.SGain ?? 0 },
-        { label: "Long term realized profit", value: raw.LGain ?? 0 },
+        { label: "Intraday profit", value: raw?.Speculative ?? 0 },
+        { label: "Short term realized profit", value: raw?.SGain ?? 0 },
+        { label: "Long term realized profit", value: raw?.LGain ?? 0 },
         { label: "Intraday turnover", value: IntradayTurnover ?? 0 },
-        { label: "Total charges", value: raw.Charges ?? 0 },
+        { label: "Total charges", value: raw?.Charges + raw?.STT || 0 },
         { label: "Other credits/debits", value: 0 },
       ];
     }
@@ -105,7 +105,10 @@ const TaxReportTabs: React.FC<TaxReportTabsProps> = ({
     return [
       { label: "Futures profit", value: total?.future_profit ?? 0 },
       { label: "Options profit", value: total?.option_profit ?? 0 },
-      { label: "Total charges", value: total?.total_charges ?? 0 },
+      {
+        label: "Total charges",
+        value: total?.total_charges + total?.total_stt || 0,
+      },
       { label: "Futures turnover", value: total?.future_turnover ?? 0 },
       { label: "Options turnover", value: total?.option_turnover ?? 0 },
       { label: "Other credits/debits", value: 0 },
@@ -137,7 +140,7 @@ const TaxReportTabs: React.FC<TaxReportTabsProps> = ({
             textTransform: "none",
             fontWeight: 400,
             color: theme.palette.mode === "dark" ? "#fff" : "#707070",
-            minHeight: "39px",
+            minHeight: "35px",
             fontSize: "14px",
             paddingY: 1,
             paddingX: 0,
@@ -187,7 +190,7 @@ const TaxReportTabs: React.FC<TaxReportTabsProps> = ({
         <Tab disableRipple label="Currency" />
         <Tab disableRipple label="F&O" />
         <Tab disableRipple label="MCX Commodity" />
-        <Tab disableRipple label="NCDEX Commodity" />
+        {/* <Tab disableRipple label="NCDEX Commodity" /> */}
       </Tabs>
 
       {/* Data Grid */}
@@ -224,7 +227,7 @@ const TaxReportTabs: React.FC<TaxReportTabsProps> = ({
               <Grid
                 item
                 xs={12}
-                sm={6}
+                sm={4}
                 md={4}
                 key={index}
                 sx={{ textAlign: "left" }}

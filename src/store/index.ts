@@ -8,7 +8,7 @@ import { backofficeService } from "services/backoffice";
 import { pAndLService } from "services/p&l";
 import { feedService } from "services/feed";
 import { portfolioService } from "services/portfolio";
-import { solrService } from "services/search";
+import { searchScripISIN, solrService } from "services/search";
 import { appSlice } from "./app.slice";
 import { authSlice } from "./auth.slice";
 import { ledgerService } from "services/ledger";
@@ -20,6 +20,7 @@ const reducer = combineReducers({
   [feedService.reducerPath]: feedService.reducer,
   [ledgerService.reducerPath]: ledgerService.reducer,
   [solrService.reducerPath]: solrService.reducer,
+  [searchScripISIN.reducerPath]: searchScripISIN.reducer,
   [appSlice.name]: appSlice.reducer,
   [authSlice.name]: authSlice.reducer,
 });
@@ -32,6 +33,7 @@ export const store = configureStore({
       backofficeService.middleware,
       feedService.middleware,
       solrService.middleware,
+      searchScripISIN.middleware,
       pAndLService.middleware,
       ledgerService.middleware,
     ]);

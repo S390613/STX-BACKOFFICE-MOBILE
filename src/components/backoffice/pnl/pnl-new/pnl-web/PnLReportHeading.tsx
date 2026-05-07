@@ -71,7 +71,7 @@ export default function PnLReportHeading({
             <Grid
               item
               xs={12}
-              sm={6}
+              sm={3}
               md={3}
               key={index}
               sx={{ textAlign: "left" }}
