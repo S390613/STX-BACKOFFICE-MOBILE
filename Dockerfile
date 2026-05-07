@@ -7,7 +7,7 @@ WORKDIR /home/app
 
 COPY package.json ./
 
-COPY package-lock.json ./
+# COPY package-lock.json ./
 
 RUN npm i
 
