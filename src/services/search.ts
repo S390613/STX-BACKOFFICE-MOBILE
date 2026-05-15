@@ -76,5 +76,26 @@ export const searchScripISIN = createApi({
         },
       }),
     }),
+    searchScripSymbolExpiry: build.query<
+      GlobalSearchResponse,
+      {
+        isin?: string;
+        symbol?: string;
+        expiry_date?: string;
+        instr?: string;
+        option_type?: string;
+        strike_price?: string;
+        clientId: string;
+      }
+    >({
+      query: ({ clientId, ...params }) => ({
+        url: `/searchScripSymbolExpiry`,
+        method: "GET",
+        params,
+        headers: {
+          "x-client-id": clientId,
+        },
+      }),
+    }),
   }),
 });

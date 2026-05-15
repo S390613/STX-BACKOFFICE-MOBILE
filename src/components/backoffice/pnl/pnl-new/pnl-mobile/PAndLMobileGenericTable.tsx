@@ -36,6 +36,7 @@ type PAndMobileGenericTableProps = {
   loading: boolean;
   searchValue: string;
   open: boolean;
+  showBorderByContractName?: string;
 };
 
 export const PAndMobileGenericTable = ({
@@ -48,6 +49,7 @@ export const PAndMobileGenericTable = ({
   loading,
   searchValue,
   open,
+  showBorderByContractName,
 }: PAndMobileGenericTableProps) => {
   const theme = useTheme();
   const dark = theme.palette.mode === "dark";
@@ -142,13 +144,16 @@ export const PAndMobileGenericTable = ({
                   hover
                   sx={{
                     cursor: onRowClick ? "pointer" : "default",
-                    backgroundColor: dark
-                      ? index % 2 === 0
-                        ? "#353553"
-                        : "#191927"
-                      : index % 2 === 0
-                        ? "#fff"
-                        : "#EFEFEF",
+                    backgroundColor:
+                      row?.contractname === showBorderByContractName
+                        ? "#0CA7501A !important"
+                        : dark
+                          ? index % 2 === 0
+                            ? "#353553"
+                            : "#191927"
+                          : index % 2 === 0
+                            ? "#fff"
+                            : "#EFEFEF",
                   }}
                   onClick={() => onRowClick?.(row)}
                 >
@@ -209,13 +214,16 @@ export const PAndMobileGenericTable = ({
                 </StyledTableRow>
                 <TableRow
                   sx={{
-                    backgroundColor: dark
-                      ? index % 2 === 0
-                        ? "#353553"
-                        : "#191927"
-                      : index % 2 !== 0
-                        ? "#EFEFEF"
-                        : "#fff",
+                    backgroundColor:
+                      row?.contractname === showBorderByContractName
+                        ? "#0CA7501A !important"
+                        : dark
+                          ? index % 2 === 0
+                            ? "#353553"
+                            : "#191927"
+                          : index % 2 !== 0
+                            ? "#EFEFEF"
+                            : "#fff",
                   }}
                   onClick={() => onRowClick?.(row)}
                 >

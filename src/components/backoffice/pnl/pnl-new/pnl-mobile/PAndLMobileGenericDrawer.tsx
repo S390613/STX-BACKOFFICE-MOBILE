@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import {
   Box,
   Stack,
@@ -10,6 +10,7 @@ import { PAndMobileGenericTable } from "./PAndLMobileGenericTable";
 import { PnLMobileRowType } from "types/backoffice";
 import { getEquityQty, getFinalQty } from "utils/helperFunctions";
 import { BuyAndSellButton } from "./BuyAndSellButton";
+import toast from "react-hot-toast";
 
 interface PAndLMobileGenericDrawerProps {
   open: boolean;
@@ -40,17 +41,41 @@ export const PAndLMobileGenericDrawer: React.FC<
   const dark = theme.palette.mode === "dark";
   const textColor = dark ? "#fff" : "#6B6F8C";
 
+  const [buySellData, setBuySellData] = React.useState<any>(null);
   const getColor = (value: number) => {
     if (value > 0) return "#0CA750";
     if (value < 0) return "#FF5630";
     return dark ? "#fff" : "#000";
   };
 
-  const getISIN = drawerData?.[0]?.tags?.some((tag) =>
-    ["Future", "Option"].includes(tag),
-  )
-    ? drawerData?.[0]?.isin
-    : drawerData?.[0]?.Isin || "";
+  const getBuySellParams = () => {
+    if (
+      drawerData?.[0]?.tags?.some((tag) => ["Future", "Option"].includes(tag))
+    ) {
+      setBuySellData({ segmentflag: true });
+    } else {
+      setBuySellData({ Isin: drawerData?.[0]?.Isin, segmentflag: false });
+    }
+  };
+
+  const handleRowClick = (row: PnLMobileRowType) => {
+    if (!row) return;
+    if (row?.tags?.some((tag) => ["Delivery", "Intraday"].includes(tag)))
+      return;
+    const expiry = row?.expiry_date;
+
+    const isGreaterThanToday = expiry
+      ? new Date(expiry).getTime() > Date.now()
+      : false;
+
+    setBuySellData({
+      ...row,
+      segmentflag: isGreaterThanToday === true ? false : true,
+    });
+    if (!isGreaterThanToday) {
+      toast.error("Expiry date is less than today");
+    }
+  };
 
   const mergedData = drawerData?.reduce(
     (acc: any, item, index) => {
@@ -59,7 +84,11 @@ export const PAndLMobileGenericDrawer: React.FC<
       );
       if (index === 0) {
         acc.symbol = item.symbol;
-        acc.MKTRate = segmentFlag ? item.cl_rate : item.MKTRate;
+        acc.MKTRate = segmentFlag ? item?.cl_rate : item.MKTRate;
+        acc.DayChangePercentage = segmentFlag
+          ? item.day_change_percentage
+          : item?.DayChangePercentage;
+        acc.segmentFlag = segmentFlag;
       }
 
       acc.qty += segmentFlag ? getFinalQty(item) : getEquityQty(item);
@@ -78,13 +107,22 @@ export const PAndLMobileGenericDrawer: React.FC<
     },
     {
       symbol: "",
+      MKTRate: 0,
+      DayChangePercentage: 0,
       qty: 0,
       realized_pnl: 0,
       unrealized_pnl: 0,
       turnover: 0,
       total_charges: 0,
+      segmentFlag: false,
     },
   );
+
+  useEffect(() => {
+    if (open) {
+      getBuySellParams();
+    }
+  }, [open]);
 
   return (
     <SwipeableDrawer
@@ -139,12 +177,13 @@ export const PAndLMobileGenericDrawer: React.FC<
               fontWeight={400}
               sx={{
                 color:
-                  mergedData?.MKTRate > 0
+                  mergedData?.DayChangePercentage > 0
                     ? "#0CA750"
-                    : mergedData?.MKTRate < 0
+                    : mergedData?.DayChangePercentage < 0
                       ? "#FF5630"
                       : textColor,
                 whiteSpace: "nowrap",
+                display: mergedData?.segmentFlag === true ? "none" : "block",
               }}
             >
               <span style={{ color: textColor }}>NSE:</span> ₹
@@ -186,6 +225,7 @@ export const PAndLMobileGenericDrawer: React.FC<
                 color: dark ? "#fff" : "#A7ACC1",
                 borderRadius: "4px",
                 padding: "2px 4px",
+                display: mergedData?.segmentFlag === true ? "none" : "block",
               }}
             >
               ({mergedData?.DayChangePercentage ?? 0} %)
@@ -298,7 +338,7 @@ export const PAndLMobileGenericDrawer: React.FC<
           {/* Detailed table */}
           <PAndMobileGenericTable
             rows={drawerData}
-            onRowClick={() => {}}
+            onRowClick={handleRowClick}
             handleSort={handleSort}
             renderSortIcon={renderSortIcon}
             flag={selectedSegment}
@@ -306,8 +346,9 @@ export const PAndLMobileGenericDrawer: React.FC<
             loading={loading}
             searchValue=""
             open={open}
+            showBorderByContractName={buySellData?.contractname}
           />
-          <BuyAndSellButton isin={getISIN} />
+          <BuyAndSellButton getBuySellParams={buySellData} />
         </>
       )}
     </SwipeableDrawer>
