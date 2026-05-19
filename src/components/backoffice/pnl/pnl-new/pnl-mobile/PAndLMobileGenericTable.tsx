@@ -65,7 +65,7 @@ export const PAndMobileGenericTable = ({
     <TableContainer
       component={Paper}
       sx={{
-        maxHeight: "calc(100vh - 10px)",
+        maxHeight: "calc(100vh - 80px)",
         width: "100%",
         overflowY: "auto",
       }}

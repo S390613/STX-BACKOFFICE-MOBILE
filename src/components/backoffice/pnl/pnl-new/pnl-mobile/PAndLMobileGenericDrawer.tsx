@@ -134,7 +134,7 @@ export const PAndLMobileGenericDrawer: React.FC<
       onClose={onClose}
       PaperProps={{
         sx: {
-          maxHeight: "80vh",
+          maxHeight: "90vh",
           borderTopLeftRadius: 16,
           borderTopRightRadius: 16,
           borderBottomLeftRadius: 0,
