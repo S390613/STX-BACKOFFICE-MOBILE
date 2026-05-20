@@ -52,21 +52,21 @@ export default function PnLDatePicker({
   const open = Boolean(anchorEl);
   const today = new Date();
 
-  const { data: loginCredentials } = pAndLService.usePAndLLoginQuery({
-    appId: 111119,
-    envId: 6001,
-    apiKey: process.env.NEXT_PUBLIC_PANDL_LOGIN_KEY ?? "",
-  });
+  // const { data: loginCredentials } = pAndLService.usePAndLLoginQuery({
+  //   appId: 111119,
+  //   envId: 6001,
+  //   apiKey: process.env.NEXT_PUBLIC_PANDL_LOGIN_KEY ?? "",
+  // });
 
-  const queryArg = loginCredentials?.accessToken
-    ? { accessToken: loginCredentials.accessToken }
-    : skipToken;
+  // const queryArg = loginCredentials?.accessToken
+  //   ? { accessToken: loginCredentials.accessToken }
+  //   : skipToken;
 
   const {
     data: yearListData,
     isLoading,
     isError,
-  } = pAndLService.usePAndLDateQuery(queryArg);
+  } = pAndLService.usePAndLDateQuery();
 
   const financialYears = useMemo(
     () => getFinancialYears(yearListData?.data),
