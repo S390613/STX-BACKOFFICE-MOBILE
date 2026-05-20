@@ -58,11 +58,11 @@ export const PAndLMobileNew = () => {
 
   useLongLoadingToast(loading);
 
-  const { data: loginCredentials } = pAndLService.usePAndLLoginQuery({
-    appId: 111119,
-    envId: 6001,
-    apiKey: process.env.NEXT_PUBLIC_PANDL_LOGIN_KEY ?? "",
-  });
+  // const { data: loginCredentials } = pAndLService.usePAndLLoginQuery({
+  //   appId: 111119,
+  //   envId: 6001,
+  //   apiKey: process.env.NEXT_PUBLIC_PANDL_LOGIN_KEY ?? "",
+  // });
 
   const isInputValid = fromDate && toDate;
 
@@ -81,10 +81,10 @@ export const PAndLMobileNew = () => {
       return;
     }
 
-    if (!loginCredentials?.accessToken) {
-      toast.error("Login token not valid");
-      return;
-    }
+    // if (!loginCredentials?.accessToken) {
+    //   toast.error("Login token not valid");
+    //   return;
+    // }
 
     setLoading(true);
 
@@ -106,7 +106,6 @@ export const PAndLMobileNew = () => {
           party,
           formattedFromDate,
           formattedToDate,
-          loginCredentials,
           authToken,
           secureToken,
           platform,
@@ -180,10 +179,8 @@ export const PAndLMobileNew = () => {
   };
 
   useEffect(() => {
-    if (!loginCredentials?.accessToken) return;
-
     downloadReport();
-  }, [toDate, loginCredentials]);
+  }, [toDate]);
 
   return (
     <>

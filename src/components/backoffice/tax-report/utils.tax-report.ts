@@ -107,14 +107,14 @@ export async function fetchReportData(
   party: string,
   fromDate: string,
   toDate: string,
-  loginCredentials: PAndLLoginResponse | undefined,
   authToken?: string,
   secureToken?: string,
   platform?: string,
   source?: string,
   tab?: string,
 ): Promise<PAndLApiResponse | any> {
-  const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL;
+  const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_UAT_SERVICE_URL;
+
   const baseUrlEquity = "https://backoffice.smcindiaonline.org";
 
   const endpoint =
@@ -135,14 +135,20 @@ export async function fetchReportData(
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
   };
-  if (segment !== "equity" && loginCredentials) {
-    headers["Authorization"] = `Bearer ${loginCredentials?.accessToken}`;
+
+  // Non-equity headers
+  if (segment !== "equity") {
+    headers["client-version"] = "android_11.20";
+    headers["api-version"] = "V2";
+    headers["x-api-secret"] = "arLaVEGwk3wBw9tBbl93Sx";
+    headers["x-api-key"] = "XRCrI2kVdUmTdY0k";
+    headers["device-id"] = "gyuguyg7uihiuh";
   }
-  if (segment === "equity" && authToken)
-    headers.authtoken = "a337862e-c422-4c27-8572-c0b41edc7b0b";
-  else if (secureToken) headers.securetoken = secureToken;
-  if (platform) headers.platform = platform;
-  if (source) headers.source = source;
+
+  if (authToken) headers["authToken"] = "a337862e-c422-4c27-8572-c0b41edc7b0b";
+  if (secureToken) headers["secureToken"] = secureToken;
+  if (platform) headers["platform"] = platform;
+  if (source) headers["source"] = source;
 
   let body;
 
@@ -173,8 +179,12 @@ export async function fetchReportData(
   } catch {
     data = null;
   }
+
   if (!res.ok) {
-    throw new Error(data?.error?.message || "Failed to fetch report");
+    throw new Error(
+      data?.error?.message || data?.message || "Failed to fetch report",
+    );
   }
+
   return data;
 }

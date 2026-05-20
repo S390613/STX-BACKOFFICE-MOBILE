@@ -12,8 +12,8 @@ export const pAndLService = createApi({
     baseUrl:
       process.env.NEXT_PUBLIC_USE_PROXY_SERVICE === "0"
         ? "/api/pAndL"
-        : process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL,
-    credentials: "include",
+        : process.env.NEXT_PUBLIC_PANDL_REPORT_UAT_SERVICE_URL,
+    // credentials: "include",
     prepareHeaders: (headers) => {
       const AuthToken = store.getState().auth.AuthToken;
       const SecureToken = store.getState().auth.SecureToken;
@@ -38,13 +38,13 @@ export const pAndLService = createApi({
   }),
   endpoints(build) {
     return {
-      pAndLDate: build.query<PAndLResponse, { accessToken: string }>({
-        query: ({ accessToken }) => ({
+      pAndLDate: build.query<PAndLResponse, void>({
+        query: () => ({
           url: "/api/portfolio/date-ranges",
           method: "GET",
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-          },
+          // headers: {
+          //   Authorization: `Bearer ${accessToken}`,
+          // },
         }),
       }),
       pAndLLogin: build.query<PAndLLoginResponse, PAndLLoginRequest>({

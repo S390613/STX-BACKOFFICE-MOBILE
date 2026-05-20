@@ -30,8 +30,8 @@ import { generatePnLEquityPDF, generatePnLPDF } from "utils/generate-pnl-pdf";
 import PnLWebReportTable from "./PnLWebReportTable";
 import PnLReportHeading from "./PnLReportHeading";
 import { useLongLoadingToast } from "components/backoffice/tax-report/DynamicToast";
-import { pAndLService } from "services/p&l";
 import PnLDatePickerNew from "./PnLDatePickerNew";
+import { fetchReportData } from "components/backoffice/tax-report/utils.tax-report";
 
 const textFieldStyles = {
   "& .MuiOutlinedInput-root": {
@@ -65,9 +65,11 @@ export const PnLWeb = () => {
   const theme = useTheme();
 
   const { party } = useSelector((state) => state.auth);
-  const authToken = useSelector((state) => state.auth.AuthToken);
-  const secureToken = useSelector((state) => state.auth.SecureToken);
-  const Platform = useSelector((state) => state.auth.Platform);
+  const {
+    AuthToken: authToken,
+    SecureToken: secureToken,
+    Platform: platform,
+  } = useSelector((state) => state.auth);
   const source = store.getState().auth.Source;
 
   const formattedFromDate = format(new Date(fromDate), "yyyy-MM-dd");
@@ -75,11 +77,11 @@ export const PnLWeb = () => {
 
   useLongLoadingToast(loading);
 
-  const { data: loginCredentials } = pAndLService.usePAndLLoginQuery({
-    appId: 111119,
-    envId: 6001,
-    apiKey: process.env.NEXT_PUBLIC_PANDL_LOGIN_KEY ?? "",
-  });
+  // const { data: loginCredentials } = pAndLService.usePAndLLoginQuery({
+  //   appId: 111119,
+  //   envId: 6001,
+  //   apiKey: process.env.NEXT_PUBLIC_PANDL_LOGIN_KEY ?? "",
+  // });
 
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -118,75 +120,6 @@ export const PnLWeb = () => {
     "MCX Commodity": "/api/portfolio/mcx/pnl-fo",
     "NCDX Commodity": "/api/portfolio/ncdx/pnl-fo",
   };
-
-  async function fetchReportData(
-    segment: string,
-    party: string,
-    fromDate: string,
-    toDate: string,
-  ): Promise<SegmentData | PAndLApiResponse> {
-    const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL;
-    const baseUrlEquity = "https://backoffice.smcindiaonline.org";
-
-    const endpoint = PNL_SEGMENT_ENDPOINTS[segment];
-
-    if (!endpoint) {
-      throw new Error(`Invalid segment: ${segment}`);
-    }
-    let url = "";
-
-    if (segment === "Equity") {
-      url = `${baseUrlEquity}${endpoint}`;
-    } else {
-      url = `${baseUrl}${endpoint}`;
-    }
-
-    const headers: Record<string, string> = {
-      "Content-Type": "application/json",
-    };
-    if (segment !== "Equity" && loginCredentials) {
-      headers["Authorization"] = `Bearer ${loginCredentials?.accessToken}`;
-    }
-    if (segment === "Equity" && authToken)
-      headers.authtoken = "a337862e-c422-4c27-8572-c0b41edc7b0b";
-    else if (secureToken) headers.securetoken = secureToken;
-    if (Platform) headers.platform = Platform;
-    if (source) headers.source = source;
-
-    let body;
-
-    if (segment === "Equity") {
-      body = JSON.stringify({
-        Party: party,
-        FromDate: format(new Date(fromDate), "yyyyMMdd"),
-        ToDate: format(new Date(toDate), "yyyyMMdd"),
-        WithSummary: true,
-      });
-    } else {
-      body = JSON.stringify({
-        party_code: party,
-        from_date: fromDate,
-        to_date: toDate,
-      });
-    }
-    const options = {
-      method: "POST",
-      headers,
-      body,
-    };
-
-    const res = await fetch(url, options);
-    let data;
-    try {
-      data = await res.json();
-    } catch {
-      data = null;
-    }
-    if (!res.ok) {
-      throw new Error(data?.error?.message || "Failed to fetch report");
-    }
-    return data;
-  }
 
   const isInputValid = segment && fromDate && toDate;
 
@@ -263,13 +196,37 @@ export const PnLWeb = () => {
       toast.error("Please select valid Segment and Date range.");
       return;
     }
+    const tab = "pnl";
+    let segmentLowerCase = "";
+
+    switch (segment) {
+      case "Equity":
+        segmentLowerCase = "equity";
+        break;
+      case "F&O":
+        segmentLowerCase = "fo";
+        break;
+      case "Currency":
+        segmentLowerCase = "currency";
+        break;
+      case "MCX Commodity":
+        segmentLowerCase = "mcx_commodity";
+        break;
+    }
+
     setLoading(true);
     try {
       const data = await fetchReportData(
-        segment,
+        segmentLowerCase,
         party,
         formattedFromDate,
         formattedToDate,
+        // loginCredentials,
+        authToken,
+        secureToken,
+        platform,
+        source,
+        tab,
       );
       if (segment !== "Equity" && data?.error) {
         toast.error(

@@ -275,11 +275,25 @@ export const PAndLMobileGenericDrawer: React.FC<
             }}
           >
             <Stack direction="row" justifyContent="space-between" fontSize={14}>
-              <Box sx={{ color: textColor }}>
-                Realised P&L:&nbsp;
+              {/* Realised */}
+              <Stack
+                direction="row"
+                spacing={0.5}
+                alignItems="center"
+                sx={{
+                  "@media (max-width:370px)": {
+                    flexDirection: "column",
+                    alignItems: "flex-start",
+                  },
+                }}
+              >
+                <Box sx={{ color: textColor }}>Realised P&amp;L:</Box>
+
                 <Box
                   component="span"
-                  sx={{ color: getColor(mergedData?.realized_pnl) }}
+                  sx={{
+                    color: getColor(mergedData?.realized_pnl),
+                  }}
                 >
                   ₹
                   {mergedData?.realized_pnl?.toLocaleString("en-IN", {
@@ -287,12 +301,27 @@ export const PAndLMobileGenericDrawer: React.FC<
                     maximumFractionDigits: 2,
                   })}
                 </Box>
-              </Box>
-              <Box sx={{ color: textColor, textAlign: "end" }}>
-                Un-Realised P&L:&nbsp;
+              </Stack>
+
+              {/* Unrealised */}
+              <Stack
+                direction="row"
+                spacing={0.5}
+                alignItems="right"
+                sx={{
+                  "@media (max-width:370px)": {
+                    flexDirection: "column",
+                    alignItems: "flex-end",
+                  },
+                }}
+              >
+                <Box sx={{ color: textColor }}>Un-Realised P&amp;L:</Box>
+
                 <Box
                   component="span"
-                  sx={{ color: getColor(mergedData?.unrealized_pnl) }}
+                  sx={{
+                    color: getColor(mergedData?.unrealized_pnl),
+                  }}
                 >
                   ₹
                   {mergedData?.unrealized_pnl?.toLocaleString("en-IN", {
@@ -300,20 +329,34 @@ export const PAndLMobileGenericDrawer: React.FC<
                     maximumFractionDigits: 2,
                   })}
                 </Box>
-              </Box>
+              </Stack>
             </Stack>
-
+            {/* second row */}
             <Stack
               direction="row"
               justifyContent="space-between"
               fontSize={14}
               mt={1}
             >
-              <Box sx={{ color: textColor }}>
-                Turnover:&nbsp;
+              {/* Turnover */}
+              <Stack
+                direction="row"
+                spacing={0.5}
+                alignItems="center"
+                sx={{
+                  "@media (max-width:370px)": {
+                    flexDirection: "column",
+                    alignItems: "flex-start",
+                  },
+                }}
+              >
+                <Box sx={{ color: textColor }}>Turnover:</Box>
+
                 <Box
                   component="span"
-                  sx={{ color: getColor(mergedData?.turnover) }}
+                  sx={{
+                    color: getColor(mergedData?.turnover),
+                  }}
                 >
                   ₹
                   {mergedData?.turnover?.toLocaleString("en-IN", {
@@ -321,17 +364,35 @@ export const PAndLMobileGenericDrawer: React.FC<
                     maximumFractionDigits: 2,
                   })}
                 </Box>
-              </Box>
-              <Box sx={{ color: textColor, textAlign: "end" }}>
-                Total Charges:&nbsp;
-                <Box component="span" sx={{ color: dark ? "#fff" : "#000" }}>
+              </Stack>
+
+              {/* Charges */}
+              <Stack
+                direction="row"
+                spacing={0.5}
+                alignItems="center"
+                sx={{
+                  "@media (max-width:370px)": {
+                    flexDirection: "column",
+                    alignItems: "flex-end",
+                  },
+                }}
+              >
+                <Box sx={{ color: textColor }}>Total Charges:</Box>
+
+                <Box
+                  component="span"
+                  sx={{
+                    color: dark ? "#fff" : "#000",
+                  }}
+                >
                   ₹
                   {mergedData?.total_charges?.toLocaleString("en-IN", {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
                   })}
                 </Box>
-              </Box>
+              </Stack>
             </Stack>
           </Box>
 

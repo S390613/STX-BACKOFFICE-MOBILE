@@ -83,21 +83,21 @@ export const TaxReportWeb = () => {
 
   useLongLoadingToast(loading);
 
-  const { data: loginCredentials } = pAndLService.usePAndLLoginQuery({
-    appId: 111119,
-    envId: 6001,
-    apiKey: process.env.NEXT_PUBLIC_PANDL_LOGIN_KEY ?? "",
-  });
+  // const { data: loginCredentials } = pAndLService.usePAndLLoginQuery({
+  //   appId: 111119,
+  //   envId: 6001,
+  //   apiKey: process.env.NEXT_PUBLIC_PANDL_LOGIN_KEY ?? "",
+  // });
 
-  const queryArg = loginCredentials?.accessToken
-    ? { accessToken: loginCredentials.accessToken }
-    : skipToken;
+  // const queryArg = loginCredentials?.accessToken
+  //   ? { accessToken: loginCredentials.accessToken }
+  //   : skipToken;
 
   const {
     data: yearListData,
     isLoading,
     isError,
-  } = pAndLService.usePAndLDateQuery(queryArg);
+  } = pAndLService.usePAndLDateQuery();
 
   const hasAnyData = useMemo(() => {
     if (loading) return false;
@@ -185,7 +185,7 @@ export const TaxReportWeb = () => {
           party,
           fromDate,
           toDate,
-          loginCredentials,
+          // loginCredentials,
           authToken,
           secureToken,
           platform,
