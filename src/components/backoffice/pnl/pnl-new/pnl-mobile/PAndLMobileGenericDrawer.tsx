@@ -59,22 +59,23 @@ export const PAndLMobileGenericDrawer: React.FC<
   };
 
   const handleRowClick = (row: PnLMobileRowType) => {
-    if (!row) return;
-    if (row?.tags?.some((tag) => ["Delivery", "Intraday"].includes(tag)))
-      return;
-    const expiry = row?.expiry_date;
+    // if (!row)
+    return;
+    // if (row?.tags?.some((tag) => ["Delivery", "Intraday"].includes(tag)))
+    //   return;
+    // const expiry = row?.expiry_date;
 
-    const isGreaterThanToday = expiry
-      ? new Date(expiry).getTime() > Date.now()
-      : false;
+    // const isGreaterThanToday = expiry
+    //   ? new Date(expiry).getTime() > Date.now()
+    //   : false;
 
-    setBuySellData({
-      ...row,
-      segmentflag: isGreaterThanToday === true ? false : true,
-    });
-    if (!isGreaterThanToday) {
-      toast.error("Expiry date is less than today");
-    }
+    // setBuySellData({
+    //   ...row,
+    //   segmentflag: isGreaterThanToday === true ? false : true,
+    // });
+    // if (!isGreaterThanToday) {
+    //   toast.error("Expiry date is less than today");
+    // }
   };
 
   const mergedData = drawerData?.reduce(
@@ -409,7 +410,7 @@ export const PAndLMobileGenericDrawer: React.FC<
             open={open}
             showBorderByContractName={buySellData?.contractname}
           />
-          <BuyAndSellButton getBuySellParams={buySellData} />
+          {/* <BuyAndSellButton getBuySellParams={buySellData} /> */}
         </>
       )}
     </SwipeableDrawer>
