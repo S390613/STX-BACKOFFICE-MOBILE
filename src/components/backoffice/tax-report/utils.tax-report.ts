@@ -113,7 +113,7 @@ export async function fetchReportData(
   source?: string,
   tab?: string,
 ): Promise<PAndLApiResponse | any> {
-  const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_UAT_SERVICE_URL;
+  const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL;
 
   const baseUrlEquity = "https://backoffice.smcindiaonline.org";
 
@@ -139,14 +139,18 @@ export async function fetchReportData(
   // Non-equity headers
   if (segment !== "equity") {
     headers["client-version"] = "android_11.20";
-    headers["api-version"] = "V2";
+    headers["api-version"] = "v2";
     headers["x-api-secret"] = "arLaVEGwk3wBw9tBbl93Sx";
     headers["x-api-key"] = "XRCrI2kVdUmTdY0k";
     headers["device-id"] = "gyuguyg7uihiuh";
+    headers["client-id"] = party;
+    headers["x-auth-type"] = "SESSION_BASED";
+    // headers["Cookie"] = `session=${authToken || secureToken || ""}`;
   }
-
-  if (authToken) headers["authToken"] = "a337862e-c422-4c27-8572-c0b41edc7b0b";
-  if (secureToken) headers["secureToken"] = secureToken;
+  if (segment === "equity") {
+    if (authToken) headers["authToken"] = authToken;
+    if (secureToken) headers["secureToken"] = secureToken;
+  }
   if (platform) headers["platform"] = platform;
   if (source) headers["source"] = source;
 
@@ -170,6 +174,7 @@ export async function fetchReportData(
     method: "POST",
     headers,
     body,
+    credentials: "include" as RequestCredentials,
   };
 
   const res = await fetch(url, options);

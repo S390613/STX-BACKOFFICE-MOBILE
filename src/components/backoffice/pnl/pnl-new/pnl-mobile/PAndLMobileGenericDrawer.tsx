@@ -102,7 +102,7 @@ export const PAndLMobileGenericDrawer: React.FC<
           );
       acc.total_charges += segmentFlag
         ? Number(item?.charges + item?.stt)
-        : Number((item?.Charges || 0) + (item?.STTPaid || 0));
+        : Number(item?.Charges || 0);
       return acc;
     },
     {

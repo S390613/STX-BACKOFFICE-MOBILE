@@ -97,7 +97,7 @@ export const TaxReportWeb = () => {
     data: yearListData,
     isLoading,
     isError,
-  } = pAndLService.usePAndLDateQuery();
+  } = pAndLService.usePAndLDateQuery(party);
 
   const hasAnyData = useMemo(() => {
     if (loading) return false;

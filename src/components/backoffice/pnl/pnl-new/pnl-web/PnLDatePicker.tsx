@@ -25,7 +25,7 @@ import { Loading } from "components/states/Loading";
 import { Error as ErrorState } from "components/states/Error";
 import toast from "react-hot-toast";
 import { pAndLService } from "services/p&l";
-import { skipToken } from "@reduxjs/toolkit/query";
+import { useSelector } from "store";
 
 interface DateRangeDropdownProps {
   fromDate: Date;
@@ -48,6 +48,7 @@ export default function PnLDatePicker({
   const [toQuarter, setToQuarter] = useState("");
   const [tempFromDate, setTempFromDate] = useState<Date>(fromDate);
   const [tempToDate, setTempToDate] = useState<Date>(toDate);
+  const party = useSelector((state) => state.auth.party);
   const theme = useTheme();
   const open = Boolean(anchorEl);
   const today = new Date();
@@ -66,7 +67,7 @@ export default function PnLDatePicker({
     data: yearListData,
     isLoading,
     isError,
-  } = pAndLService.usePAndLDateQuery();
+  } = pAndLService.usePAndLDateQuery(party);
 
   const financialYears = useMemo(
     () => getFinancialYears(yearListData?.data),

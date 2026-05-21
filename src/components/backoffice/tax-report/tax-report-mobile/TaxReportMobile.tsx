@@ -81,7 +81,7 @@ export const TaxReportMobile = () => {
     data: yearListData,
     isLoading,
     isError,
-  } = pAndLService.usePAndLDateQuery();
+  } = pAndLService.usePAndLDateQuery(party);
 
   const financialYears = useMemo(
     () => getFinancialYears(yearListData?.data),
