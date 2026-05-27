@@ -25,7 +25,7 @@ export const BackofficeTabs = ({ sx, ...rest }: BoxProps) => {
     { value: "clientLedger", label: "Client Ledger" },
     { value: "pnlReport", label: "P/L Report" },
     { value: "taxReport", label: "Tax Report" },
-    { value: "stcgLtcgReport", label: "STCG/LTCG Report" },
+    // { value: "stcgLtcgReport", label: "STCG/LTCG Report" },
     { value: "tradeConfirmation", label: "Trade Confirmation" },
   ];
 
