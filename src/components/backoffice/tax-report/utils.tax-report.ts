@@ -145,12 +145,14 @@ export async function fetchReportData(
     headers["device-id"] = "gyuguyg7uihiuh";
     headers["client-id"] = party;
     headers["x-auth-type"] = "SESSION_BASED";
-    // headers["Cookie"] = `session=${authToken || secureToken || ""}`;
+    if (secureToken) {
+      headers["authtoken"] = authToken ?? "";
+    }
   }
   if (segment === "equity") {
-    if (authToken) headers["authToken"] = authToken;
     if (secureToken) headers["secureToken"] = secureToken;
   }
+  if (authToken) headers["authToken"] = authToken;
   if (platform) headers["platform"] = platform;
   if (source) headers["source"] = source;
 

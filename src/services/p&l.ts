@@ -15,10 +15,10 @@ export const pAndLService = createApi({
         : process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL,
     credentials: "include",
     prepareHeaders: (headers) => {
-      // const AuthToken = store.getState().auth.AuthToken;
-      // const SecureToken = store.getState().auth.SecureToken;
-      // const OdinSessionToken = store.getState().auth.OdinSessionToken;
-      // const deploymentEnv = store.getState().auth.DeploymentEnv;
+      const AuthToken = store.getState().auth.AuthToken;
+      const SecureToken = store.getState().auth.SecureToken;
+      const OdinSessionToken = store.getState().auth.OdinSessionToken;
+      const deploymentEnv = store.getState().auth.DeploymentEnv;
       const Platform = store.getState().auth.Platform;
       headers.set("client-version", "android_11.20");
       headers.set("api-version", "v2");
@@ -30,16 +30,16 @@ export const pAndLService = createApi({
       if (Platform) {
         headers.set("Platform", Platform);
       }
-      // if (deploymentEnv) {
-      //   headers.set("DeploymentEnv", deploymentEnv);
-      // }
-      // if (AuthToken) {
-      //   headers.set("AuthToken", AuthToken);
-      // } else if (SecureToken) {
-      //   headers.set("SecureToken", SecureToken);
-      // } else if (OdinSessionToken) {
-      //   headers.set("OdinSession", OdinSessionToken);
-      // }
+      if (deploymentEnv) {
+        headers.set("DeploymentEnv", deploymentEnv);
+      }
+      if (AuthToken) {
+        headers.set("AuthToken", AuthToken);
+      } else if (SecureToken) {
+        headers.set("SecureToken", SecureToken);
+      } else if (OdinSessionToken) {
+        headers.set("OdinSession", OdinSessionToken);
+      }
       return headers;
     },
   }),

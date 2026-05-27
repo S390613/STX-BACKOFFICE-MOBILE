@@ -77,12 +77,6 @@ export const PnLWeb = () => {
 
   useLongLoadingToast(loading);
 
-  // const { data: loginCredentials } = pAndLService.usePAndLLoginQuery({
-  //   appId: 111119,
-  //   envId: 6001,
-  //   apiKey: process.env.NEXT_PUBLIC_PANDL_LOGIN_KEY ?? "",
-  // });
-
   const handleClick = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
   };
@@ -221,7 +215,6 @@ export const PnLWeb = () => {
         party,
         formattedFromDate,
         formattedToDate,
-        // loginCredentials,
         authToken,
         secureToken,
         platform,
