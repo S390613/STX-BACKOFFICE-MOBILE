@@ -139,7 +139,7 @@ export async function fetchReportData(
     "Content-Type": "application/json",
   };
 
-  // Non-equity headers
+  // Non-equity header's
   if (segment !== "equity") {
     headers["client-version"] = "android_11.20";
     headers["api-version"] = "v2";
