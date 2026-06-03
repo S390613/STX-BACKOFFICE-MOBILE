@@ -19,7 +19,6 @@ import {
 } from "types/backoffice";
 import { store, useSelector } from "store";
 import { useLongLoadingToast } from "components/backoffice/tax-report/DynamicToast";
-import { pAndLService } from "services/p&l";
 import Image from "next/image";
 import { downloadPnLAllSegmentsExcel } from "utils/generate-pnl-xls";
 
@@ -58,12 +57,6 @@ export const PAndLMobileNew = () => {
 
   useLongLoadingToast(loading);
 
-  const { data: loginCredentials } = pAndLService.usePAndLLoginQuery({
-    appId: 111119,
-    envId: 6001,
-    apiKey: process.env.NEXT_PUBLIC_PANDL_LOGIN_KEY ?? "",
-  });
-
   const isInputValid = fromDate && toDate;
 
   const hasEmptySegment = Object.entries(data || {}).every(
@@ -78,11 +71,6 @@ export const PAndLMobileNew = () => {
   const downloadReport = async () => {
     if (!isInputValid) {
       toast.error("Please select valid from date and to date.");
-      return;
-    }
-
-    if (!loginCredentials?.accessToken) {
-      toast.error("Login token not valid");
       return;
     }
 
@@ -106,7 +94,6 @@ export const PAndLMobileNew = () => {
           party,
           formattedFromDate,
           formattedToDate,
-          loginCredentials,
           authToken,
           secureToken,
           platform,
@@ -180,10 +167,8 @@ export const PAndLMobileNew = () => {
   };
 
   useEffect(() => {
-    if (!loginCredentials?.accessToken) return;
-
     downloadReport();
-  }, [toDate, loginCredentials]);
+  }, [toDate]);
 
   return (
     <>

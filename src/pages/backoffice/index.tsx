@@ -3,11 +3,11 @@ import { Box, Container, useMediaQuery, useTheme } from "@mui/material";
 import { AuthGuard } from "components/auth/AuthGuard";
 import { BackofficeTabs } from "components/backoffice/BackofficeTabs";
 // import { BillHistory } from "components/backoffice/bill/BillHistory";
-import { MyHoldings } from "components/backoffice/holdings/MyHoldings";
+// import { MyHoldings } from "components/backoffice/holdings/MyHoldings";
 // import { ClientLedger } from "components/backoffice/ledger/ClientLedger";
-import { Outstanding } from "components/backoffice/outstanding/Outstanding";
-import { PLReport } from "components/backoffice/pnl/PLReport";
-import { PAndLMobile } from "components/backoffice/pnl/pnl-new/pnl-mobile/PAndLMobile";
+// import { Outstanding } from "components/backoffice/outstanding/Outstanding";
+// import { PLReport } from "components/backoffice/pnl/PLReport";
+// import { PAndLMobile } from "components/backoffice/pnl/pnl-new/pnl-mobile/PAndLMobile";
 import { PnLWeb } from "components/backoffice/pnl/pnl-new/pnl-web/PnLWeb";
 import { STCGLTCGReport } from "components/backoffice/stcgltcg/STCGLTCGReport";
 import { TaxReportMobile } from "components/backoffice/tax-report/tax-report-mobile/TaxReportMobile";
@@ -71,7 +71,7 @@ export default function BackOfficePage() {
             </TabPanel>
             {/* <TabPanel value="stcgLtcgReport">
               <STCGLTCGReport />
-            </TabPanel>   */}
+            </TabPanel> */}
             {/* <TabPanel value="myHoldings">
               <MyHoldings />
             </TabPanel> */}

@@ -332,7 +332,7 @@ export const PAndLMobileTableContainer: React.FC<PnLMobileProps> = ({
         hasError={hasError}
         loading={loading}
         searchValue={searchValue}
-        open={drawerOpen}
+        open={false}
       />
 
       {/* Drawer Table */}

@@ -618,7 +618,22 @@ export default function PnLDatePickerNew({
               {isMobile && (
                 <Button
                   variant="contained"
-                  sx={{ mt: 2, background: "#0CA750", padding: 1 }}
+                  sx={{
+                    mt: 2,
+                    background: "#0CA750",
+                    padding: 1,
+                    "&:hover": {
+                      backgroundColor: "#0CA750",
+                    },
+
+                    "&:active": {
+                      backgroundColor: "#0CA750",
+                    },
+
+                    "&:focus": {
+                      backgroundColor: "#0CA750",
+                    },
+                  }}
                   onClick={handleApplyMobile}
                 >
                   Apply

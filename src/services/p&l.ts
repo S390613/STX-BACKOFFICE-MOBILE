@@ -20,11 +20,18 @@ export const pAndLService = createApi({
       const OdinSessionToken = store.getState().auth.OdinSessionToken;
       const deploymentEnv = store.getState().auth.DeploymentEnv;
       const Platform = store.getState().auth.Platform;
-      if (deploymentEnv) {
-        headers.set("DeploymentEnv", deploymentEnv);
-      }
+      headers.set("client-version", "android_11.20");
+      headers.set("api-version", "v2");
+      headers.set("x-api-secret", "arLaVEGwk3wBw9tBbl93Sx");
+      headers.set("x-api-key", "XRCrI2kVdUmTdY0k");
+      headers.set("device-id", "gyuguyg7uihiuh");
+      headers.set("x-auth-type", "SESSION_BASED");
+
       if (Platform) {
         headers.set("Platform", Platform);
+      }
+      if (deploymentEnv) {
+        headers.set("DeploymentEnv", deploymentEnv);
       }
       if (AuthToken) {
         headers.set("AuthToken", AuthToken);
@@ -38,12 +45,12 @@ export const pAndLService = createApi({
   }),
   endpoints(build) {
     return {
-      pAndLDate: build.query<PAndLResponse, { accessToken: string }>({
-        query: ({ accessToken }) => ({
+      pAndLDate: build.query<PAndLResponse, any>({
+        query: ({ party }) => ({
           url: "/api/portfolio/date-ranges",
           method: "GET",
           headers: {
-            Authorization: `Bearer ${accessToken}`,
+            "client-id": party,
           },
         }),
       }),

@@ -300,6 +300,9 @@ export interface PAndLReportData {
   realized_pnl?: number | string;
   unrealized_pnl?: number | string;
   GainEntries?: any[];
+  tags?: string[];
+  Isin: string;
+  segmentflag?: boolean;
 }
 
 export interface PAndLApiResponse {
@@ -336,6 +339,8 @@ export interface AgeingEntries {
   Unrealise: number;
   Days: number;
   Isin: string;
+  tags?: string[];
+  segmentflag?: boolean;
 }
 
 export type SegmentData = {

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import {
   Box,
   Stack,
@@ -10,6 +10,7 @@ import { PAndMobileGenericTable } from "./PAndLMobileGenericTable";
 import { PnLMobileRowType } from "types/backoffice";
 import { getEquityQty, getFinalQty } from "utils/helperFunctions";
 import { BuyAndSellButton } from "./BuyAndSellButton";
+import toast from "react-hot-toast";
 
 interface PAndLMobileGenericDrawerProps {
   open: boolean;
@@ -40,17 +41,42 @@ export const PAndLMobileGenericDrawer: React.FC<
   const dark = theme.palette.mode === "dark";
   const textColor = dark ? "#fff" : "#6B6F8C";
 
+  const [buySellData, setBuySellData] = React.useState<any>(null);
   const getColor = (value: number) => {
     if (value > 0) return "#0CA750";
     if (value < 0) return "#FF5630";
     return dark ? "#fff" : "#000";
   };
 
-  const getISIN = drawerData?.[0]?.tags?.some((tag) =>
-    ["Future", "Option"].includes(tag),
-  )
-    ? drawerData?.[0]?.isin
-    : drawerData?.[0]?.Isin || "";
+  const getBuySellParams = () => {
+    if (
+      drawerData?.[0]?.tags?.some((tag) => ["Future", "Option"].includes(tag))
+    ) {
+      setBuySellData({ segmentflag: true });
+    } else {
+      setBuySellData({ Isin: drawerData?.[0]?.Isin, segmentflag: false });
+    }
+  };
+
+  const handleRowClick = (row: PnLMobileRowType) => {
+    // if (!row)
+    return;
+    // if (row?.tags?.some((tag) => ["Delivery", "Intraday"].includes(tag)))
+    //   return;
+    // const expiry = row?.expiry_date;
+
+    // const isGreaterThanToday = expiry
+    //   ? new Date(expiry).getTime() > Date.now()
+    //   : false;
+
+    // setBuySellData({
+    //   ...row,
+    //   segmentflag: isGreaterThanToday === true ? false : true,
+    // });
+    // if (!isGreaterThanToday) {
+    //   toast.error("Expiry date is less than today");
+    // }
+  };
 
   const mergedData = drawerData?.reduce(
     (acc: any, item, index) => {
@@ -59,7 +85,11 @@ export const PAndLMobileGenericDrawer: React.FC<
       );
       if (index === 0) {
         acc.symbol = item.symbol;
-        acc.MKTRate = segmentFlag ? item.cl_rate : item.MKTRate;
+        acc.MKTRate = segmentFlag ? item?.cl_rate : item.MKTRate;
+        acc.DayChangePercentage = segmentFlag
+          ? item.day_change_percentage
+          : item?.DayChangePercentage;
+        acc.segmentFlag = segmentFlag;
       }
 
       acc.qty += segmentFlag ? getFinalQty(item) : getEquityQty(item);
@@ -73,18 +103,27 @@ export const PAndLMobileGenericDrawer: React.FC<
           );
       acc.total_charges += segmentFlag
         ? Number(item?.charges + item?.stt)
-        : Number((item?.Charges || 0) + (item?.STTPaid || 0));
+        : Number(item?.Charges || 0);
       return acc;
     },
     {
       symbol: "",
+      MKTRate: 0,
+      DayChangePercentage: 0,
       qty: 0,
       realized_pnl: 0,
       unrealized_pnl: 0,
       turnover: 0,
       total_charges: 0,
+      segmentFlag: false,
     },
   );
+
+  useEffect(() => {
+    if (open) {
+      getBuySellParams();
+    }
+  }, [open]);
 
   return (
     <SwipeableDrawer
@@ -96,7 +135,7 @@ export const PAndLMobileGenericDrawer: React.FC<
       onClose={onClose}
       PaperProps={{
         sx: {
-          maxHeight: "80vh",
+          maxHeight: "90vh",
           borderTopLeftRadius: 16,
           borderTopRightRadius: 16,
           borderBottomLeftRadius: 0,
@@ -139,12 +178,13 @@ export const PAndLMobileGenericDrawer: React.FC<
               fontWeight={400}
               sx={{
                 color:
-                  mergedData?.MKTRate > 0
+                  mergedData?.DayChangePercentage > 0
                     ? "#0CA750"
-                    : mergedData?.MKTRate < 0
+                    : mergedData?.DayChangePercentage < 0
                       ? "#FF5630"
                       : textColor,
                 whiteSpace: "nowrap",
+                display: mergedData?.segmentFlag === true ? "none" : "block",
               }}
             >
               <span style={{ color: textColor }}>NSE:</span> ₹
@@ -186,6 +226,7 @@ export const PAndLMobileGenericDrawer: React.FC<
                 color: dark ? "#fff" : "#A7ACC1",
                 borderRadius: "4px",
                 padding: "2px 4px",
+                display: mergedData?.segmentFlag === true ? "none" : "block",
               }}
             >
               ({mergedData?.DayChangePercentage ?? 0} %)
@@ -235,11 +276,25 @@ export const PAndLMobileGenericDrawer: React.FC<
             }}
           >
             <Stack direction="row" justifyContent="space-between" fontSize={14}>
-              <Box sx={{ color: textColor }}>
-                Realised P&L:&nbsp;
+              {/* Realised */}
+              <Stack
+                direction="row"
+                spacing={0.5}
+                alignItems="center"
+                sx={{
+                  "@media (max-width:370px)": {
+                    flexDirection: "column",
+                    alignItems: "flex-start",
+                  },
+                }}
+              >
+                <Box sx={{ color: textColor }}>Realised P&amp;L:</Box>
+
                 <Box
                   component="span"
-                  sx={{ color: getColor(mergedData?.realized_pnl) }}
+                  sx={{
+                    color: getColor(mergedData?.realized_pnl),
+                  }}
                 >
                   ₹
                   {mergedData?.realized_pnl?.toLocaleString("en-IN", {
@@ -247,12 +302,27 @@ export const PAndLMobileGenericDrawer: React.FC<
                     maximumFractionDigits: 2,
                   })}
                 </Box>
-              </Box>
-              <Box sx={{ color: textColor, textAlign: "end" }}>
-                Un-Realised P&L:&nbsp;
+              </Stack>
+
+              {/* Unrealised */}
+              <Stack
+                direction="row"
+                spacing={0.5}
+                alignItems="right"
+                sx={{
+                  "@media (max-width:370px)": {
+                    flexDirection: "column",
+                    alignItems: "flex-end",
+                  },
+                }}
+              >
+                <Box sx={{ color: textColor }}>Un-Realised P&amp;L:</Box>
+
                 <Box
                   component="span"
-                  sx={{ color: getColor(mergedData?.unrealized_pnl) }}
+                  sx={{
+                    color: getColor(mergedData?.unrealized_pnl),
+                  }}
                 >
                   ₹
                   {mergedData?.unrealized_pnl?.toLocaleString("en-IN", {
@@ -260,20 +330,34 @@ export const PAndLMobileGenericDrawer: React.FC<
                     maximumFractionDigits: 2,
                   })}
                 </Box>
-              </Box>
+              </Stack>
             </Stack>
-
+            {/* second row */}
             <Stack
               direction="row"
               justifyContent="space-between"
               fontSize={14}
               mt={1}
             >
-              <Box sx={{ color: textColor }}>
-                Turnover:&nbsp;
+              {/* Turnover */}
+              <Stack
+                direction="row"
+                spacing={0.5}
+                alignItems="center"
+                sx={{
+                  "@media (max-width:370px)": {
+                    flexDirection: "column",
+                    alignItems: "flex-start",
+                  },
+                }}
+              >
+                <Box sx={{ color: textColor }}>Turnover:</Box>
+
                 <Box
                   component="span"
-                  sx={{ color: getColor(mergedData?.turnover) }}
+                  sx={{
+                    color: getColor(mergedData?.turnover),
+                  }}
                 >
                   ₹
                   {mergedData?.turnover?.toLocaleString("en-IN", {
@@ -281,24 +365,42 @@ export const PAndLMobileGenericDrawer: React.FC<
                     maximumFractionDigits: 2,
                   })}
                 </Box>
-              </Box>
-              <Box sx={{ color: textColor, textAlign: "end" }}>
-                Total Charges:&nbsp;
-                <Box component="span" sx={{ color: dark ? "#fff" : "#000" }}>
+              </Stack>
+
+              {/* Charges */}
+              <Stack
+                direction="row"
+                spacing={0.5}
+                alignItems="center"
+                sx={{
+                  "@media (max-width:370px)": {
+                    flexDirection: "column",
+                    alignItems: "flex-end",
+                  },
+                }}
+              >
+                <Box sx={{ color: textColor }}>Total Charges:</Box>
+
+                <Box
+                  component="span"
+                  sx={{
+                    color: dark ? "#fff" : "#000",
+                  }}
+                >
                   ₹
                   {mergedData?.total_charges?.toLocaleString("en-IN", {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
                   })}
                 </Box>
-              </Box>
+              </Stack>
             </Stack>
           </Box>
 
           {/* Detailed table */}
           <PAndMobileGenericTable
             rows={drawerData}
-            onRowClick={() => {}}
+            onRowClick={handleRowClick}
             handleSort={handleSort}
             renderSortIcon={renderSortIcon}
             flag={selectedSegment}
@@ -306,8 +408,9 @@ export const PAndLMobileGenericDrawer: React.FC<
             loading={loading}
             searchValue=""
             open={open}
+            showBorderByContractName={buySellData?.contractname}
           />
-          <BuyAndSellButton isin={getISIN} />
+          {/* <BuyAndSellButton getBuySellParams={buySellData} /> */}
         </>
       )}
     </SwipeableDrawer>
