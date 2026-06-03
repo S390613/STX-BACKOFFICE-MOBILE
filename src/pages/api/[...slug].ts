@@ -6,7 +6,9 @@ const getServiceUrl = (service: string) => {
     return process.env.NEXT_PUBLIC_MOBILE_SERVICE_URL;
   }
   if (service === "pAndL") {
-    return process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL;
+    return process.env.NEXT_PUBLIC_ENV === "DEV"
+      ? process.env.NEXT_PUBLIC_PANDL_REPORT_UAT_SERVICE_URL
+      : process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL;
   }
   if (service === "portfolio") {
     return process.env.NEXT_PUBLIC_PORTFOLIO_SERVICE_URL;
