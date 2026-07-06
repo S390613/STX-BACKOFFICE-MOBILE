@@ -98,13 +98,13 @@ export default function Home({
           dispatch(authSlice.actions.setAuthToken(request.AuthToken));
         }
       } else if (organizationName === "stoxkart") {
-        if (session) {
-          dispatch(authSlice.actions.setAuthToken(session));
-        } else if (request.AuthToken) {
+        if (request.AuthToken) {
           dispatch(authSlice.actions.setAuthToken(request.AuthToken));
         } else if (request.SecureToken) {
           const decodedSecureToken = decodeURIComponent(request.SecureToken);
           dispatch(authSlice.actions.setSecureToken(decodedSecureToken));
+        } else if (session) {
+          dispatch(authSlice.actions.setAuthToken(session));
         } else if (SecureToken) {
           const decodedSecureToken = decodeURIComponent(SecureToken);
           dispatch(authSlice.actions.setSecureToken(decodedSecureToken));
@@ -156,7 +156,7 @@ export default function Home({
               SecureToken: SecureToken ?? undefined,
               OdinSessionToken: OdinSessionToken ?? undefined,
             }),
-          1
+          1,
         );
       }
     }
@@ -192,7 +192,7 @@ export async function getServerSideProps(context: GetServerSidePropsContext) {
       const odinSessionTokenHeader = context.req.headers["odinsessiontoken"];
       console.log(
         "Odin Session Token from mobile header",
-        odinSessionTokenHeader
+        odinSessionTokenHeader,
       );
       const odinSessionToken = Array.isArray(odinSessionTokenHeader)
         ? odinSessionTokenHeader[0]
