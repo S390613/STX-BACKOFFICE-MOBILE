@@ -10,8 +10,8 @@ export const pAndLService = createApi({
   reducerPath: "pAndLDate",
   baseQuery: fetchBaseQuery({
     baseUrl:
-      process.env.NEXT_PUBLIC_USE_PROXY_SERVICE === "0"
-        ? "/api/pAndL"
+      process.env.NEXT_PUBLIC_ENV === "DEV"
+        ? process.env.NEXT_PUBLIC_PANDL_REPORT_UAT_SERVICE_URL
         : process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL,
     credentials: "include",
     prepareHeaders: (headers) => {

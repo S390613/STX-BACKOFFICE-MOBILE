@@ -67,13 +67,6 @@ export const generatePnLPDF = (
   doc.setFont("helvetica", "bold");
   doc.text("P&L Report", 4, 36);
 
-  const total_charges = Number(
-    (data?.total_pnl?.total_charges ?? 0) + (data?.total_pnl?.total_stt ?? 0),
-  ).toLocaleString("en-IN", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
-
   const realized = Number(
     data?.total_pnl?.total_realized_pnl ?? 0,
   ).toLocaleString("en-IN", {
@@ -82,6 +75,58 @@ export const generatePnLPDF = (
   });
   const unrealized = Number(
     data?.total_pnl?.total_unrealized_pnl ?? 0,
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+  const brokrage = Number(data?.total_pnl?.total_brokerage || 0).toLocaleString(
+    "en-IN",
+    {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    },
+  );
+
+  const total_exch_txn_tax = Number(
+    data?.total_pnl?.total_exch_txn_tax || 0,
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const total_stt = Number(data?.total_pnl?.total_stt || 0).toLocaleString(
+    "en-IN",
+    {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    },
+  );
+  const total_sebi_tax = Number(
+    data?.total_pnl?.total_sebi_tax || 0,
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const total_stamp_duty = Number(
+    data?.total_pnl?.total_stamp_duty || 0,
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const total_service_tax = Number(
+    data?.total_pnl?.total_service_tax || 0,
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const total_other_charges = Number(
+    data?.total_pnl?.total_other_charges || 0,
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const total_charges = Number(
+    (data?.total_pnl?.total_charges || 0) + (data?.total_pnl?.total_stt || 0),
   ).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -99,10 +144,23 @@ export const generatePnLPDF = (
   doc.text("Summary", 4, 60);
 
   doc.setFont("helvetica", "normal");
-  doc.text(`Charges & Taxes: ${total_charges}`, 4, 68);
-  doc.text(`Other Credit & Debit: 0`, 4, 72);
-  doc.text(`Realized P&L: ${realized}`, 4, 76);
-  doc.text(`Unrealized P&L: ${unrealized}`, 4, 80);
+  doc.text(`Other Credit & Debit: 0`, 4, 68);
+  doc.text(`Realized P&L: ${realized}`, 4, 72);
+  doc.text(`Unrealized P&L: ${unrealized}`, 4, 76);
+
+  doc.setFont("helvetica", "bold");
+  doc.text(`Charges & Taxes`, 4, 84);
+
+  doc.setFont("helvetica", "normal");
+  doc.text(`Brokerage :    ${brokrage}`, 4, 92);
+  doc.text(`Exchange Transaction Charges :    ${total_exch_txn_tax}`, 4, 96);
+  doc.text(`Securities Transaction Tax (STT) :    ${total_stt}`, 4, 100);
+  doc.text(`SEBI Turnover Fees :    ${total_sebi_tax}`, 4, 104);
+  doc.text(`Stamp Duty :    ${total_stamp_duty}`, 4, 108);
+  doc.text(`GST :    ${total_service_tax}`, 4, 112);
+  doc.text(`Other Charges :    ${total_other_charges}`, 4, 116);
+  doc.setFont("helvetica", "bold");
+  doc.text(`Total :    ${total_charges}`, 4, 120);
 
   const records = data?.data || [];
 
@@ -161,7 +219,7 @@ export const generatePnLPDF = (
   });
 
   autoTable(doc, {
-    startY: 88,
+    startY: 128,
     margin: { left: 4 },
     head: [columns.map((col) => col.header)],
     body: tableBody.map((row: any) => columns.map((col) => row[col.key])),
@@ -229,13 +287,20 @@ export const generatePnLEquityPDF = (
   doc.setFont("helvetica", "bold");
   doc.text("P&L Report", 4, 36);
 
-  const total_charges = Number(data?.data?.Charges ?? 0).toLocaleString(
-    "en-IN",
-    {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    },
-  );
+  const charges = Number(data?.data?.Charges ?? 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const stt = Number(data?.data?.STT ?? 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const total_charges = Number(
+    (data?.data?.Charges ?? 0) + (data?.data?.STT ?? 0),
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
   const realized = Number(data?.data?.Realise ?? 0).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -260,10 +325,17 @@ export const generatePnLEquityPDF = (
   doc.text("Summary", 4, 60);
 
   doc.setFont("helvetica", "normal");
-  doc.text(`Charges & Taxes: ${total_charges}`, 4, 68);
-  doc.text(`Other Credit & Debit: 0`, 4, 72);
-  doc.text(`Realized P&L: ${realized}`, 4, 76);
-  doc.text(`Unrealized P&L: ${unrealized}`, 4, 80);
+  doc.text(`Other Credit & Debit: 0`, 4, 68);
+  doc.text(`Realized P&L: ${realized}`, 4, 72);
+  doc.text(`Unrealized P&L: ${unrealized}`, 4, 76);
+
+  doc.setFont("helvetica", "bold");
+  doc.text("Charges & Taxes", 4, 84);
+
+  doc.setFont("helvetica", "normal");
+  doc.text(`Charges: ${charges}`, 4, 92);
+  doc.text(`STT: ${stt}`, 4, 96);
+  doc.text(`Total: ${total_charges}`, 4, 100);
 
   const records = data?.data?.AgeingEntries || [];
 
@@ -312,7 +384,7 @@ export const generatePnLEquityPDF = (
   });
 
   autoTable(doc, {
-    startY: 88,
+    startY: 108,
     margin: { left: 4 },
     head: [columns.map((col) => col.header)],
     body: tableBody.map((row: any) => columns.map((col) => row[col.key])),
