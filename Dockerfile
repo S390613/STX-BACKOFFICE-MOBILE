@@ -35,6 +35,6 @@ ENV NEXT_TELEMETRY_DISABLED 1
 COPY --from=builder /home/app/.next/standalone ./standalone
 COPY --from=builder /home/app/public /home/app/standalone/public
 COPY --from=builder /home/app/.next/static /home/app/standalone/.next/static
-EXPOSE 9098
-ENV PORT 9098
+EXPOSE 9006
+ENV PORT 9006
 CMD ["node", "./standalone/server.js"]
