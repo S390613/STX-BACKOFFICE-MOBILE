@@ -45,14 +45,20 @@ export const generatePnLEquityExcelWithExcelJS = async (
     tl: { col: 0, row: 0 },
     ext: { width: 150, height: 40 },
   });
-
-  const total_charges = Number(data?.data?.Charges || 0).toLocaleString(
-    "en-IN",
-    {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    },
-  );
+  const charges = Number(data?.data?.Charges || 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const stt = Number(data?.data?.STT || 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const total_charges = Number(
+    (data?.data?.Charges || 0) + (data?.data?.STT || 0),
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
   const realized = Number(data?.data?.Realise || 0).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -103,11 +109,17 @@ export const generatePnLEquityExcelWithExcelJS = async (
   worksheet.getCell("A13").value = `Summary`;
   worksheet.getCell("A13").font = { bold: true };
 
-  worksheet.getCell("A14").value = `Charges & Taxes :    ${total_charges}`;
-  worksheet.getCell("A15").value = `Other Credit & Debit :    ${0.0}`;
+  worksheet.getCell("A14").value = `Other Credit & Debit :    ${0.0}`;
+  worksheet.getCell("A15").value = `Realized P&L :    ${realized}`;
+  worksheet.getCell("A16").value = `Unrealized P&L :    ${unrealized}`;
 
-  worksheet.getCell("A16").value = `Realized P&L :    ${realized}`;
-  worksheet.getCell("A17").value = `Unrealized P&L :    ${unrealized}`;
+  worksheet.getCell("A18").value = `Charges & Taxes`;
+  worksheet.getCell("A18").font = { bold: true };
+
+  worksheet.getCell("A19").value = `Charges :    ${charges}`;
+  worksheet.getCell("A20").value = `STT :    ${stt}`;
+  worksheet.getCell("A21").value = `Total :    ${total_charges}`;
+
   worksheet.addRow([]);
 
   const columns = [
@@ -223,6 +235,51 @@ export const generatePnLExcelWithExcelJS = async (
     ext: { width: 150, height: 40 },
   });
 
+  const brokrage = Number(data?.total_pnl?.total_brokerage || 0).toLocaleString(
+    "en-IN",
+    {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    },
+  );
+
+  const total_exch_txn_tax = Number(
+    data?.total_pnl?.total_exch_txn_tax || 0,
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const total_stt = Number(data?.total_pnl?.total_stt || 0).toLocaleString(
+    "en-IN",
+    {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    },
+  );
+  const total_sebi_tax = Number(
+    data?.total_pnl?.total_sebi_tax || 0,
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const total_stamp_duty = Number(
+    data?.total_pnl?.total_stamp_duty || 0,
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const total_service_tax = Number(
+    data?.total_pnl?.total_service_tax || 0,
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const total_other_charges = Number(
+    data?.total_pnl?.total_other_charges || 0,
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
   const total_charges = Number(
     (data?.total_pnl?.total_charges || 0) + (data?.total_pnl?.total_stt || 0),
   ).toLocaleString("en-IN", {
@@ -281,11 +338,25 @@ export const generatePnLExcelWithExcelJS = async (
   worksheet.getCell("A13").value = `Summary`;
   worksheet.getCell("A13").font = { bold: true };
 
-  worksheet.getCell("A14").value = `Charges & Taxes :    ${total_charges}`;
-  worksheet.getCell("A15").value = `Other Credit & Debit :    ${0.0}`;
+  worksheet.getCell("A14").value = `Other Credit & Debit :    ${0.0}`;
+  worksheet.getCell("A15").value = `Realized P&L :    ${realized}`;
+  worksheet.getCell("A16").value = `Unrealized P&L :    ${unrealized}`;
 
-  worksheet.getCell("A16").value = `Realized P&L :    ${realized}`;
-  worksheet.getCell("A17").value = `Unrealized P&L :    ${unrealized}`;
+  worksheet.getCell("A18").value = `Charges & Taxes`;
+  worksheet.getCell("A18").font = { bold: true };
+
+  worksheet.getCell("A19").value = `Brokerage :    ${brokrage}`;
+  worksheet.getCell("A20").value =
+    `Exchange Transaction Charges :    ${total_exch_txn_tax}`;
+  worksheet.getCell("A21").value =
+    `Securities Transaction Tax (STT) :    ${total_stt}`;
+  worksheet.getCell("A22").value = `SEBI Turnover Fees :    ${total_sebi_tax}`;
+  worksheet.getCell("A23").value = `Stamp Duty :    ${total_stamp_duty}`;
+  worksheet.getCell("A24").value = `GST :    ${total_service_tax}`;
+  worksheet.getCell("A25").value = `Other Charges :    ${total_other_charges}`;
+  worksheet.getCell("A26").value = `Total :    ${total_charges}`;
+  worksheet.getCell("A26").font = { bold: true };
+
   worksheet.addRow([]);
 
   const columns = [
@@ -429,13 +500,20 @@ async function createDefaultTaxSheet(
     maximumFractionDigits: 2,
   });
 
-  const total_charges = Number(
-    data?.total_pnl?.total_charges || 0,
+  const brokrage = Number(data?.total_pnl?.total_brokerage || 0).toLocaleString(
+    "en-IN",
+    {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    },
+  );
+
+  const total_exch_txn_tax = Number(
+    data?.total_pnl?.total_exch_txn_tax || 0,
   ).toLocaleString("en-IN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   });
-
   const total_stt = Number(data?.total_pnl?.total_stt || 0).toLocaleString(
     "en-IN",
     {
@@ -443,6 +521,36 @@ async function createDefaultTaxSheet(
       maximumFractionDigits: 2,
     },
   );
+  const total_sebi_tax = Number(
+    data?.total_pnl?.total_sebi_tax || 0,
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const total_stamp_duty = Number(
+    data?.total_pnl?.total_stamp_duty || 0,
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const total_service_tax = Number(
+    data?.total_pnl?.total_service_tax || 0,
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const total_other_charges = Number(
+    data?.total_pnl?.total_other_charges || 0,
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+  const total_charges = Number(
+    (data?.total_pnl?.total_charges || 0) + (data?.total_pnl?.total_stt || 0),
+  ).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 
   // const filtered_qty_data = data?.data?.filter(
   //   (x: any) => x.purchase_qty !== 0 || x.sell_qty !== 0 || x.bf_qty !== 0,
@@ -503,10 +611,21 @@ async function createDefaultTaxSheet(
   worksheet.getCell("A18").value = `Options Turnover :    ${option_turnover}`;
   worksheet.getCell("A19").value = `Futures Turnover :    ${future_turnover}`;
 
-  worksheet.getCell("A21").value = `Charges`;
+  worksheet.getCell("A21").value = `Charges & Taxes`;
   worksheet.getCell("A21").font = { bold: true };
-  worksheet.getCell("A22").value = `Total Charges :    ${total_charges}`;
-  worksheet.getCell("A23").value = `Total Stt :    ${total_stt}`;
+
+  worksheet.getCell("A22").value = `Brokerage :    ${brokrage}`;
+  worksheet.getCell("A23").value =
+    `Exchange Transaction Charges :    ${total_exch_txn_tax}`;
+  worksheet.getCell("A24").value =
+    `Securities Transaction Tax (STT) :    ${total_stt}`;
+  worksheet.getCell("A25").value = `SEBI Turnover Fees :    ${total_sebi_tax}`;
+  worksheet.getCell("A26").value = `Stamp Duty :    ${total_stamp_duty}`;
+  worksheet.getCell("A27").value = `GST :    ${total_service_tax}`;
+  worksheet.getCell("A28").value = `Other Charges :    ${total_other_charges}`;
+  worksheet.getCell("A29").value = `Total :    ${total_charges}`;
+  worksheet.getCell("A29").font = { bold: true };
+
   worksheet.addRow([]);
 
   // HEADER COLUMNS

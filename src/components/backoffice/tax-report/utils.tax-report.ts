@@ -113,7 +113,10 @@ export async function fetchReportData(
   source?: string,
   tab?: string,
 ): Promise<PAndLApiResponse | any> {
-  const baseUrl = process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL;
+  const baseUrl =
+    process.env.NEXT_PUBLIC_ENV === "DEV"
+      ? process.env.NEXT_PUBLIC_PANDL_REPORT_UAT_SERVICE_URL
+      : process.env.NEXT_PUBLIC_PANDL_REPORT_PRD_SERVICE_URL;
 
   const baseUrlEquity = "https://backoffice.smcindiaonline.org";
 
@@ -136,7 +139,7 @@ export async function fetchReportData(
     "Content-Type": "application/json",
   };
 
-  // Non-equity headers
+  // Non-equity header's
   if (segment !== "equity") {
     headers["client-version"] = "android_11.20";
     headers["api-version"] = "v2";

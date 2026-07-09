@@ -274,6 +274,12 @@ export interface TotalPAndL {
   total_sell_amt: number;
   total_stt: number;
   total_unrealized_pnl: number;
+  total_brokerage: number;
+  total_exch_txn_tax: number;
+  total_sebi_tax: number;
+  total_stamp_duty: number;
+  total_service_tax: number;
+  total_other_charges: number;
 }
 
 export interface PAndLReportData {
@@ -349,6 +355,7 @@ export type SegmentData = {
     Charges: number;
     Realise: number;
     Unrealise: number;
+    STT: number;
   };
   meta?: any;
   error?: any;
