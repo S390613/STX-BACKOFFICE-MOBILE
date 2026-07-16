@@ -18,6 +18,7 @@ import { TradeConfirmation } from "components/backoffice/trade/TradeConfirmation
 import { useRouter } from "next/router";
 import { PAndLMobileNew } from "components/backoffice/pnl/pnl-new/pnl-mobile/PAndLMobileNew";
 import Image from "next/image";
+import { ClearTax } from "components/backoffice/clear-tax/ClearTax";
 
 export default function BackOfficePage() {
   const theme = useTheme();
@@ -68,6 +69,9 @@ export default function BackOfficePage() {
             </TabPanel>
             <TabPanel value="tradeConfirmation">
               <TradeConfirmation />
+            </TabPanel>
+            <TabPanel value="clearTax">
+              <ClearTax />
             </TabPanel>
             {/* <TabPanel value="stcgLtcgReport">
               <STCGLTCGReport />
