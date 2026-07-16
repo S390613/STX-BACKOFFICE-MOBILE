@@ -14,6 +14,7 @@ import {
 import { useRouter } from "next/router";
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
 import Image from "next/image";
+import { ClearTax } from "./clear-tax/ClearTax";
 
 export const BackofficeTabs = ({ sx, ...rest }: BoxProps) => {
   const theme = useTheme();
@@ -28,6 +29,8 @@ export const BackofficeTabs = ({ sx, ...rest }: BoxProps) => {
     // { value: "stcgLtcgReport", label: "STCG/LTCG Report" },
     { value: "tradeConfirmation", label: "Trade Confirmation" },
   ];
+
+  const webTabs = [...tabs, { value: "clearTax", label: "ClearTax" }];
 
   const changeTab = (value: string) => {
     router.replace({
@@ -67,6 +70,7 @@ export const BackofficeTabs = ({ sx, ...rest }: BoxProps) => {
               </ListItemIcon>
             </ListItemButton>
           ))}
+          <ClearTax />
         </List>
       </Container>
     );
@@ -97,9 +101,34 @@ export const BackofficeTabs = ({ sx, ...rest }: BoxProps) => {
               sx={{ borderBottom: "none" }}
               onChange={(_, value) => changeTab(value)}
             >
-              {tabs.map((t) => (
-                <Tab key={t.value} value={t.value} label={t.label} />
-              ))}
+              {webTabs.map((t) =>
+                t.value === "clearTax" ? (
+                  <Tab
+                    key={t.value}
+                    value={t.value}
+                    label={
+                      <Box sx={{ position: "relative", mr: 2.5 }}>
+                        {t.label}
+                        <Image
+                          src="https://www.stoxkart.com/New.gif"
+                          alt="New"
+                          width={50}
+                          height={50}
+                          style={{
+                            position: "absolute",
+                            top: "-20px",
+                            right: "-25px",
+                            width: "35px",
+                            height: "auto",
+                          }}
+                        />
+                      </Box>
+                    }
+                  />
+                ) : (
+                  <Tab key={t.value} value={t.value} label={t.label} />
+                ),
+              )}
             </TabList>
           </Container>
           <Image
