@@ -1,7 +1,8 @@
 import { Box, useMediaQuery, useTheme } from "@mui/material";
 import Image from "next/image";
 
-const CLEAR_TAX_URL = "https://cleartax.in/filing/";
+const CLEAR_TAX_URL =
+  "https://cleartax.in/s/partner-stoxkart?utm_source=stoxkart&utm_medium=banner&utm_campaign=itr_category_broker";
 
 export const ClearTax = () => {
   const theme = useTheme();
