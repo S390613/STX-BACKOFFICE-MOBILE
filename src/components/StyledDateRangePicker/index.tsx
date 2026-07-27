@@ -11,6 +11,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import { StyledDatePicker } from "./StyledDatePicker";
 import { makeDate, makeDateNew, makeString, makeStringNew } from "utils/date";
 import { sub, add } from "date-fns";
@@ -18,6 +19,7 @@ import { dateFilterConfig, SEGMENTS, TRANSACTION_TYPES } from "./utils";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import { styled as styled2 } from "@mui/material/styles";
 import { useSegment } from "contexts/GlobalState";
+import Image from "next/image";
 
 const StyledFormControl = styled(FormControl)(({ theme }) => ({
   minWidth: 210,
@@ -72,7 +74,7 @@ export const Pointy = styled("div")(({ theme }) => ({
   transform: "rotate(45deg)",
 }));
 
-type DateRange = {
+export type DateRange = {
   fromDate: string;
   toDate: string;
   filterType: string;
@@ -82,6 +84,7 @@ type DateRange = {
 
 interface Props<T> {
   prefix?: string;
+  pillLabel?: string;
   dateRange: DateRange;
   setDateRange: React.Dispatch<React.SetStateAction<DateRange>>;
 }
@@ -140,7 +143,12 @@ const DEFAULT_FILTER = {
   segment: "",
 };
 
-const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
+const DatePicker = <T,>({
+  prefix = "",
+  pillLabel,
+  dateRange,
+  setDateRange,
+}: Props<T>) => {
   const theme = useTheme();
   const tooltipRef = useRef<HTMLDivElement>(null);
   const { showSegment } = useSegment();
@@ -174,7 +182,7 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
   useEffect(() => {
     const handleClickOutside = (event: any) => {
       const datePickerPopper = document.querySelector(
-        '[role="dialog"], .MuiPickersPopper-root'
+        '[role="dialog"], .MuiPickersPopper-root',
       );
 
       const clickedOutsideOuter = tooltipRef.current?.contains(event.target);
@@ -243,10 +251,10 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                 >
                   {`${dateRange.filterType} ( ${makeStringNew(
                     new Date(dateRange.fromDate),
-                    "dd MMM yyyy"
+                    "dd MMM yyyy",
                   )} - ${makeStringNew(
                     new Date(dateRange.toDate),
-                    "dd MMM yyyy"
+                    "dd MMM yyyy",
                   )})`}
                 </Typography>
                 <img
@@ -262,6 +270,81 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
               </Stack>
             </Stack>
           </StyledFormControl>
+        ) : pillLabel ? (
+          <Stack
+            direction="row"
+            alignItems="center"
+            justifyContent="space-between"
+            sx={{
+              cursor: "pointer",
+              width: "100%",
+              background:
+                theme.palette.mode === "light" ? "#F7F7F7" : "#191927",
+              border: `1px solid ${
+                theme.palette.mode === "light" ? "#EDEFF2" : "#494958"
+              }`,
+              borderRadius: "8px",
+              p: 1.5,
+            }}
+            onClick={toggleTooltip}
+          >
+            <Stack direction="row" alignItems="center">
+              <Box
+                sx={{
+                  background:
+                    theme.palette.mode === "light" ? "#FFFFFF" : "#191927",
+                  padding: "8px",
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  borderRadius: 2,
+                }}
+              >
+                <Image
+                  src="/ledger/calender-green.svg"
+                  alt="calendar"
+                  style={{ width: "20px", height: "20px" }}
+                  width={24}
+                  height={24}
+                />
+              </Box>
+              <Box sx={{ ml: 1.5 }}>
+                <Typography
+                  sx={{
+                    color:
+                      theme.palette.mode === "dark" ? "#707070" : "#616161",
+                    fontFamily: "Roboto",
+                    fontSize: "12px",
+                    fontWeight: 400,
+                  }}
+                >
+                  {pillLabel}
+                </Typography>
+                <Typography
+                  sx={{
+                    color: "#0CA750",
+                    fontFamily: "Roboto",
+                    fontSize: "14px",
+                    fontWeight: 500,
+                  }}
+                >
+                  {`${makeStringNew(
+                    new Date(dateRange.fromDate),
+                    "dd MMM yyyy",
+                  )} - ${makeStringNew(
+                    new Date(dateRange.toDate),
+                    "dd MMM yyyy",
+                  )}`}
+                </Typography>
+              </Box>
+            </Stack>
+            <ArrowForwardIosIcon
+              sx={{
+                color: theme.palette.mode === "light" ? "#616161" : "#fff",
+                fontSize: "16px",
+              }}
+            />
+          </Stack>
         ) : (
           <Stack
             direction="row"
@@ -326,8 +409,8 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                                               ? "#3F4599"
                                               : "#FFFFFF"
                                             : theme.palette.mode === "light"
-                                            ? "#D9D9D9"
-                                            : "#494958"
+                                              ? "#D9D9D9"
+                                              : "#494958"
                                         } `,
                                         color:
                                           filter.label == dateFilter.filterType
@@ -335,8 +418,8 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                                               ? "#3F4599"
                                               : "#FFFFFF"
                                             : theme.palette.mode === "light"
-                                            ? "#767D87"
-                                            : "#ABABAB",
+                                              ? "#767D87"
+                                              : "#ABABAB",
                                       }}
                                       onClick={() => {
                                         setDateFilter((prev) => ({
@@ -352,7 +435,7 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                                 })}
                               </Stack>
                             );
-                          }
+                          },
                         )}
                       </Stack>
                     </Stack>
@@ -408,7 +491,7 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                           value={makeDateNew(dateFilter.toDate, "yyyy-MM-dd")}
                           minDate={makeDateNew(
                             dateFilter.fromDate,
-                            "yyyy-MM-dd"
+                            "yyyy-MM-dd",
                           )}
                           maxDate={makeDateNew(maxDateFY, "yyyy-MM-dd")}
                           onChange={(value: Date | null) => {
@@ -416,12 +499,12 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                               ? makeStringNew(value, "yyyy-MM-dd")
                               : makeStringNew(
                                   add(new Date(), { days: 5 }),
-                                  "yyyy-MM-dd"
+                                  "yyyy-MM-dd",
                                 );
                             if ((value as any) == "Invalid Date") {
                               newToDate = makeStringNew(
                                 new Date(),
-                                "yyyy-MM-dd"
+                                "yyyy-MM-dd",
                               );
                             }
                             setDateFilter((prev) => ({
@@ -461,8 +544,8 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                                 ? "#3F4599"
                                 : "#FFFFFF"
                               : theme.palette.mode === "light"
-                              ? "#D9D9D9"
-                              : "#494958"
+                                ? "#D9D9D9"
+                                : "#494958"
                           }`,
                           color:
                             dateFilter.shortDescription === type.value
@@ -470,8 +553,8 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                                 ? "#3F4599"
                                 : "#FFFFFF"
                               : theme.palette.mode === "light"
-                              ? "#767D87"
-                              : "#ABABAB",
+                                ? "#767D87"
+                                : "#ABABAB",
                           background:
                             dateFilter.shortDescription === type.value
                               ? theme.palette.mode === "light"
@@ -512,8 +595,8 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                                   ? "#3F4599"
                                   : "#FFFFFF"
                                 : theme.palette.mode === "light"
-                                ? "#D9D9D9"
-                                : "#494958"
+                                  ? "#D9D9D9"
+                                  : "#494958"
                             }`,
                             color:
                               dateFilter.segment === segment.value
@@ -521,8 +604,8 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                                   ? "#3F4599"
                                   : "#FFFFFF"
                                 : theme.palette.mode === "light"
-                                ? "#767D87"
-                                : "#ABABAB",
+                                  ? "#767D87"
+                                  : "#ABABAB",
                             background:
                               dateFilter.segment === segment.value
                                 ? theme.palette.mode === "light"
@@ -640,8 +723,8 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                                               ? "#3F4599"
                                               : "#FFFFFF"
                                             : theme.palette.mode === "light"
-                                            ? "#D9D9D9"
-                                            : "#494958"
+                                              ? "#D9D9D9"
+                                              : "#494958"
                                         } `,
                                         color:
                                           filter.label == dateFilter.filterType
@@ -649,8 +732,8 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                                               ? "#3F4599"
                                               : "#FFFFFF"
                                             : theme.palette.mode === "light"
-                                            ? "#767D87"
-                                            : "#ABABAB",
+                                              ? "#767D87"
+                                              : "#ABABAB",
                                       }}
                                       onClick={() => {
                                         setDateFilter((prev) => ({
@@ -666,7 +749,7 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                                 })}
                               </Stack>
                             );
-                          }
+                          },
                         )}
                       </Stack>
                     </Stack>
@@ -723,7 +806,7 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                           value={makeDateNew(dateFilter.toDate, "yyyy-MM-dd")}
                           minDate={makeDateNew(
                             dateFilter.fromDate,
-                            "yyyy-MM-dd"
+                            "yyyy-MM-dd",
                           )}
                           maxDate={makeDateNew(maxDateFY, "yyyy-MM-dd")}
                           onChange={(value: Date | null) => {
@@ -731,12 +814,12 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                               ? makeStringNew(value, "yyyy-MM-dd")
                               : makeStringNew(
                                   add(new Date(), { days: 5 }),
-                                  "yyyy-MM-dd"
+                                  "yyyy-MM-dd",
                                 );
                             if ((value as any) == "Invalid Date") {
                               newToDate = makeStringNew(
                                 new Date(),
-                                "yyyy-MM-dd"
+                                "yyyy-MM-dd",
                               );
                             }
                             setDateFilter((prev) => ({
@@ -777,8 +860,8 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                                   ? "#3F4599"
                                   : "#FFFFFF"
                                 : theme.palette.mode === "light"
-                                ? "#D9D9D9"
-                                : "#494958"
+                                  ? "#D9D9D9"
+                                  : "#494958"
                             }`,
                             color:
                               dateFilter.segment === segment.value
@@ -786,8 +869,8 @@ const DatePicker = <T,>({ prefix = "", dateRange, setDateRange }: Props<T>) => {
                                   ? "#3F4599"
                                   : "#FFFFFF"
                                 : theme.palette.mode === "light"
-                                ? "#767D87"
-                                : "#ABABAB",
+                                  ? "#767D87"
+                                  : "#ABABAB",
                             background:
                               dateFilter.segment === segment.value
                                 ? theme.palette.mode === "light"

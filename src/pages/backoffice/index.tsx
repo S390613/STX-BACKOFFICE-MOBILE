@@ -1,5 +1,11 @@
 import { TabContext, TabPanel } from "@mui/lab";
-import { Box, Container, useMediaQuery, useTheme } from "@mui/material";
+import {
+  Box,
+  Container,
+  Typography,
+  useMediaQuery,
+  useTheme,
+} from "@mui/material";
 import { AuthGuard } from "components/auth/AuthGuard";
 import { BackofficeTabs } from "components/backoffice/BackofficeTabs";
 // import { BillHistory } from "components/backoffice/bill/BillHistory";
@@ -32,7 +38,14 @@ export default function BackOfficePage() {
     <AuthGuard>
       {!tab && isMobile && (
         <Box
-          sx={{ display: "flex", justifyContent: "end", alignItems: "center" }}
+          sx={{
+            display: "flex",
+            justifyContent: "end",
+            alignItems: "center",
+            gap: "6px",
+            px: 2,
+            py: "14px",
+          }}
         >
           <Image
             src="/stoxkartlogo.png"
@@ -40,18 +53,22 @@ export default function BackOfficePage() {
             height={100}
             width={100}
             style={{
-              height: "40px",
+              height: "27px",
               width: "auto",
-              marginRight: "8px",
-              marginTop: "8px",
             }}
           />
+          <Typography
+            variant="body1"
+            sx={{ fontWeight: 500, color: "#191919", fontSize: "16px" }}
+          >
+            Home
+          </Typography>
         </Box>
       )}
       <BackofficeTabs />
       {tab && (
         <TabContext value={tab}>
-          <Container sx={{ my: isMobile ? 1 : 2, px: 2 }}>
+          <Container sx={{ my: isMobile ? 0 : 2, px: isMobile ? 0 : 2 }}>
             <TabPanel value="clientLedger">
               {/* <ClientLedger /> */}
               <Box sx={{ display: { xs: "block", sm: "none" } }}>

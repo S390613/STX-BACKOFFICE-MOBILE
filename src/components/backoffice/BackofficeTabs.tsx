@@ -12,7 +12,7 @@ import {
   ListItemIcon,
 } from "@mui/material";
 import { useRouter } from "next/router";
-import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
+import ArrowForwardIosIcon from "@mui/icons-material/ArrowForwardIos";
 import Image from "next/image";
 import { ClearTax } from "./clear-tax/ClearTax";
 
@@ -23,11 +23,31 @@ export const BackofficeTabs = ({ sx, ...rest }: BoxProps) => {
   const tab = router.query.tab as string;
 
   const tabs = [
-    { value: "clientLedger", label: "Client Ledger" },
-    { value: "pnlReport", label: "P/L Report" },
-    { value: "taxReport", label: "Tax Report" },
-    // { value: "stcgLtcgReport", label: "STCG/LTCG Report" },
-    { value: "tradeConfirmation", label: "Trade Confirmation" },
+    {
+      value: "clientLedger",
+      label: "Client Ledger",
+      image: "/landing-page/client-ledger.svg",
+    },
+    {
+      value: "pnlReport",
+      label: "P/L Report",
+      image: "/landing-page/pnl-report.svg",
+    },
+    {
+      value: "taxReport",
+      label: "Tax Report",
+      image: "/landing-page/tax-report.svg",
+    },
+    {
+      value: "tradeConfirmation",
+      label: "Trade Confirmation",
+      image: "/landing-page/trade-confirmation.svg",
+    },
+    {
+      value: "mutualfunds",
+      label: "Mutual Fund Reports",
+      image: "/landing-page/mutual-funds.svg",
+    },
   ];
 
   const webTabs = [...tabs, { value: "clearTax", label: "ClearTax" }];
@@ -42,31 +62,58 @@ export const BackofficeTabs = ({ sx, ...rest }: BoxProps) => {
   // MOBILE MENU (no tab selected)
   if (isMobile && !tab) {
     return (
-      <Container sx={{ mt: 1.5 }}>
+      <Container
+        sx={{ p: 2, background: "#F6F6F6", height: "calc(100vh - 51px)" }}
+      >
         <List sx={{ p: 0 }}>
           {tabs.map((t) => (
             <ListItemButton
               key={t.value}
               onClick={() => changeTab(t.value)}
               sx={{
-                backgroundColor: "#F7F7F7",
-                mb: 2,
+                backgroundColor: "#fff",
+                mb: 1.5,
                 color: "#000",
-                borderRadius: 2,
+                borderRadius: "10px",
                 display: "flex",
                 justifyContent: "space-between",
+                border: "1px solid #EDF1FE",
+                py: 2,
+                px: 1.5,
               }}
             >
+              <Box
+                sx={{
+                  background: "#fff",
+                  borderRadius: "16px",
+                  boxShadow: "0px 9px 24px #AAAAAA40",
+                  p: "7px",
+                  mr: 1,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Image
+                  src={t?.image || "/landing-page/client-ledger.svg"}
+                  alt="logo"
+                  height={32}
+                  width={32}
+                  style={{ height: "32px", width: "32px" }}
+                />
+              </Box>
               <ListItemText
                 primaryTypographyProps={{
                   sx: {
                     fontSize: "16px",
+                    color: "#191919",
+                    fontWeight: 500,
                   },
                 }}
                 primary={t.label}
               />
-              <ListItemIcon sx={{ minWidth: "auto", color: "#707070" }}>
-                <KeyboardArrowRightIcon />
+              <ListItemIcon sx={{ minWidth: "auto", color: "#424242" }}>
+                <ArrowForwardIosIcon sx={{ fontSize: "20px" }} />
               </ListItemIcon>
             </ListItemButton>
           ))}

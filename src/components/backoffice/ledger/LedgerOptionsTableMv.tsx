@@ -13,12 +13,12 @@ import {
   InputAdornment,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
-import DropdownWithRadioOptionsMv from "./DropdownWithRadioOptionsMv";
+import DatePicker, { DateRange } from "components/StyledDateRangePicker";
 import { ledgerService } from "services/ledger";
 import { store, useSelector } from "store";
 import { LedgerInfo, Summary } from "types/ledger";
 import { makeDateNew, makeStringNew } from "utils/date";
-import { add, sub } from "date-fns";
+import { add } from "date-fns";
 import { downloadReport } from "../clientLedger/utils";
 import { useSegment } from "contexts/GlobalState";
 import { Loading } from "components/states/Loading";
@@ -29,23 +29,20 @@ const options = [
   { key: "2", label: "MTF Ledger" },
 ];
 
-const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
-  const [selected, setSelected] = useState(Selected);
+const LedgerOptionsTableMv = ({
+  Selected,
+  dateRange,
+  setDateRange,
+}: {
+  Selected: any;
+  dateRange: DateRange;
+  setDateRange: React.Dispatch<React.SetStateAction<DateRange>>;
+}) => {
+  const [selected] = useState(Selected);
   const [loading, setLoading] = React.useState<boolean>(false);
   const [searchText, setSearchText] = React.useState("");
   const authToken = useSelector((state) => state.auth.AuthToken);
   const secureToken = useSelector((state) => state.auth.SecureToken);
-  const [dateRange, setDateRange] = React.useState<{
-    fromDate: string;
-    toDate: string;
-    filterType: string;
-    shortDescription?: string;
-    segment?: string;
-  }>({
-    fromDate: makeStringNew(sub(new Date(), { months: 1 }), "yyyy-MM-dd"),
-    toDate: makeStringNew(add(new Date(), { days: 5 }), "yyyy-MM-dd"),
-    filterType: "1 Month",
-  });
 
   const prevDateRangeRef = React.useRef(dateRange);
   const { party } = useSelector((state) => state.auth);
@@ -58,7 +55,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
     fromDate: dateRange.fromDate,
     toDate: makeStringNew(
       add(makeDateNew(dateRange.toDate, "yyyy-MM-dd"), { days: 0 }),
-      "yyyy-MM-dd"
+      "yyyy-MM-dd",
     ),
     shortDescription: dateRange.shortDescription,
     segment: dateRange.segment,
@@ -126,8 +123,8 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
 
     return ledger_info?.filter((item) =>
       Object.values(item).some((value) =>
-        value?.toString().toLowerCase().includes(searchText?.toLowerCase())
-      )
+        value?.toString().toLowerCase().includes(searchText?.toLowerCase()),
+      ),
     );
   }, [searchText, ledger_info]);
 
@@ -149,7 +146,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
         </mark>
       ) : (
         part
-      )
+      ),
     );
   };
 
@@ -208,7 +205,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
           fromDate: dateRange.fromDate,
           toDate: dateRange.toDate,
         }),
-      }
+      },
     );
     if (response.ok) {
       const result = await response.json();
@@ -248,6 +245,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
         height: "100vh",
         display: "flex",
         flexDirection: "column",
+        px: 2,
       }}
     >
       <Box
@@ -258,11 +256,11 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
           // background: `${theme.palette.mode == "dark" ? "#232337" : "#fff"}`,
         }}
       >
-        {/* Dropdown */}
+        {/* Date Range summary pill */}
         <Box sx={{ mb: 1.5, px: 0 }}>
-          <DropdownWithRadioOptionsMv
-            selected={selected}
-            setSelected={setSelected}
+          <DatePicker
+            prefix="Date Range"
+            pillLabel={`${selectedLabel} Summary for`}
             dateRange={dateRange}
             setDateRange={setDateRange}
           />
@@ -494,8 +492,8 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
               const amountLabel = isCredit
                 ? `${item.Credit}`
                 : isDebit
-                ? `${item.Debit}`
-                : "";
+                  ? `${item.Debit}`
+                  : "";
 
               return (
                 <React.Fragment key={index}>
@@ -641,7 +639,7 @@ const LedgerOptionsTableMv = ({ Selected }: { Selected: any }) => {
                           ₹{" "}
                           {highlightMatch(
                             item?.RunningBal || "0.00",
-                            searchText
+                            searchText,
                           )}{" "}
                           {parseFloat(item?.RunningBal || "0") > 0
                             ? "Cr"
