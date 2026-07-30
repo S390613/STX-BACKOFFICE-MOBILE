@@ -1,30 +1,39 @@
-import { Box, Button, CircularProgress, useTheme } from "@mui/material";
+import { Box } from "@mui/material";
 import { BackofficeTabButton } from "components/backoffice/BackofficeTabButton";
 import DateRangePickerNew from "../pnl-web/PnLDatePickerNew";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { format, sub } from "date-fns";
 import { PAndLMobileOverallHeading } from "./PAndLMobileOverallHeading";
 import { PAndLMobileSearchAndFilter } from "./PAndLMobileSearchAndFilter";
 import { PAndLMobileTableContainer } from "./PAndLMobileTableContainer";
+import { fetchAllSegmentsPnLData } from "../utils-pnl";
 import {
-  fetchReportData,
+  segmentMap,
   segments,
 } from "components/backoffice/tax-report/utils.tax-report";
 import toast from "react-hot-toast";
-import {
-  AgeingEntries,
-  PAndLApiResponse,
-  PAndLReportData,
-  SegmentData,
-} from "types/backoffice";
+import { PAndLApiResponse, SegmentData } from "types/backoffice";
 import { store, useSelector } from "store";
 import { useLongLoadingToast } from "components/backoffice/tax-report/DynamicToast";
-import Image from "next/image";
 import { downloadPnLAllSegmentsExcel } from "utils/generate-pnl-xls";
+import { useRouter } from "next/router";
 
-export const PAndLMobileNew = () => {
-  const theme = useTheme();
-  const dark = theme.palette.mode === "dark";
+interface PAndLMobileNewProps {
+  initialSegment?: string;
+  initialFromDate?: Date;
+  initialToDate?: Date;
+  initialSearchValue?: string;
+  handleBack?: () => void;
+}
+
+export const PAndLMobileNew = ({
+  initialSegment,
+  initialFromDate,
+  initialToDate,
+  initialSearchValue,
+  handleBack,
+}: PAndLMobileNewProps = {}) => {
+  const router = useRouter();
 
   const { party } = useSelector((state) => state.auth);
   const {
@@ -34,15 +43,19 @@ export const PAndLMobileNew = () => {
   } = useSelector((state) => state.auth);
   const source = store.getState().auth.Source;
 
-  const [selectedSegment, setSelectedSegment] = useState<string>("All");
+  const [selectedSegment, setSelectedSegment] = useState<string>(
+    initialSegment || "All",
+  );
   const [selectedFilters, setSelectedFilters] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadingDownload, setLoadingDownload] = useState(false);
-  const [searchValue, setSearchValue] = useState<string>("");
-  const [fromDate, setFromDate] = useState<Date>(
-    sub(new Date(), { months: 1 }),
+  const [searchValue, setSearchValue] = useState<string>(
+    initialSearchValue || "",
   );
-  const [toDate, setToDate] = useState<Date>(new Date());
+  const [fromDate, setFromDate] = useState<Date>(
+    initialFromDate || sub(new Date(), { months: 1 }),
+  );
+  const [toDate, setToDate] = useState<Date>(initialToDate || new Date());
   const [data, setData] = useState<
     Record<string, SegmentData | PAndLApiResponse>
   >({});
@@ -54,6 +67,9 @@ export const PAndLMobileNew = () => {
   });
   const formattedFromDate = format(new Date(fromDate), "yyyy-MM-dd");
   const formattedToDate = format(new Date(toDate), "yyyy-MM-dd");
+
+  const fetchedSegmentsRef = useRef<Set<string>>(new Set());
+  const lastDateKeyRef = useRef<string>("");
 
   useLongLoadingToast(loading);
 
@@ -68,79 +84,38 @@ export const PAndLMobileNew = () => {
     },
   );
 
-  const downloadReport = async () => {
-    if (!isInputValid) {
-      toast.error("Please select valid from date and to date.");
+  const downloadReport = async (segmentKeys: string[]) => {
+    if (!isInputValid || segmentKeys.length === 0) {
+      if (!isInputValid) {
+        toast.error("Please select valid from date and to date.");
+      }
       return;
     }
 
     setLoading(true);
 
-    const tempError: any = {
-      equity: false,
-      currency: false,
-      fo: false,
-      mcx_commodity: false,
-    };
-
-    const tempData: Record<string, SegmentData | PAndLApiResponse> = {};
-
-    const tab = "pnl";
-
-    const promises = segments.map(async (segment) => {
-      try {
-        const res = await fetchReportData(
-          segment,
-          party,
-          formattedFromDate,
-          formattedToDate,
-          authToken,
-          secureToken,
-          platform,
-          source,
-          tab,
-        );
-
-        if (res?.data) {
-          if (segment === "equity") {
-            tempData[segment] = {
-              ...res,
-              data: {
-                ...res.data,
-                AgeingEntries:
-                  res.data?.AgeingEntries?.map((item: AgeingEntries) => ({
-                    ...item,
-                    realized_pnl: item?.Realise ?? 0,
-                    unrealized_pnl: item?.Unrealise ?? 0,
-                    symbol: item?.Name ?? "",
-                    contractname: item?.Name ?? "",
-                    tags: item?.Specilative !== 0 ? ["Intraday"] : ["Delivery"],
-                  })) || [],
-              },
-            };
-          } else {
-            tempData[segment] = {
-              ...res,
-              data:
-                res.data?.map((item: PAndLReportData) => ({
-                  ...item,
-                  tags: item?.inst_type === "FUTSTK" ? ["Future"] : ["Option"],
-                })) || [],
-            };
-          }
-        } else {
-          tempData[segment] = { ...res, data: [] };
-        }
-      } catch (err) {
-        console.error(`Error fetching ${segment}`, err);
-        tempError[segment] = true;
-      }
+    const { data: newData, error: newError } = await fetchAllSegmentsPnLData({
+      party,
+      fromDate: formattedFromDate,
+      toDate: formattedToDate,
+      authToken: "a337862e-c422-4c27-8572-c0b41edc7b0b",
+      secureToken,
+      platform,
+      source,
+      segmentKeys,
     });
 
-    await Promise.allSettled(promises);
+    segmentKeys.forEach((key) => fetchedSegmentsRef.current.add(key));
 
-    setData(tempData);
-    setError(tempError);
+    setData((prev) => ({ ...prev, ...newData }));
+    setError((prev) => {
+      const merged = { ...prev };
+      segmentKeys.forEach((key) => {
+        merged[key as keyof typeof merged] =
+          newError[key as keyof typeof newError];
+      });
+      return merged;
+    });
     setLoading(false);
   };
 
@@ -152,8 +127,41 @@ export const PAndLMobileNew = () => {
     setLoadingDownload(true);
 
     try {
+      const missingSegments = segments.filter(
+        (key) => !fetchedSegmentsRef.current.has(key),
+      );
+
+      let fullData = data;
+
+      if (missingSegments.length > 0) {
+        const { data: newData, error: newError } =
+          await fetchAllSegmentsPnLData({
+            party,
+            fromDate: formattedFromDate,
+            toDate: formattedToDate,
+            authToken,
+            secureToken,
+            platform,
+            source,
+            segmentKeys: missingSegments,
+          });
+
+        missingSegments.forEach((key) => fetchedSegmentsRef.current.add(key));
+
+        fullData = { ...data, ...newData };
+        setData(fullData);
+        setError((prev) => {
+          const merged = { ...prev };
+          missingSegments.forEach((key) => {
+            merged[key as keyof typeof merged] =
+              newError[key as keyof typeof newError];
+          });
+          return merged;
+        });
+      }
+
       await downloadPnLAllSegmentsExcel(
-        data,
+        fullData,
         formattedFromDate,
         formattedToDate,
         party,
@@ -167,44 +175,37 @@ export const PAndLMobileNew = () => {
   };
 
   useEffect(() => {
-    downloadReport();
-  }, [toDate]);
+    const dateKey = `${formattedFromDate}_${formattedToDate}`;
+    const neededSegments = segmentMap[selectedSegment] || [];
+
+    if (lastDateKeyRef.current !== dateKey) {
+      lastDateKeyRef.current = dateKey;
+      fetchedSegmentsRef.current = new Set();
+      setData({});
+      setError({
+        equity: false,
+        currency: false,
+        fo: false,
+        mcx_commodity: false,
+      });
+      downloadReport(neededSegments);
+      return;
+    }
+
+    const missingSegments = neededSegments.filter(
+      (key) => !fetchedSegmentsRef.current.has(key),
+    );
+    downloadReport(missingSegments);
+  }, [selectedSegment, formattedFromDate, formattedToDate]);
 
   return (
     <>
-      <BackofficeTabButton title="P/L Report" />
+      <BackofficeTabButton
+        title="P/L Report"
+        handleBack={handleBack ?? (() => router.push("/backoffice"))}
+      />
 
-      <Button
-        variant="outlined"
-        disabled={loadingDownload || hasEmptySegment}
-        startIcon={
-          !loadingDownload && (
-            <Image
-              src="/pnl-report/pnl-mobile-download-icon.svg"
-              alt="download-icon"
-              height={20}
-              width={20}
-              style={{ height: "15px", width: "auto" }}
-            />
-          )
-        }
-        sx={{
-          position: "absolute",
-          top: 12,
-          right: 16,
-          border: dark ? "1px solid #fff" : "1px solid #999CA1",
-          color: dark ? "#fff" : "#616161",
-          fontSize: "12px",
-          borderRadius: 2,
-          fontWeight: 400,
-          minHeight: "32px",
-          minWidth: "148px",
-        }}
-        onClick={downloadXlsReport}
-      >
-        {loadingDownload ? <CircularProgress size="18px" /> : "Download Report"}
-      </Button>
-      <Box sx={{ width: "100%", mt: 1 }}>
+      <Box sx={{ width: "100%", mt: 1, px: 2 }}>
         <DateRangePickerNew
           fromDate={fromDate}
           toDate={toDate}
@@ -212,22 +213,22 @@ export const PAndLMobileNew = () => {
           setToDate={setToDate}
         />
         <PAndLMobileOverallHeading data={data} loading={loading} />
-        <PAndLMobileSearchAndFilter
-          selectedSegment={selectedSegment}
-          selectedFilters={selectedFilters}
-          setSelectedFilters={setSelectedFilters}
-          setSearchValue={setSearchValue}
-        />
-        <PAndLMobileTableContainer
-          data={data}
-          setSelectedSegment={setSelectedSegment}
-          selectedSegment={selectedSegment}
-          selectedFilters={selectedFilters}
-          searchValue={searchValue}
-          error={error}
-          loading={loading}
-        />
       </Box>
+      <PAndLMobileSearchAndFilter
+        setSearchValue={setSearchValue}
+        onDownload={downloadXlsReport}
+        loadingDownload={loadingDownload}
+        downloadDisabled={hasEmptySegment}
+      />
+      <PAndLMobileTableContainer
+        data={data}
+        setSelectedSegment={setSelectedSegment}
+        selectedSegment={selectedSegment}
+        selectedFilters={selectedFilters}
+        searchValue={searchValue}
+        error={error}
+        loading={loading}
+      />
     </>
   );
 };

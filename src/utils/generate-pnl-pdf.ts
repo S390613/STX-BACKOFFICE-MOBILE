@@ -22,12 +22,18 @@ export const generatePnLPDF = (
   fromDate: string,
   toDate: string,
   party: string,
+  isCombined: boolean = false,
+  combinedDoc: jsPDF | null = null,
 ) => {
-  const doc = new jsPDF({
+  const doc = isCombined && combinedDoc ? combinedDoc : new jsPDF({
     orientation: "landscape",
     unit: "mm",
     format: "a4",
   });
+
+  if (isCombined && combinedDoc) {
+    doc.addPage("a4", "landscape");
+  }
 
   doc.addImage("/stoxkart.png", "PNG", 5, 5, 30, 10);
   doc.setFontSize(11);
@@ -164,11 +170,6 @@ export const generatePnLPDF = (
 
   const records = data?.data || [];
 
-  if (!records.length) {
-    alert("No records available to export.");
-    return;
-  }
-
   const columns = [
     { header: "S.No", key: "sno" },
     { header: "Symbol", key: "symbol" },
@@ -232,8 +233,12 @@ export const generatePnLPDF = (
     },
   });
 
-  const fileName = `P&LReport_${party}_${fromDate}_to_${toDate}.pdf`;
-  doc.save(fileName);
+  if (!isCombined) {
+    const fileName = `P&LReport_${party}_${fromDate}_to_${toDate}.pdf`;
+    doc.save(fileName);
+  }
+
+  return doc;
 };
 
 export const generatePnLEquityPDF = (
@@ -242,12 +247,18 @@ export const generatePnLEquityPDF = (
   fromDate: string,
   toDate: string,
   party: string,
+  isCombined: boolean = false,
+  combinedDoc: jsPDF | null = null,
 ) => {
-  const doc = new jsPDF({
+  const doc = isCombined && combinedDoc ? combinedDoc : new jsPDF({
     orientation: "landscape",
     unit: "mm",
     format: "a4",
   });
+
+  if (isCombined && combinedDoc) {
+    doc.addPage("a4", "landscape");
+  }
 
   doc.addImage("/stoxkart.png", "PNG", 5, 5, 30, 10);
   doc.setFontSize(11);
@@ -339,11 +350,6 @@ export const generatePnLEquityPDF = (
 
   const records = data?.data?.AgeingEntries || [];
 
-  if (!records.length) {
-    alert("No records available to export.");
-    return;
-  }
-
   const columns = [
     { header: "S.No", key: "sno" },
     { header: "Name", key: "Name" },
@@ -397,7 +403,62 @@ export const generatePnLEquityPDF = (
     },
   });
 
-  const fileName = `P&LReport_${party}_${fromDate}_to_${toDate}.pdf`;
+  if (!isCombined) {
+    const fileName = `P&LReport_${party}_${fromDate}_to_${toDate}.pdf`;
+    doc.save(fileName);
+  }
+
+  return doc;
+};
+
+export const downloadPnLAllSegmentsPDF = (
+  segmentsData: any,
+  fromDate: string,
+  toDate: string,
+  party: string,
+) => {
+  const segmentOrder = ["equity", "fo", "mcx_commodity", "currency"];
+  const segmentLabelMap: Record<string, string> = {
+    equity: "Equity",
+    fo: "F&O",
+    mcx_commodity: "Commodity",
+    currency: "Currency",
+  };
+
+  let doc: jsPDF | undefined;
+
+  for (const key of segmentOrder) {
+    const segment = segmentsData[key];
+    if (!segment) continue;
+
+    const label = segmentLabelMap[key];
+
+    if (key === "equity") {
+      doc = generatePnLEquityPDF(
+        label,
+        segment,
+        fromDate,
+        toDate,
+        party,
+        true,
+        doc ?? null,
+      );
+    } else {
+      doc = generatePnLPDF(
+        label,
+        segment,
+        fromDate,
+        toDate,
+        party,
+        true,
+        doc ?? null,
+      );
+    }
+  }
+
+  if (!doc) return;
+
+  const fileName = `P&L_${party}_${fromDate}_to_${toDate}.pdf`;
   doc.save(fileName);
 };
 

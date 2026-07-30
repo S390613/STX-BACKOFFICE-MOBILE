@@ -56,26 +56,26 @@ export const BackofficeTabButton = ({
             Back
           </Typography>
         </Box>
-        {title !== "P/L Report" && (
-          <Box
-            sx={{ display: "flex", alignItems: "center", gap: "4px" }}
-            onClick={handleBackHome}
+        {/* {title !== "P/L Report" && ( */}
+        <Box
+          sx={{ display: "flex", alignItems: "center", gap: "4px" }}
+          onClick={handleBackHome}
+        >
+          <Image
+            src="/stoxkartlogo.png"
+            alt="logo"
+            height={100}
+            width={100}
+            style={{ height: "27px", width: "auto" }}
+          />
+          <Typography
+            variant="body1"
+            sx={{ fontWeight: 500, color: "#191919", fontSize: "16px" }}
           >
-            <Image
-              src="/stoxkartlogo.png"
-              alt="logo"
-              height={100}
-              width={100}
-              style={{ height: "27px", width: "auto" }}
-            />
-            <Typography
-              variant="body1"
-              sx={{ fontWeight: 500, color: "#191919", fontSize: "16px" }}
-            >
-              Home
-            </Typography>
-          </Box>
-        )}
+            Home
+          </Typography>
+        </Box>
+        {/* )} */}
       </Box>
       <Divider
         sx={{

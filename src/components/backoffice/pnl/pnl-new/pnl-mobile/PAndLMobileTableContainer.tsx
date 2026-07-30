@@ -4,7 +4,7 @@ import Image from "next/image";
 import { PAndLMobileGenericDrawer } from "./PAndLMobileGenericDrawer";
 import { PAndMobileGenericTable } from "./PAndLMobileGenericTable";
 import {
-  instrumentTypes,
+  // instrumentTypes,
   segmentMap,
 } from "components/backoffice/tax-report/utils.tax-report";
 import { PnLMobileRowType } from "types/backoffice";
@@ -276,7 +276,7 @@ export const PAndLMobileTableContainer: React.FC<PnLMobileProps> = ({
 
   return (
     <>
-      <Box
+      {/* <Box
         sx={{
           display: "flex",
           overflowX: "auto",
@@ -320,7 +320,7 @@ export const PAndLMobileTableContainer: React.FC<PnLMobileProps> = ({
             {type === "fo" ? "F&O" : type}
           </Button>
         ))}
-      </Box>
+      </Box> */}
 
       {/* Main Table */}
       <PAndMobileGenericTable

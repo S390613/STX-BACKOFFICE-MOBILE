@@ -22,7 +22,7 @@ import LedgerListMv from "components/backoffice/ledger/LedgerListMv";
 import { LedgerListWeb } from "components/backoffice/ledger/LedgerListWeb";
 import { TradeConfirmation } from "components/backoffice/trade/TradeConfirmation";
 import { useRouter } from "next/router";
-import { PAndLMobileNew } from "components/backoffice/pnl/pnl-new/pnl-mobile/PAndLMobileNew";
+import PnLListMv from "components/backoffice/pnl/pnl-new/pnl-mobile/PnLListMv";
 import Image from "next/image";
 import { ClearTax } from "components/backoffice/clear-tax/ClearTax";
 
@@ -79,7 +79,7 @@ export default function BackOfficePage() {
               </Box>
             </TabPanel>
             <TabPanel value="pnlReport">
-              {isMobile ? <PAndLMobileNew /> : <PnLWeb />}
+              {isMobile ? <PnLListMv /> : <PnLWeb />}
             </TabPanel>
             <TabPanel value="taxReport">
               {isMobile ? <TaxReportMobile /> : <TaxReportWeb />}
